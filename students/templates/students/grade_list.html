@@ -20,7 +20,7 @@
     </div>
 </div>
 
-<!-- CSV IMPORT DESIGN - BACKEND PENDING -->
+<!-- CSV IMPORT -->
 <div class="table-container csv-import-card">
     <div class="table-toolbar">
         <div>
@@ -32,22 +32,21 @@
                 Import multiple student grades using a CSV file.
             </span>
         </div>
-        <span class="badge badge-blue">Coming soon</span>
+        
     </div>
 
     <div class="csv-upload-area">
         <span class="material-symbols-outlined csv-upload-icon">cloud_upload</span>
         <h3>Upload CSV File</h3>
         <p>
-            Bulk grade import will be available after the CSV backend
-            integration is completed. File upload is disabled until
-            that endpoint exists.
+            Choose an assessment and upload a file with student_number
+            and score columns. If any row has a problem, no grades are saved.
         </p>
-        <button type="button" class="btn btn-secondary" disabled>
+                <a href="{% url 'grade_csv_upload' %}" class="btn btn-primary">
             <span class="material-symbols-outlined">upload</span>
             Import CSV
-        </button>
-        <small>Supported format: .csv &middot; No file is uploaded from this screen</small>
+        </a>
+                <small>Supported format: .csv &middot; Columns: student_number, score</small>
     </div>
 </div>
 

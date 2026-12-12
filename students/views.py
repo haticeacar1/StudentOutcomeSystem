@@ -1,5 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.db import transaction
+from django.contrib import messages
+from .csv_import import import_grades_from_csv
 from .models import (
     Student,
     Course,
@@ -27,7 +29,8 @@ from .forms import (
     GradeForm,
     AssessmentLearningOutcomeForm,
     EnrollmentForm,
-    LearningOutcomeProgramOutcomeForm
+    LearningOutcomeProgramOutcomeForm,
+    GradeCSVUploadForm
 )
 def student_create(request):
     if request.method == 'POST':
@@ -334,6 +337,31 @@ def grade_delete(request, pk):
         'grade': grade
     })
 
+def grade_csv_upload(request):
+    errors = []
+
+    if request.method == 'POST':
+        form = GradeCSVUploadForm(request.POST, request.FILES)
+
+        if form.is_valid():
+            saved_count, errors = import_grades_from_csv(
+                form.cleaned_data['csv_file'],
+                form.cleaned_data['assessment']
+            )
+
+            if not errors:
+                messages.success(
+                    request,
+                    f"{saved_count} grades were saved."
+                )
+                return redirect('grade_list')
+    else:
+        form = GradeCSVUploadForm()
+
+    return render(request, 'students/grade_csv_upload.html', {
+        'form': form,
+        'errors': errors
+    })
 
 # Assessment - Learning Outcome Relationship Views
 
