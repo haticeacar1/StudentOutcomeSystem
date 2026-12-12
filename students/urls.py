@@ -9,6 +9,7 @@ urlpatterns = [
     path('<int:pk>/delete/', views.student_delete, name='student_delete'),
     path('courses/', views.course_list, name='course_list'),
     path('courses/add/', views.course_create, name='course_create'),
+    path('courses/<int:pk>/edit/', views.course_edit, name='course_edit'),
     path('program-outcomes/', views.program_outcome_list, name='program_outcome_list'),
     path('program-outcomes/add/', views.program_outcome_create, name='program_outcome_create'),
     path('course-po-report/', views.course_po_report, name='course_po_report'),

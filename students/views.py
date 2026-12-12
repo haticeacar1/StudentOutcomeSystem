@@ -91,6 +91,21 @@ def course_create(request):
         'form': form
     })
 
+def course_edit(request, pk):
+    course = get_object_or_404(Course, pk=pk)
+
+    if request.method == 'POST':
+        form = CourseForm(request.POST, instance=course)
+        if form.is_valid():
+            form.save()
+            return redirect('course_list')
+    else:
+        form = CourseForm(instance=course)
+
+    return render(request, 'students/course_form.html', {
+        'form': form
+    })
+
 # Program Outcome Views
 
 def program_outcome_list(request):
