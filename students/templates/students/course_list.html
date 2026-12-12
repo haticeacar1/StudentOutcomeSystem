@@ -43,13 +43,13 @@
                     <th>Course Code</th>
                     <th>Course Name</th>
                     <th>Semester</th>
+                    <th>Actions</th>
                 </tr>
             </thead>
 
             <tbody>
                 {% for course in courses %}
                 <tr class="course-row">
-                    <th>Actions</th>
                     <td>
                         <span class="badge badge-blue">
                             {{ course.course_code }}
