@@ -138,3 +138,23 @@ class LearningOutcomeProgramOutcomeForm(forms.ModelForm):
             'program_outcome',
             'weight'
         ]
+
+
+
+class GradeCSVUploadForm(forms.Form):
+    assessment = forms.ModelChoiceField(
+        queryset=Assessment.objects.select_related('course'),
+        help_text="Grades in the file will be saved for this assessment."
+    )
+    csv_file = forms.FileField(
+        label="CSV file",
+        help_text="Columns: student_number,score"
+    )
+
+    def clean_csv_file(self):
+        csv_file = self.cleaned_data['csv_file']
+
+        if not csv_file.name.lower().endswith('.csv'):
+            raise ValidationError("Please upload a .csv file.")
+
+        return csv_file
