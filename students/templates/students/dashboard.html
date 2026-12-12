@@ -129,6 +129,16 @@
 </head>
 
 <body>
+    {% if user.is_authenticated %}
+    <p>Welcome, {{ user.username }}</p>
+
+    <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit">Logout</button>
+    </form>
+{% else %}
+    <a href="{% url 'login' %}">Login</a>
+{% endif %}
 
 <header>
     <h1>Student Outcome System</h1>
