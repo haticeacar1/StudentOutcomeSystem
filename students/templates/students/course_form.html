@@ -1,15 +1,20 @@
 
 {% extends 'students/base.html' %}
 
-{% block title %}Add Course{% endblock %}
-{% block breadcrumb %}Courses / Add Course{% endblock %}
+{% block title %}{% if is_edit %}Edit Course{% else %}Add Course{% endif %}{% endblock %}
+{% block breadcrumb %}Courses / {% if is_edit %}Edit Course{% else %}Add Course{% endif %}{% endblock %}
 
 {% block content %}
 
 <div class="page-header">
     <div>
-        <h1>Add New Course</h1>
-        <p>Register a new academic course in the system.</p>
+                {% if is_edit %}
+            <h1>Edit Course</h1>
+            <p>Update the details of this course.</p>
+        {% else %}
+            <h1>Add New Course</h1>
+            <p>Register a new academic course in the system.</p>
+        {% endif %}
     </div>
 
     <a href="{% url 'course_list' %}" class="btn btn-secondary">

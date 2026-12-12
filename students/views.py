@@ -91,6 +91,33 @@ def course_create(request):
         'form': form
     })
 
+def course_edit(request, pk):
+    course = get_object_or_404(Course, pk=pk)
+
+    if request.method == 'POST':
+        form = CourseForm(request.POST, instance=course)
+        if form.is_valid():
+            form.save()
+            return redirect('course_list')
+    else:
+        form = CourseForm(instance=course)
+
+    return render(request, 'students/course_form.html', {
+        'form': form,
+        'is_edit': True
+    })
+
+def course_delete(request, pk):
+    course = get_object_or_404(Course, pk=pk)
+
+    if request.method == 'POST':
+        course.delete()
+        return redirect('course_list')
+
+    return render(request, 'students/course_confirm_delete.html', {
+        'course': course
+    })
+
 # Program Outcome Views
 
 def program_outcome_list(request):
