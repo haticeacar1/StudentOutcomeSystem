@@ -1,4 +1,5 @@
 from django.shortcuts import render, redirect, get_object_or_404
+from django.db import transaction
 from .models import (
     Student,
     Course,
@@ -302,15 +303,19 @@ def grade_create(request):
     })
 
 def grade_edit(request, pk):
-    grade = get_object_or_404(Grade, pk=pk)
-
     if request.method == 'POST':
-        form = GradeForm(request.POST, instance=grade)
+        with transaction.atomic():
+            grade = get_object_or_404(
+                Grade.objects.select_for_update(),
+                pk=pk
+            )
+            form = GradeForm(request.POST, instance=grade)
 
-        if form.is_valid():
-            form.save()
-            return redirect('grade_list')
+            if form.is_valid():
+                form.save()
+                return redirect('grade_list')
     else:
+        grade = get_object_or_404(Grade, pk=pk)
         form = GradeForm(instance=grade)
 
     return render(request, 'students/grade_form.html', {

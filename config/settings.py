@@ -82,6 +82,7 @@ WSGI_APPLICATION = 'config.wsgi.application'
 import os
 
 if os.getenv('DB_ENGINE') == 'postgresql':
+    from django.db.backends.postgresql.psycopg_any import IsolationLevel
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.postgresql',
@@ -90,6 +91,9 @@ if os.getenv('DB_ENGINE') == 'postgresql':
             'PASSWORD': os.getenv('DB_PASSWORD', ''),
             'HOST': os.getenv('DB_HOST', 'localhost'),
             'PORT': os.getenv('DB_PORT', '5432'),
+            'OPTIONS': {
+                'isolation_level': IsolationLevel.READ_COMMITTED,
+            },
         }
     }
 else:
