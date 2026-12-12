@@ -27,7 +27,8 @@ from .forms import (
     GradeForm,
     AssessmentLearningOutcomeForm,
     EnrollmentForm,
-    LearningOutcomeProgramOutcomeForm
+    LearningOutcomeProgramOutcomeForm,
+    GradeCSVUploadForm
 )
 def student_create(request):
     if request.method == 'POST':
@@ -334,6 +335,19 @@ def grade_delete(request, pk):
         'grade': grade
     })
 
+def grade_csv_upload(request):
+    if request.method == 'POST':
+        form = GradeCSVUploadForm(request.POST, request.FILES)
+
+        if form.is_valid():
+            # Dosyanin icini bir sonraki commit'te okuyacagiz
+            pass
+    else:
+        form = GradeCSVUploadForm()
+
+    return render(request, 'students/grade_csv_upload.html', {
+        'form': form
+    })
 
 # Assessment - Learning Outcome Relationship Views
 

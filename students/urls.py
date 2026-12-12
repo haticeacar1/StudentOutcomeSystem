@@ -56,6 +56,7 @@ path(
 
     path('grades/', views.grade_list, name='grade_list'),
     path('grades/add/', views.grade_create, name='grade_create'),
+    path('grades/upload/', views.grade_csv_upload, name='grade_csv_upload'),
 
 path(
     'grades/<int:pk>/edit/',

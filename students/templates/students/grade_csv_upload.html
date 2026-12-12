@@ -1,0 +1,79 @@
+{% extends 'students/base.html' %}
+
+{% block title %}Upload Grades{% endblock %}
+{% block breadcrumb %}Grade Management / Upload CSV{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>Upload Grades from CSV</h1>
+        <p>Enter many grades at once for one assessment.</p>
+    </div>
+
+    <a href="{% url 'grade_list' %}" class="btn btn-secondary">
+        <span class="material-symbols-outlined">arrow_back</span>
+        Back to Grades
+    </a>
+</div>
+
+<div class="form-card">
+
+    <div class="card-header">
+        <div>
+            <h2>CSV Upload</h2>
+            <p class="form-description">
+                The file needs a header row with two columns:
+                <strong>student_number</strong> and <strong>score</strong>.
+                If any row has a problem, no grades are saved.
+            </p>
+        </div>
+
+        <div class="stat-icon">
+            <span class="material-symbols-outlined">upload_file</span>
+        </div>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="alert error">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                    {% if field.field.required %}
+                        <span class="required-mark">*</span>
+                    {% endif %}
+                </label>
+
+                {{ field }}
+
+                {% if field.help_text %}
+                    <small class="helptext">{{ field.help_text }}</small>
+                {% endif %}
+
+                {% for error in field.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+        {% endfor %}
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                <span class="material-symbols-outlined">upload</span>
+                Upload Grades
+            </button>
+
+            <a href="{% url 'grade_list' %}" class="btn btn-secondary">
+                Cancel
+            </a>
+        </div>
+    </form>
+
+</div>
+
+{% endblock %}
