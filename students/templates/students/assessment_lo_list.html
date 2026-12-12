@@ -1,46 +1,132 @@
-<h1>Assessment - Learning Outcome Management</h1>
 
-<h2>Assessment - LO Relationships</h2>
+{% extends 'students/base.html' %}
 
-<a href="{% url 'assessment_lo_create' %}">
-    Add New Relationship
-</a>
+{% block title %}Assessment–LO Mapping{% endblock %}
+{% block breadcrumb %}Assessments & Grades / Assessment–LO Mapping{% endblock %}
 
-<table style="border-collapse: collapse; width: 100%;">
-    <thead>
-        <tr>
-            <th style="border: 1px solid black; padding: 8px;">Course</th>
-            <th style="border: 1px solid black; padding: 8px;">Assessment</th>
-            <th style="border: 1px solid black; padding: 8px;">Learning Outcome</th>
-            <th style="border: 1px solid black; padding: 8px;">Weight</th>
-        </tr>
-    </thead>
+{% block content %}
 
-    <tbody>
-        {% for mapping in mappings %}
-        <tr>
-            <td style="border: 1px solid black; padding: 8px;">
-                {{ mapping.assessment.course.course_code }}
-            </td>
-            <td style="border: 1px solid black; padding: 8px;">
-                {{ mapping.assessment.name }}
-            </td>
-            <td style="border: 1px solid black; padding: 8px;">
-                {{ mapping.learning_outcome.code }}
-            </td>
-            <td style="border: 1px solid black; padding: 8px;">
-                {{ mapping.weight }}
-            </td>
-        </tr>
+<div class="page-header">
+    <div>
+        <h1>Assessment–LO Mapping</h1>
+        <p>Connect course assessments with their corresponding learning outcomes.</p>
+    </div>
 
-        {% empty %}
-        <tr>
-            <td colspan="4" style="border: 1px solid black; padding: 8px;">
-                No relationships found.
-            </td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
+    <a href="{% url 'assessment_lo_create' %}" class="btn btn-primary">
+        <span class="material-symbols-outlined">add</span>
+        Add Mapping
+    </a>
+</div>
 
-<a href="{% url 'student_list' %}">Go to Students</a>
+<div class="table-container">
+
+    <div class="table-toolbar">
+        <div>
+            <h2>All Mappings</h2>
+            <span class="table-count">
+                {{ mappings|length }} registered relationships
+            </span>
+        </div>
+
+        <div class="search-box">
+            <span class="material-symbols-outlined">search</span>
+            <input type="search" id="mappingSearch"
+                   placeholder="Search mappings..."
+                   aria-label="Search mappings">
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Course</th>
+                    <th>Assessment</th>
+                    <th>Learning Outcome</th>
+                    <th>Weight</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for mapping in mappings %}
+                <tr class="mapping-row">
+                    <td>
+                        <span class="badge badge-blue">
+                            {{ mapping.assessment.course.course_code }}
+                        </span>
+                        <div class="table-secondary-text">
+                            {{ mapping.assessment.course.course_name }}
+                        </div>
+                    </td>
+
+                    <td>
+                        <strong>{{ mapping.assessment.name }}</strong>
+                    </td>
+
+                    <td>
+                        <span class="badge badge-blue">
+                            {{ mapping.learning_outcome.code }}
+                        </span>
+                        <div class="table-secondary-text">
+                            {{ mapping.learning_outcome.description }}
+                        </div>
+                    </td>
+
+                    <td>
+                        <strong>{{ mapping.weight|floatformat:2 }}</strong>
+                    </td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="empty-state">
+                        <span class="material-symbols-outlined">account_tree</span>
+                        <p>No assessment–learning outcome mappings found.</p>
+                        <a href="{% url 'assessment_lo_create' %}"
+                           class="btn btn-primary btn-sm">
+                            Create First Mapping
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+
+                <tr id="noMappingResults" hidden>
+                    <td colspan="4" class="empty-state">
+                        No matching mappings found.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="table-footer" id="mappingCount">
+        Showing {{ mappings|length }} mappings
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const mappingSearch = document.getElementById("mappingSearch");
+const mappingRows = document.querySelectorAll(".mapping-row");
+const mappingEmpty = document.getElementById("noMappingResults");
+const mappingCount = document.getElementById("mappingCount");
+
+mappingSearch.addEventListener("input", function () {
+    const query = this.value.toLowerCase().trim();
+    let visible = 0;
+
+    mappingRows.forEach(row => {
+        const matches = row.textContent.toLowerCase().includes(query);
+        row.hidden = !matches;
+        if (matches) visible++;
+    });
+
+    mappingEmpty.hidden = mappingRows.length === 0 || visible > 0;
+    mappingCount.textContent =
+        `Showing ${visible} of ${mappingRows.length} mappings`;
+});
+</script>
+{% endblock %}

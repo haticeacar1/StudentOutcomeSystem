@@ -1,41 +1,138 @@
 
-<h1>Enrollment Management</h1>
+{% extends 'students/base.html' %}
 
-<a href="{% url 'enrollment_create' %}">Add New Enrollment</a>
+{% block title %}Enrollment Management{% endblock %}
+{% block breadcrumb %}Academic Records / Enrollments{% endblock %}
 
-<br><br>
+{% block content %}
 
-<table border="1" cellpadding="8">
-    <thead>
-        <tr>
-            <th>Student</th>
-            <th>Course</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
+<div class="page-header">
+    <div>
+        <h1>Enrollment Management</h1>
+        <p>Manage student registrations across academic courses.</p>
+    </div>
 
-    <tbody>
-        {% for enrollment in enrollments %}
-        <tr>
-            <td>
-                {{ enrollment.student.first_name }}
-                {{ enrollment.student.last_name }}
-            </td>
-            <td>{{ enrollment.course.course_code }}</td>
-            <td>
-                <a href="{% url 'enrollment_edit' enrollment.pk %}">Edit</a>
-                |
-                <a href="{% url 'enrollment_delete' enrollment.pk %}">Delete</a>
-            </td>
-        </tr>
-        {% empty %}
-        <tr>
-            <td colspan="3">No enrollments found.</td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
+    <a href="{% url 'enrollment_create' %}" class="btn btn-primary">
+        <span class="material-symbols-outlined">add</span>
+        Add Enrollment
+    </a>
+</div>
 
-<br>
-<a href="{% url 'grade_list' %}">Go to Grades</a>
+<div class="table-container">
 
+    <div class="table-toolbar">
+        <div>
+            <h2>All Enrollments</h2>
+            <span class="table-count">
+                {{ enrollments|length }} registered enrollments
+            </span>
+        </div>
+
+        <div class="search-box">
+            <span class="material-symbols-outlined">search</span>
+            <input type="search" id="enrollmentSearch"
+                   placeholder="Search students or courses..."
+                   aria-label="Search enrollments">
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Course</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for enrollment in enrollments %}
+                <tr class="enrollment-row">
+                    <td>
+                        <strong>
+                            {{ enrollment.student.first_name }}
+                            {{ enrollment.student.last_name }}
+                        </strong>
+                        <div class="table-secondary-text">
+                            {{ enrollment.student.student_number }}
+                        </div>
+                    </td>
+
+                    <td>
+                        <span class="badge badge-blue">
+                            {{ enrollment.course.course_code }}
+                        </span>
+                        <div class="table-secondary-text">
+                            {{ enrollment.course.course_name }}
+                        </div>
+                    </td>
+
+                    <td>
+                        <div class="table-actions">
+                            <a href="{% url 'enrollment_edit' enrollment.pk %}"
+                               class="action-button" title="Edit">
+                                <span class="material-symbols-outlined">edit</span>
+                            </a>
+
+                            <a href="{% url 'enrollment_delete' enrollment.pk %}"
+                               class="action-button danger" title="Delete">
+                                <span class="material-symbols-outlined">delete</span>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="3" class="empty-state">
+                        <span class="material-symbols-outlined">how_to_reg</span>
+                        <p>No enrollments found.</p>
+                        <a href="{% url 'enrollment_create' %}"
+                           class="btn btn-primary btn-sm">
+                            Add First Enrollment
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+
+                <tr id="noEnrollmentResults" hidden>
+                    <td colspan="3" class="empty-state">
+                        No matching enrollments found.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="table-footer" id="enrollmentCount">
+        Showing {{ enrollments|length }} enrollments
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const enrollmentSearch = document.getElementById("enrollmentSearch");
+const enrollmentRows = document.querySelectorAll(".enrollment-row");
+const enrollmentEmpty = document.getElementById("noEnrollmentResults");
+const enrollmentCount = document.getElementById("enrollmentCount");
+
+enrollmentSearch.addEventListener("input", function () {
+    const query = this.value.toLowerCase().trim();
+    let visible = 0;
+
+    enrollmentRows.forEach(row => {
+        const matches = row.textContent.toLowerCase().includes(query);
+        row.hidden = !matches;
+        if (matches) visible++;
+    });
+
+    enrollmentEmpty.hidden = enrollmentRows.length === 0 || visible > 0;
+    enrollmentCount.textContent =
+        `Showing ${visible} of ${enrollmentRows.length} enrollments`;
+});
+</script>
+{% endblock %}

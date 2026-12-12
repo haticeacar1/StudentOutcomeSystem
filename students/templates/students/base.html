@@ -1,0 +1,233 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Dashboard{% endblock %} | SOS</title>
+
+    <link rel="stylesheet" href="{% static 'students/app.css' %}">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&display=swap" rel="stylesheet">
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <aside class="sidebar" id="sidebar">
+
+        <a class="brand" href="{% url 'dashboard' %}">
+            <div class="brand-icon">
+                <span class="material-symbols-outlined">school</span>
+            </div>
+            <div>
+                <strong>SOS</strong>
+                <small>Student Outcome System</small>
+            </div>
+        </a>
+
+        {% with current=request.resolver_match.url_name %}
+
+        <nav class="sidebar-nav">
+
+            <div class="nav-heading">OVERVIEW</div>
+
+            <a href="{% url 'dashboard' %}"
+               class="nav-link {% if current == 'dashboard' %}active{% endif %}">
+                <span class="material-symbols-outlined">dashboard</span>
+                Dashboard
+            </a>
+
+            <div class="nav-heading">ACADEMIC MANAGEMENT</div>
+
+            <a href="{% url 'student_list' %}"
+               class="nav-link {% if 'student_' in current %}active{% endif %}">
+                <span class="material-symbols-outlined">groups</span>
+                Students
+            </a>
+
+            <a href="{% url 'course_list' %}"
+               class="nav-link {% if current == 'course_list' or current == 'course_create' %}active{% endif %}">
+                <span class="material-symbols-outlined">menu_book</span>
+                Courses
+            </a>
+
+            <a href="{% url 'enrollment_list' %}"
+               class="nav-link {% if 'enrollment_' in current %}active{% endif %}">
+                <span class="material-symbols-outlined">how_to_reg</span>
+                Enrollments
+            </a>
+
+            <div class="nav-heading">OUTCOME MANAGEMENT</div>
+
+            <a href="{% url 'program_outcome_list' %}"
+               class="nav-link {% if 'program_outcome_' in current %}active{% endif %}">
+                <span class="material-symbols-outlined">flag</span>
+                Program Outcomes
+            </a>
+
+            <a href="{% url 'learning_outcome_list' %}"
+               class="nav-link {% if 'learning_outcome_' in current %}active{% endif %}">
+                <span class="material-symbols-outlined">target</span>
+                Learning Outcomes
+            </a>
+
+            <a href="{% url 'lo_po_list' %}"
+               class="nav-link {% if 'lo_po_' in current %}active{% endif %}">
+                <span class="material-symbols-outlined">account_tree</span>
+                LO–PO Mapping
+            </a>
+
+            <div class="nav-heading">ASSESSMENTS &amp; GRADES</div>
+
+            <a href="{% url 'assessment_list' %}"
+               class="nav-link {% if 'assessment_' in current and 'assessment_lo_' not in current %}active{% endif %}">
+                <span class="material-symbols-outlined">assignment</span>
+                Assessments
+            </a>
+
+            <a href="{% url 'assessment_lo_list' %}"
+               class="nav-link {% if 'assessment_lo_' in current %}active{% endif %}">
+                <span class="material-symbols-outlined">hub</span>
+                Assessment–LO Mapping
+            </a>
+
+            <a href="{% url 'grade_list' %}"
+               class="nav-link {% if 'grade_' in current %}active{% endif %}">
+                <span class="material-symbols-outlined">grade</span>
+                Grades
+            </a>
+
+            <div class="nav-heading">REPORTS</div>
+
+            <a href="{% url 'performance_results' %}"
+               class="nav-link {% if current == 'performance_results' %}active{% endif %}">
+                <span class="material-symbols-outlined">analytics</span>
+                Student Performance
+            </a>
+
+            <a href="{% url 'course_po_report' %}"
+               class="nav-link {% if current == 'course_po_report' %}active{% endif %}">
+                <span class="material-symbols-outlined">bar_chart</span>
+                Course PO Reports
+            </a>
+
+        </nav>
+
+        {% endwith %}
+
+        <div class="sidebar-footer">
+            Academic Management Platform
+        </div>
+
+    </aside>
+
+    <div class="main-layout">
+
+        <header class="topbar">
+
+            <div class="topbar-left">
+
+                <button type="button"
+                        class="mobile-menu"
+                        aria-label="Toggle navigation"
+                        aria-controls="sidebar"
+                        aria-expanded="false"
+                        onclick="this.setAttribute('aria-expanded', document.getElementById('sidebar').classList.toggle('open'))">
+                    <span class="material-symbols-outlined">menu</span>
+                </button>
+
+                <div class="breadcrumb">
+                    <a href="{% url 'dashboard' %}">Home</a>
+                    <span>/</span>
+                    <strong>{% block breadcrumb %}Dashboard{% endblock %}</strong>
+                </div>
+
+            </div>
+
+            {% if user.is_authenticated %}
+
+            <div class="user-profile">
+
+                <div class="avatar">
+                    {{ user.username|first|upper }}
+                </div>
+
+                <div class="user-details">
+                    <strong>{{ user.get_full_name|default:user.username }}</strong>
+
+                    <small>
+                        {% if user.is_superuser %}
+                            Administrator
+                        {% else %}
+                            {% for group in user.groups.all %}
+                                {{ group.name }}{% if not forloop.last %}, {% endif %}
+                            {% empty %}
+                                User
+                            {% endfor %}
+                        {% endif %}
+                    </small>
+                </div>
+
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-button" title="Logout" aria-label="Logout">
+                        <span class="material-symbols-outlined">logout</span>
+                    </button>
+                </form>
+
+            </div>
+
+            {% endif %}
+
+        </header>
+
+        <main class="page-content">
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert {{ message.tags }}" role="status">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            {% block content %}
+            {% endblock %}
+
+        </main>
+
+        <footer class="main-footer">
+            Student Outcome System &copy; {% now "Y" %}
+        </footer>
+
+    </div>
+
+</div>
+
+{% block extra_js %}{% endblock %}
+
+<script>
+document.querySelectorAll("[data-bar-width]").forEach(function (el) {
+    var value = parseFloat(el.getAttribute("data-bar-width"));
+    if (!isNaN(value)) {
+        el.style.width = Math.max(0, Math.min(100, value)) + "%";
+    }
+});
+
+document.querySelectorAll("[data-bar-height]").forEach(function (el) {
+    var value = parseFloat(el.getAttribute("data-bar-height"));
+    if (!isNaN(value)) {
+        el.style.height = Math.min(100, Math.max(0, value) * 8) + "%";
+    }
+});
+</script>
+
+</body>
+</html>

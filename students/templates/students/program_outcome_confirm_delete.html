@@ -1,16 +1,55 @@
 
-<h1>Delete Program Outcome</h1>
+{% extends 'students/base.html' %}
 
-<p>
-    Are you sure you want to delete
-    PO{{ outcome.code }} - {{ outcome.description }}?
-</p>
+{% block title %}Delete Program Outcome{% endblock %}
+{% block breadcrumb %}Program Outcomes / Delete{% endblock %}
 
-<form method="POST">
-    {% csrf_token %}
-    <button type="submit">Yes, Delete</button>
-</form>
+{% block content %}
 
-<a href="{% url 'program_outcome_list' %}">
-    Cancel
-</a>
+<div class="page-header">
+    <div>
+        <h1>Delete Program Outcome</h1>
+        <p>Review the outcome before confirming deletion.</p>
+    </div>
+</div>
+
+<div class="delete-card">
+
+    <div class="delete-icon">
+        <span class="material-symbols-outlined">warning</span>
+    </div>
+
+    <h2>Are you sure?</h2>
+
+    <p class="delete-description">
+        You are about to permanently delete this program outcome.
+        This action cannot be undone.
+    </p>
+
+    <div class="delete-student-info">
+        <div class="delete-avatar">PO</div>
+
+        <div>
+            <strong>PO{{ outcome.code }}</strong>
+            <span>{{ outcome.description }}</span>
+        </div>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="form-actions delete-actions">
+            <button type="submit" class="btn btn-danger">
+                <span class="material-symbols-outlined">delete</span>
+                Yes, Delete Outcome
+            </button>
+
+            <a href="{% url 'program_outcome_list' %}" class="btn btn-secondary">
+                Cancel
+            </a>
+        </div>
+    </form>
+
+</div>
+
+{% endblock %}

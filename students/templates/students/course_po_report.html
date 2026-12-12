@@ -1,183 +1,164 @@
+{% extends 'students/base.html' %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Course PO Achievement Report</title>
+{% block title %}Course PO Achievement Report{% endblock %}
+{% block breadcrumb %}Reports / Course PO Reports{% endblock %}
 
-    <style>
-        * {
-            box-sizing: border-box;
-        }
+{% block content %}
 
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f3f5f9;
-            color: #243247;
-        }
+<div class="page-header">
+    <div>
+        <h1>Course PO Achievement</h1>
+        <p>Review program outcome achievement for a selected course.</p>
+    </div>
+</div>
 
-        header {
-            background: #17243a;
-            color: white;
-            padding: 24px 5%;
-        }
-
-        main {
-            max-width: 1100px;
-            margin: 35px auto;
-            padding: 0 20px;
-        }
-
-        .card {
-            background: white;
-            padding: 24px;
-            margin-bottom: 25px;
-            border-radius: 12px;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
-        }
-
-        h2 {
-            color: #243b60;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 15px;
-        }
-
-        th, td {
-            padding: 13px;
-            text-align: left;
-            border-bottom: 1px solid #e2e8f0;
-        }
-
-        th {
-            background: #243b60;
-            color: white;
-        }
-
-        select {
-            padding: 10px;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            min-width: 220px;
-        }
-
-        button, .back-link {
-            display: inline-block;
-            background: #243b60;
-            color: white;
-            padding: 10px 15px;
-            border: none;
-            border-radius: 7px;
-            text-decoration: none;
-            cursor: pointer;
-        }
-
-        button:hover, .back-link:hover {
-            background: #365782;
-        }
-
-        .score {
-            font-weight: bold;
-            color: #243b60;
-        }
-
-        .empty {
-            color: #a66b19;
-        }
-    </style>
-</head>
-
-<body>
-
-<header>
-    <h1>Student Outcome System</h1>
-    <p>Course-Based PO Achievement Report</p>
-</header>
-
-<main>
-
-    <div class="card">
+<div class="card filter-card">
+    <div class="card-header">
         <h2>Select Course</h2>
+    </div>
 
-        <form method="GET">
-            <select name="course" required>
+    <form method="GET" class="filter-form">
+        <div class="form-group">
+            <label for="course">Course</label>
+            <select name="course" id="course" class="form-control" required>
                 <option value="">Choose a course</option>
-
                 {% for course in courses %}
                     <option value="{{ course.id }}"
-                        {% if selected_course.id == course.id %}
-                            selected
-                        {% endif %}>
+                        {% if selected_course and selected_course.id == course.id %}selected{% endif %}>
                         {{ course }}
                     </option>
                 {% endfor %}
             </select>
-
-            <button type="submit">View Report</button>
-        </form>
-    </div>
-
-    {% if selected_course %}
-
-        <div class="card">
-            <h2>Program Outcome Achievement</h2>
-
-            <p>
-                <strong>Course:</strong>
-                {{ selected_course }}
-            </p>
-
-            <table>
-                <thead>
-                    <tr>
-                        <th>Program Outcome</th>
-                        <th>Students with Scores</th>
-                        <th>Average Score</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    {% for result in po_results %}
-                        <tr>
-                            <td>{{ result.outcome }}</td>
-
-                            <td>
-                                {{ result.student_count }}
-                            </td>
-
-                            <td class="score">
-                                {% if result.average_score is not None %}
-                                    {{ result.average_score }} / 100
-                                {% else %}
-                                    <span class="empty">
-                                        No grades available
-                                    </span>
-                                {% endif %}
-                            </td>
-                        </tr>
-                    {% empty %}
-                        <tr>
-                            <td colspan="3">
-                                No Program Outcome mappings found.
-                            </td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
         </div>
 
+        <button type="submit" class="btn btn-primary">
+            <span class="material-symbols-outlined">search</span>
+            View Report
+        </button>
+    </form>
+
+    {% if courses %}
+    <div class="course-select-grid">
+        {% for course in courses %}
+            <a href="?course={{ course.id }}"
+               class="course-select-card{% if selected_course and selected_course.id == course.id %} selected{% endif %}">
+                <span class="badge badge-blue">{{ course.course_code }}</span>
+                <strong>{{ course.course_name }}</strong>
+                <small>{{ course.semester }}</small>
+            </a>
+        {% endfor %}
+    </div>
+    {% else %}
+        <p class="empty-copy">No courses found.</p>
     {% endif %}
+</div>
 
-    <a class="back-link" href="{% url 'dashboard' %}">
-        Back to Dashboard
-    </a>
+{% if selected_course %}
 
-</main>
+<div class="card">
+    <div class="card-header">
+        <h2>Program Outcome Achievement</h2>
+        <span class="badge badge-blue">{{ selected_course.course_code }}</span>
+    </div>
 
-</body>
-</html>
+    <div class="meta-grid">
+        <div class="meta-item">
+            <span class="meta-label">Course</span>
+            <strong>{{ selected_course.course_name }}</strong>
+        </div>
+        <div class="meta-item">
+            <span class="meta-label">Semester</span>
+            <strong>{{ selected_course.semester }}</strong>
+        </div>
+        <div class="meta-item">
+            <span class="meta-label">Program outcomes in report</span>
+            <strong>{{ po_results|length }}</strong>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Program Outcome</th>
+                    <th>Students with Scores</th>
+                    <th>Average Score</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for result in po_results %}
+                <tr>
+                    <td>
+                        <strong>{{ result.outcome }}</strong>
+                        {% if result.outcome.description %}
+                            <div class="table-secondary-text">{{ result.outcome.description }}</div>
+                        {% endif %}
+                    </td>
+                    <td>{{ result.student_count }}</td>
+                    <td class="score-cell">
+                        {% if result.average_score is not None %}
+                            <div class="score-head">
+                                <span class="score-value">{{ result.average_score }} / 100</span>
+                                {% if result.average_score >= 70 %}
+                                    <span class="badge badge-green">Measured</span>
+                                {% elif result.average_score >= 50 %}
+                                    <span class="badge badge-amber">Measured</span>
+                                {% else %}
+                                    <span class="badge badge-red">Measured</span>
+                                {% endif %}
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill"
+                                     data-bar-width="{{ result.average_score }}"
+                                     data-level="{% if result.average_score >= 70 %}high{% elif result.average_score >= 50 %}mid{% else %}low{% endif %}"></div>
+                            </div>
+                        {% else %}
+                            <span class="score-missing">No grades available</span>
+                            <div class="progress-track progress-track-empty"></div>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3" class="empty-state">
+                        <span class="material-symbols-outlined">flag</span>
+                        <p>No Program Outcome mappings found.</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if po_results %}
+<div class="card chart-panel">
+    <div class="card-header">
+        <h2>Score overview</h2>
+        <span class="table-count">Based on reported average scores</span>
+    </div>
+
+    <div class="report-bars">
+        {% for result in po_results %}
+        <div class="report-bar-row">
+            <div class="report-bar-label">{{ result.outcome }}</div>
+            {% if result.average_score is not None %}
+                <div class="progress-track">
+                    <div class="progress-fill"
+                         data-bar-width="{{ result.average_score }}"
+                         data-level="{% if result.average_score >= 70 %}high{% elif result.average_score >= 50 %}mid{% else %}low{% endif %}"></div>
+                </div>
+                <strong>{{ result.average_score }}</strong>
+            {% else %}
+                <div class="progress-track progress-track-empty"></div>
+                <span class="score-missing">No measurement</span>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{% endif %}
+
+{% endblock %}

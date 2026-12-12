@@ -1,14 +1,80 @@
 
-<h1>Add Program Outcome</h1>
+{% extends 'students/base.html' %}
 
-<form method="POST">
-    {% csrf_token %}
+{% block title %}Program Outcome Form{% endblock %}
+{% block breadcrumb %}Program Outcomes / Form{% endblock %}
 
-    {{ form.as_p }}
+{% block content %}
 
-    <button type="submit">Save Program Outcome</button>
-</form>
+<div class="page-header">
+    <div>
+        <h1>
+            {% if form.instance.pk %}
+                Edit Program Outcome
+            {% else %}
+                Add Program Outcome
+            {% endif %}
+        </h1>
+        <p>Define an academic program outcome.</p>
+    </div>
 
-<a href="{% url 'program_outcome_list' %}">
-    Back to Program Outcomes
-</a>
+    <a href="{% url 'program_outcome_list' %}" class="btn btn-secondary">
+        <span class="material-symbols-outlined">arrow_back</span>
+        Back to Outcomes
+    </a>
+</div>
+
+<div class="form-card">
+
+    <div class="card-header">
+        <div>
+            <h2>Program Outcome Information</h2>
+            <p class="form-description">Enter the outcome code and description.</p>
+        </div>
+
+        <div class="stat-icon">
+            <span class="material-symbols-outlined">flag</span>
+        </div>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="alert error">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                    {% if field.field.required %}<span class="required-mark">*</span>{% endif %}
+                </label>
+
+                {{ field }}
+
+                {% if field.help_text %}
+                    <small class="helptext">{{ field.help_text }}</small>
+                {% endif %}
+
+                {% for error in field.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+        {% endfor %}
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                <span class="material-symbols-outlined">save</span>
+                {% if form.instance.pk %}Save Changes{% else %}Create Outcome{% endif %}
+            </button>
+
+            <a href="{% url 'program_outcome_list' %}" class="btn btn-secondary">
+                Cancel
+            </a>
+        </div>
+    </form>
+
+</div>
+
+{% endblock %}

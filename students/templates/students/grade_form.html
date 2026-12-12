@@ -1,11 +1,90 @@
-<h1>Add Grade</h1>
 
-<form method="POST">
-    {% csrf_token %}
+{% extends 'students/base.html' %}
 
-    {{ form.as_p }}
+{% block title %}Grade Form{% endblock %}
+{% block breadcrumb %}Grade Management / Form{% endblock %}
 
-    <button type="submit">Save Grade</button>
-</form>
+{% block content %}
 
-<a href="{% url 'grade_list' %}">Back to Grades</a>
+<div class="page-header">
+    <div>
+        <h1>
+            {% if form.instance.pk %}
+                Edit Grade
+            {% else %}
+                Add New Grade
+            {% endif %}
+        </h1>
+        <p>Enter a student's assessment score.</p>
+    </div>
+
+    <a href="{% url 'grade_list' %}" class="btn btn-secondary">
+        <span class="material-symbols-outlined">arrow_back</span>
+        Back to Grades
+    </a>
+</div>
+
+<div class="form-card">
+
+    <div class="card-header">
+        <div>
+            <h2>Grade Information</h2>
+            <p class="form-description">
+                Select the student enrollment and assessment, then enter the score.
+            </p>
+        </div>
+
+        <div class="stat-icon">
+            <span class="material-symbols-outlined">grade</span>
+        </div>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="alert error">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                    {% if field.field.required %}
+                        <span class="required-mark">*</span>
+                    {% endif %}
+                </label>
+
+                {{ field }}
+
+                {% if field.name == 'score' %}
+                    <small class="helptext">
+                        Enter a score between 0 and 100.
+                    </small>
+                {% endif %}
+
+                {% if field.help_text %}
+                    <small class="helptext">{{ field.help_text }}</small>
+                {% endif %}
+
+                {% for error in field.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+        {% endfor %}
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                <span class="material-symbols-outlined">save</span>
+                {% if form.instance.pk %}Save Changes{% else %}Save Grade{% endif %}
+            </button>
+
+            <a href="{% url 'grade_list' %}" class="btn btn-secondary">
+                Cancel
+            </a>
+        </div>
+    </form>
+
+</div>
+
+{% endblock %}

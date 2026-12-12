@@ -1,27 +1,62 @@
-cat > students/templates/students/lo_po_confirm_delete.html <<'EOF'
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Delete LO-PO Mapping</title>
-</head>
-<body>
-    <h1>Delete LO-PO Mapping</h1>
 
-    <p>Are you sure you want to delete this mapping?</p>
+{% extends 'students/base.html' %}
 
-    <p>
-        {{ mapping.learning_outcome }} →
-        {{ mapping.program_outcome }}
-        (Weight: {{ mapping.weight }})
+{% block title %}Delete LO–PO Mapping{% endblock %}
+{% block breadcrumb %}LO–PO Mapping / Delete{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>Delete Mapping</h1>
+        <p>Review the relationship before confirming deletion.</p>
+    </div>
+</div>
+
+<div class="delete-card">
+
+    <div class="delete-icon">
+        <span class="material-symbols-outlined">warning</span>
+    </div>
+
+    <h2>Are you sure?</h2>
+
+    <p class="delete-description">
+        You are about to permanently delete this outcome mapping.
+        This action cannot be undone.
     </p>
 
-    <form method="post">
+    <div class="delete-student-info">
+        <div class="delete-avatar">
+            <span class="material-symbols-outlined">account_tree</span>
+        </div>
+
+        <div>
+            <strong>
+                {{ mapping.learning_outcome.code }}
+                → PO{{ mapping.program_outcome.code }}
+            </strong>
+            <span>Learning Outcome: {{ mapping.learning_outcome.description }}</span>
+            <span>Program Outcome: {{ mapping.program_outcome.description }}</span>
+            <span>Weight: {{ mapping.weight }} / 5</span>
+        </div>
+    </div>
+
+    <form method="POST">
         {% csrf_token %}
-        <button type="submit">Yes, Delete</button>
+
+        <div class="form-actions delete-actions">
+            <button type="submit" class="btn btn-danger">
+                <span class="material-symbols-outlined">delete</span>
+                Yes, Delete Mapping
+            </button>
+
+            <a href="{% url 'lo_po_list' %}" class="btn btn-secondary">
+                Cancel
+            </a>
+        </div>
     </form>
 
-    <a href="{% url 'lo_po_list' %}">Cancel</a>
-</body>
-</html>
-EOF
+</div>
+
+{% endblock %}

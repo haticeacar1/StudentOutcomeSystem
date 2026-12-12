@@ -1,20 +1,83 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Add Student</title>
-</head>
-<body>
-    <h1>Add New Student</h1>
+
+{% extends 'students/base.html' %}
+
+{% block title %}Student Form{% endblock %}
+{% block breadcrumb %}Student Management / Student Form{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>
+            {% if form.instance.pk %}
+                Edit Student
+            {% else %}
+                Add New Student
+            {% endif %}
+        </h1>
+        <p>Enter the student's academic and personal information.</p>
+    </div>
+
+    <a href="{% url 'student_list' %}" class="btn btn-secondary">
+        <span class="material-symbols-outlined">arrow_back</span>
+        Back to Students
+    </a>
+</div>
+
+<div class="form-card">
+
+    <div class="card-header">
+        <div>
+            <h2>Student Information</h2>
+            <p class="form-description">
+                Complete all required fields below.
+            </p>
+        </div>
+        <div class="stat-icon">
+            <span class="material-symbols-outlined">person</span>
+        </div>
+    </div>
 
     <form method="POST">
         {% csrf_token %}
-        {{ form.as_p }}
 
-        <button type="submit">Save Student</button>
+        {% if form.non_field_errors %}
+            <div class="alert error">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                    {% if field.field.required %}<span class="required-mark">*</span>{% endif %}
+                </label>
+
+                {{ field }}
+
+                {% if field.help_text %}
+                    <small class="helptext">{{ field.help_text }}</small>
+                {% endif %}
+
+                {% for error in field.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+        {% endfor %}
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                <span class="material-symbols-outlined">save</span>
+                {% if form.instance.pk %}Save Changes{% else %}Create Student{% endif %}
+            </button>
+
+            <a href="{% url 'student_list' %}" class="btn btn-secondary">
+                Cancel
+            </a>
+        </div>
     </form>
 
-    <a href="{% url 'student_list' %}">
-        Back to Student List
-    </a>
-</body>
-</html>
+</div>
+
+{% endblock %}
