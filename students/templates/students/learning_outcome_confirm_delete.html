@@ -1,17 +1,56 @@
 
-<h1>Delete Learning Outcome</h1>
+{% extends 'students/base.html' %}
 
-<p>
-    Are you sure you want to delete
-    {{ outcome.code }} - {{ outcome.description }}?
-</p>
+{% block title %}Delete Learning Outcome{% endblock %}
+{% block breadcrumb %}Learning Outcomes / Delete{% endblock %}
 
-<form method="POST">
-    {% csrf_token %}
+{% block content %}
 
-    <button type="submit">Yes, Delete</button>
-</form>
+<div class="page-header">
+    <div>
+        <h1>Delete Learning Outcome</h1>
+        <p>Review the learning outcome before confirming deletion.</p>
+    </div>
+</div>
 
-<a href="{% url 'learning_outcome_list' %}">
-    Cancel
-</a>
+<div class="delete-card">
+
+    <div class="delete-icon">
+        <span class="material-symbols-outlined">warning</span>
+    </div>
+
+    <h2>Are you sure?</h2>
+
+    <p class="delete-description">
+        You are about to permanently delete this learning outcome.
+        This action cannot be undone.
+    </p>
+
+    <div class="delete-student-info">
+        <div class="delete-avatar">LO</div>
+
+        <div>
+            <strong>{{ outcome.code }}</strong>
+            <span>{{ outcome.course.course_code }} - {{ outcome.course.course_name }}</span>
+            <span>{{ outcome.description }}</span>
+        </div>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="form-actions delete-actions">
+            <button type="submit" class="btn btn-danger">
+                <span class="material-symbols-outlined">delete</span>
+                Yes, Delete Outcome
+            </button>
+
+            <a href="{% url 'learning_outcome_list' %}" class="btn btn-secondary">
+                Cancel
+            </a>
+        </div>
+    </form>
+
+</div>
+
+{% endblock %}

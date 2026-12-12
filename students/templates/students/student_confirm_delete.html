@@ -1,32 +1,67 @@
+{% extends 'students/base.html' %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Delete Student</title>
-</head>
-<body>
+{% block title %}Delete Student{% endblock %}
+{% block breadcrumb %}Students / Delete{% endblock %}
 
-    <h1>Delete Student</h1>
+{% block content %}
 
-    <p>
-        Are you sure you want to delete
-        <strong>{{ student.first_name }} {{ student.last_name }}</strong>?
+<div class="page-header">
+    <div>
+        <h1>Delete Student</h1>
+        <p>Review the student record before confirming deletion.</p>
+    </div>
+
+    <a href="{% url 'student_list' %}" class="btn btn-secondary">
+        <span class="material-symbols-outlined">arrow_back</span>
+        Back to Students
+    </a>
+</div>
+
+<div class="delete-card">
+
+    <div class="delete-icon">
+        <span class="material-symbols-outlined">warning</span>
+    </div>
+
+    <h2>Are you sure?</h2>
+
+    <p class="delete-description">
+        You are about to permanently delete the following student record.
+        This action cannot be undone.
     </p>
+
+    <div class="delete-student-info">
+
+        <div class="delete-avatar">
+            {{ student.first_name|first|upper }}{{ student.last_name|first|upper }}
+        </div>
+
+        <div>
+            <strong>{{ student.first_name }} {{ student.last_name }}</strong>
+            <span>{{ student.student_number }}</span>
+            <span>{{ student.email }}</span>
+        </div>
+
+    </div>
 
     <form method="POST">
         {% csrf_token %}
 
-        <button type="submit">
-            Yes, Delete
-        </button>
+        <div class="form-actions delete-actions">
+
+            <button type="submit" class="btn btn-danger">
+                <span class="material-symbols-outlined">delete</span>
+                Yes, Delete Student
+            </button>
+
+            <a href="{% url 'student_list' %}" class="btn btn-secondary">
+                Cancel
+            </a>
+
+        </div>
+
     </form>
 
-    <br>
+</div>
 
-    <a href="{% url 'student_list' %}">
-        Cancel
-    </a>
-
-</body>
-</html>
+{% endblock %}

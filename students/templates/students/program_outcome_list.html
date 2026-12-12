@@ -1,69 +1,122 @@
 
-<h1>Program Outcome Management</h1>
+{% extends 'students/base.html' %}
 
-<h2>Program Outcome List</h2>
+{% block title %}Program Outcomes{% endblock %}
+{% block breadcrumb %}Outcome Management / Program Outcomes{% endblock %}
 
-<a href="{% url 'program_outcome_create' %}">
-    Add New Program Outcome
-</a>
+{% block content %}
 
-<br><br>
+<div class="page-header">
+    <div>
+        <h1>Program Outcomes</h1>
+        <p>Define and manage the expected competencies of academic programs.</p>
+    </div>
 
-<table style="border: 1px solid black; border-collapse: collapse;">
-    <thead>
-        <tr>
-            <th style="border: 1px solid black; padding: 8px;">
-                PO Code
-            </th>
+    <a href="{% url 'program_outcome_create' %}" class="btn btn-primary">
+        <span class="material-symbols-outlined">add</span>
+        Add Program Outcome
+    </a>
+</div>
 
-            <th style="border: 1px solid black; padding: 8px;">
-                Description
-            </th>
+<div class="table-container">
 
-            <th style="border: 1px solid black; padding: 8px;">
-                Actions
-            </th>
-        </tr>
-    </thead>
+    <div class="table-toolbar">
+        <div>
+            <h2>All Program Outcomes</h2>
+            <span class="table-count">{{ outcomes|length }} registered outcomes</span>
+        </div>
 
-    <tbody>
-        {% for outcome in outcomes %}
-        <tr>
-            <td style="border: 1px solid black; padding: 8px;">
-                {{ outcome.code }}
-            </td>
+        <div class="search-box">
+            <span class="material-symbols-outlined">search</span>
+            <input type="search" id="poSearch"
+                   placeholder="Search outcomes..."
+                   aria-label="Search program outcomes">
+        </div>
+    </div>
 
-            <td style="border: 1px solid black; padding: 8px;">
-                {{ outcome.description }}
-            </td>
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>PO Code</th>
+                    <th>Description</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
 
-            <td style="border: 1px solid black; padding: 8px;">
+            <tbody>
+                {% for outcome in outcomes %}
+                <tr class="po-row">
+                    <td>
+                        <span class="badge badge-blue">PO{{ outcome.code }}</span>
+                    </td>
 
-                <a href="{% url 'program_outcome_edit' outcome.pk %}">
-                    Edit
-                </a>
+                    <td>{{ outcome.description }}</td>
 
-                |
+                    <td>
+                        <div class="table-actions">
+                            <a href="{% url 'program_outcome_edit' outcome.pk %}"
+                               class="action-button" title="Edit">
+                                <span class="material-symbols-outlined">edit</span>
+                            </a>
 
-                <a href="{% url 'program_outcome_delete' outcome.pk %}">
-                    Delete
-                </a>
+                            <a href="{% url 'program_outcome_delete' outcome.pk %}"
+                               class="action-button danger" title="Delete">
+                                <span class="material-symbols-outlined">delete</span>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
 
-            </td>
-        </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3" class="empty-state">
+                        <span class="material-symbols-outlined">flag</span>
+                        <p>No program outcomes found.</p>
+                        <a href="{% url 'program_outcome_create' %}"
+                           class="btn btn-primary btn-sm">
+                            Add First Outcome
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
 
-        {% empty %}
-        <tr>
-            <td colspan="3" style="border: 1px solid black; padding: 8px;">
-                No program outcomes found.
-            </td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
+                <tr id="noPOResults" hidden>
+                    <td colspan="3" class="empty-state">
+                        No matching outcomes found.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
 
-<br>
+    <div class="table-footer" id="poCount">
+        Showing {{ outcomes|length }} program outcomes
+    </div>
 
-<a href="{% url 'student_list' %}">
-    Go to Students
-</a>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const poSearch = document.getElementById("poSearch");
+const poRows = document.querySelectorAll(".po-row");
+const poEmpty = document.getElementById("noPOResults");
+const poCount = document.getElementById("poCount");
+
+poSearch.addEventListener("input", function () {
+    const query = this.value.toLowerCase().trim();
+    let visible = 0;
+
+    poRows.forEach(row => {
+        const matches = row.textContent.toLowerCase().includes(query);
+        row.hidden = !matches;
+        if (matches) visible++;
+    });
+
+    poEmpty.hidden = poRows.length === 0 || visible > 0;
+    poCount.textContent = `Showing ${visible} of ${poRows.length} outcomes`;
+});
+</script>
+{% endblock %}

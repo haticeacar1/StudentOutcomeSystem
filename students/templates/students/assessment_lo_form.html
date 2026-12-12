@@ -1,13 +1,93 @@
-<h1>Add Assessment - Learning Outcome Relationship</h1>
 
-<form method="POST">
-    {% csrf_token %}
+{% extends 'students/base.html' %}
 
-    {{ form.as_p }}
+{% block title %}Add Assessment–LO Mapping{% endblock %}
+{% block breadcrumb %}Assessment–LO Mapping / Add{% endblock %}
 
-    <button type="submit">Save Relationship</button>
-</form>
+{% block content %}
 
-<a href="{% url 'assessment_lo_list' %}">
-    Back to Assessment - LO Relationships
-</a>
+<div class="page-header">
+    <div>
+        <h1>Add Assessment–LO Mapping</h1>
+        <p>Associate an assessment with a learning outcome.</p>
+    </div>
+
+    <a href="{% url 'assessment_lo_list' %}" class="btn btn-secondary">
+        <span class="material-symbols-outlined">arrow_back</span>
+        Back to Mappings
+    </a>
+</div>
+
+<div class="form-card">
+
+    <div class="card-header">
+        <div>
+            <h2>Mapping Information</h2>
+            <p class="form-description">
+                Select an assessment, its learning outcome and mapping weight.
+            </p>
+        </div>
+
+        <div class="stat-icon">
+            <span class="material-symbols-outlined">account_tree</span>
+        </div>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="alert error">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                    {% if field.field.required %}
+                        <span class="required-mark">*</span>
+                    {% endif %}
+                </label>
+
+                {{ field }}
+
+                {% if field.name == 'weight' %}
+                    <small class="helptext">
+                        Enter a weight between 0 and 1.
+                    </small>
+                {% elif field.name == 'assessment' %}
+                    <small class="helptext">
+                        Select the assessment to be mapped.
+                    </small>
+                {% elif field.name == 'learning_outcome' %}
+                    <small class="helptext">
+                        Select a learning outcome belonging to the same course.
+                    </small>
+                {% endif %}
+
+                {% if field.help_text %}
+                    <small class="helptext">{{ field.help_text }}</small>
+                {% endif %}
+
+                {% for error in field.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+        {% endfor %}
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                <span class="material-symbols-outlined">save</span>
+                Save Mapping
+            </button>
+
+            <a href="{% url 'assessment_lo_list' %}"
+               class="btn btn-secondary">
+                Cancel
+            </a>
+        </div>
+    </form>
+
+</div>
+
+{% endblock %}

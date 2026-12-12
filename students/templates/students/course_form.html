@@ -1,19 +1,78 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Add Course</title>
-</head>
-<body>
-    <h1>Add New Course</h1>
+
+{% extends 'students/base.html' %}
+
+{% block title %}Add Course{% endblock %}
+{% block breadcrumb %}Courses / Add Course{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>Add New Course</h1>
+        <p>Register a new academic course in the system.</p>
+    </div>
+
+    <a href="{% url 'course_list' %}" class="btn btn-secondary">
+        <span class="material-symbols-outlined">arrow_back</span>
+        Back to Courses
+    </a>
+</div>
+
+<div class="form-card">
+
+    <div class="card-header">
+        <div>
+            <h2>Course Information</h2>
+            <p class="form-description">
+                Enter the course details below.
+            </p>
+        </div>
+
+        <div class="stat-icon">
+            <span class="material-symbols-outlined">menu_book</span>
+        </div>
+    </div>
 
     <form method="POST">
         {% csrf_token %}
-        {{ form.as_p }}
 
-        <button type="submit">Save Course</button>
+        {% if form.non_field_errors %}
+            <div class="alert error">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                    {% if field.field.required %}
+                        <span class="required-mark">*</span>
+                    {% endif %}
+                </label>
+
+                {{ field }}
+
+                {% if field.help_text %}
+                    <small class="helptext">{{ field.help_text }}</small>
+                {% endif %}
+
+                {% for error in field.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+        {% endfor %}
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                <span class="material-symbols-outlined">save</span>
+                Save Course
+            </button>
+
+            <a href="{% url 'course_list' %}" class="btn btn-secondary">
+                Cancel
+            </a>
+        </div>
     </form>
 
-    <a href="{% url 'course_list' %}">Back to Course List</a>
-</body>
-</html>
+</div>
+
+{% endblock %}

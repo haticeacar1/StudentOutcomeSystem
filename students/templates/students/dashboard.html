@@ -1,275 +1,347 @@
+{% extends 'students/base.html' %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Outcome System</title>
+{% block title %}Dashboard{% endblock %}
+{% block breadcrumb %}Dashboard{% endblock %}
 
-    <style>
-        * {
-            box-sizing: border-box;
-        }
+{% block content %}
 
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f3f5f9;
-            color: #243247;
-        }
+<div class="page-header">
+    <div>
+        <h1>Academic Overview</h1>
+        <p>Monitor academic performance and manage student outcomes.</p>
+    </div>
 
-        header {
-            background: #17243a;
-            color: white;
-            padding: 24px 5%;
-        }
+    <a href="{% url 'course_po_report' %}" class="btn btn-primary">
+        <span class="material-symbols-outlined">analytics</span>
+        View Outcome Reports
+    </a>
+</div>
 
-        header h1 {
-            margin: 0;
-            font-size: 26px;
-        }
+<h2 class="section-title">System Overview</h2>
 
-        header p {
-            color: #cbd5e1;
-            margin-bottom: 0;
-        }
+<section class="stats-grid">
 
-        main {
-            max-width: 1200px;
-            margin: 35px auto;
-            padding: 0 20px;
-        }
+    <div class="stat-card">
+        <div class="stat-top">
+            <span class="stat-label">Total Students</span>
+            <div class="stat-icon">
+                <span class="material-symbols-outlined">groups</span>
+            </div>
+        </div>
+        <div class="stat-value">{{ student_count }}</div>
+        <div class="stat-caption">Registered students</div>
+    </div>
 
-        .welcome {
-            margin-bottom: 28px;
-        }
+    <div class="stat-card">
+        <div class="stat-top">
+            <span class="stat-label">Total Courses</span>
+            <div class="stat-icon">
+                <span class="material-symbols-outlined">menu_book</span>
+            </div>
+        </div>
+        <div class="stat-value">{{ course_count }}</div>
+        <div class="stat-caption">Registered academic courses</div>
+    </div>
 
-        .welcome h2 {
-            font-size: 27px;
-            margin-bottom: 8px;
-        }
+    <div class="stat-card">
+        <div class="stat-top">
+            <span class="stat-label">Program Outcomes</span>
+            <div class="stat-icon">
+                <span class="material-symbols-outlined">flag</span>
+            </div>
+        </div>
+        <div class="stat-value">{{ po_count }}</div>
+        <div class="stat-caption">Defined program outcomes</div>
+    </div>
 
-        .welcome p {
-            color: #64748b;
-        }
+    <div class="stat-card">
+        <div class="stat-top">
+            <span class="stat-label">Learning Outcomes</span>
+            <div class="stat-icon">
+                <span class="material-symbols-outlined">target</span>
+            </div>
+        </div>
+        <div class="stat-value">{{ lo_count }}</div>
+        <div class="stat-caption">Defined learning outcomes</div>
+    </div>
 
-        .stats {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 18px;
-            margin-bottom: 35px;
-        }
+    <div class="stat-card">
+        <div class="stat-top">
+            <span class="stat-label">Assessments</span>
+            <div class="stat-icon">
+                <span class="material-symbols-outlined">assignment</span>
+            </div>
+        </div>
+        <div class="stat-value">{{ assessment_count }}</div>
+        <div class="stat-caption">Recorded assessments</div>
+    </div>
 
-        .stat-card, .module-card {
-            background: white;
-            padding: 22px;
-            border-radius: 12px;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
-        }
+    <div class="stat-card">
+        <div class="stat-top">
+            <span class="stat-label">Enrollments</span>
+            <div class="stat-icon">
+                <span class="material-symbols-outlined">how_to_reg</span>
+            </div>
+        </div>
+        <div class="stat-value">{{ enrollment_count }}</div>
+        <div class="stat-caption">Student course registrations</div>
+    </div>
 
-        .stat-card h3 {
-            color: #64748b;
-            font-size: 14px;
-            margin-top: 0;
-        }
+    <div class="stat-card">
+        <div class="stat-top">
+            <span class="stat-label">Grades</span>
+            <div class="stat-icon">
+                <span class="material-symbols-outlined">grade</span>
+            </div>
+        </div>
+        <div class="stat-value">{{ grade_count }}</div>
+        <div class="stat-caption">Recorded student grades</div>
+    </div>
 
-        .stat-card .number {
-            font-size: 30px;
-            font-weight: bold;
-            color: #243b60;
-        }
+</section>
 
-        .section-title {
-            margin-bottom: 18px;
-        }
+<h2 class="section-title">System volume</h2>
 
-        .modules {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: 18px;
-        }
+<section class="module-grid analytics-grid">
 
-        .module-card h3 {
-            margin-top: 0;
-            color: #243b60;
-        }
+    <div class="card chart-panel">
+        <div class="card-header">
+            <h2>Recorded activity</h2>
+            <span class="table-count">Counts from the current database</span>
+        </div>
 
-        .module-card p {
-            color: #64748b;
-            font-size: 14px;
-            min-height: 35px;
-        }
+        <div class="volume-chart" aria-label="Record counts">
+            <div class="volume-col">
+                <span class="volume-value">{{ student_count }}</span>
+                <div class="volume-track">
+                    <div class="volume-col-bar" data-bar-height="{{ student_count }}"></div>
+                </div>
+                <small>Students</small>
+            </div>
+            <div class="volume-col">
+                <span class="volume-value">{{ course_count }}</span>
+                <div class="volume-track">
+                    <div class="volume-col-bar" data-bar-height="{{ course_count }}"></div>
+                </div>
+                <small>Courses</small>
+            </div>
+            <div class="volume-col">
+                <span class="volume-value">{{ enrollment_count }}</span>
+                <div class="volume-track">
+                    <div class="volume-col-bar" data-bar-height="{{ enrollment_count }}"></div>
+                </div>
+                <small>Enrollments</small>
+            </div>
+            <div class="volume-col">
+                <span class="volume-value">{{ assessment_count }}</span>
+                <div class="volume-track">
+                    <div class="volume-col-bar" data-bar-height="{{ assessment_count }}"></div>
+                </div>
+                <small>Assessments</small>
+            </div>
+            <div class="volume-col">
+                <span class="volume-value">{{ grade_count }}</span>
+                <div class="volume-track">
+                    <div class="volume-col-bar" data-bar-height="{{ grade_count }}"></div>
+                </div>
+                <small>Grades</small>
+            </div>
+            <div class="volume-col">
+                <span class="volume-value">{{ lo_count }}</span>
+                <div class="volume-track">
+                    <div class="volume-col-bar" data-bar-height="{{ lo_count }}"></div>
+                </div>
+                <small>LOs</small>
+            </div>
+            <div class="volume-col">
+                <span class="volume-value">{{ po_count }}</span>
+                <div class="volume-track">
+                    <div class="volume-col-bar" data-bar-height="{{ po_count }}"></div>
+                </div>
+                <small>POs</small>
+            </div>
+        </div>
+    </div>
 
-        .module-card a {
-            display: inline-block;
-            background: #243b60;
-            color: white;
-            text-decoration: none;
-            padding: 10px 15px;
-            border-radius: 7px;
-            font-size: 14px;
-        }
-
-        .module-card a:hover {
-            background: #365782;
-        }
-
-        .coming-soon {
-            color: #a66b19;
-            font-size: 13px;
-            font-weight: bold;
-        }
-
-        footer {
-            text-align: center;
-            color: #64748b;
-            padding: 30px;
-        }
-    </style>
-</head>
-
-<body>
-    {% if user.is_authenticated %}
-    <p>Welcome, {{ user.username }}</p>
-
-    <form method="post" action="{% url 'logout' %}">
-        {% csrf_token %}
-        <button type="submit">Logout</button>
-    </form>
-{% else %}
-    <a href="{% url 'login' %}">Login</a>
-{% endif %}
-
-<header>
-    <h1>Student Outcome System</h1>
-    <p>Academic Performance and Program Outcome Tracking</p>
-</header>
-
-<main>
-
-    <section class="welcome">
-        <h2>Dashboard</h2>
-        <p>
-            Welcome to the Student Outcome Management System.
-            Manage students, courses, assessments and learning outcomes
-            from one place.
+    <div class="card chart-panel">
+        <div class="card-header">
+            <h2>Outcome analytics</h2>
+            <span class="badge badge-blue">Reports</span>
+        </div>
+        <p class="empty-copy">
+            Outcome scores are calculated on the report pages.
+            This dashboard only shows recorded record counts.
         </p>
-    </section>
-
-    <h2 class="section-title">System Overview</h2>
-
-    <section class="stats">
-
-        <div class="stat-card">
-            <h3>Total Students</h3>
-            <div class="number">{{ student_count }}</div>
+        <div class="future-chart-space">
+            <span class="material-symbols-outlined">monitoring</span>
+            <p>Open a report to view measured LO and PO results.</p>
+            <div class="header-actions">
+                <a href="{% url 'performance_results' %}" class="btn btn-secondary btn-sm">
+                    Student Performance
+                </a>
+                <a href="{% url 'course_po_report' %}" class="btn btn-secondary btn-sm">
+                    Course PO Reports
+                </a>
+            </div>
         </div>
+    </div>
 
-        <div class="stat-card">
-            <h3>Total Courses</h3>
-            <div class="number">{{ course_count }}</div>
+</section>
+
+<h2 class="section-title">Academic Management</h2>
+
+<section class="module-grid">
+
+    <div class="module-card">
+        <div class="stat-icon">
+            <span class="material-symbols-outlined">groups</span>
         </div>
+        <h3>Student Management</h3>
+        <p>Manage student records and academic information.</p>
+        <a href="{% url 'student_list' %}" class="btn btn-secondary">
+            Manage Students
+            <span class="material-symbols-outlined">arrow_forward</span>
+        </a>
+    </div>
 
-        <div class="stat-card">
-            <h3>Program Outcomes</h3>
-            <div class="number">{{ po_count }}</div>
+    <div class="module-card">
+        <div class="stat-icon">
+            <span class="material-symbols-outlined">menu_book</span>
         </div>
+        <h3>Course Management</h3>
+        <p>View and manage academic courses.</p>
+        <a href="{% url 'course_list' %}" class="btn btn-secondary">
+            Manage Courses
+            <span class="material-symbols-outlined">arrow_forward</span>
+        </a>
+    </div>
 
-        <div class="stat-card">
-            <h3>Learning Outcomes</h3>
-            <div class="number">{{ lo_count }}</div>
+    <div class="module-card">
+        <div class="stat-icon">
+            <span class="material-symbols-outlined">how_to_reg</span>
         </div>
+        <h3>Student Enrollments</h3>
+        <p>Manage student course registrations.</p>
+        <a href="{% url 'enrollment_list' %}" class="btn btn-secondary">
+            Manage Enrollments
+            <span class="material-symbols-outlined">arrow_forward</span>
+        </a>
+    </div>
 
-        <div class="stat-card">
-            <h3>Assessments</h3>
-            <div class="number">{{ assessment_count }}</div>
+</section>
+
+<h2 class="section-title">Outcome Management</h2>
+
+<section class="module-grid">
+
+    <div class="module-card">
+        <div class="stat-icon">
+            <span class="material-symbols-outlined">flag</span>
         </div>
+        <h3>Program Outcomes</h3>
+        <p>Define and manage academic program outcomes.</p>
+        <a href="{% url 'program_outcome_list' %}" class="btn btn-secondary">
+            Manage POs
+            <span class="material-symbols-outlined">arrow_forward</span>
+        </a>
+    </div>
 
-        <div class="stat-card">
-            <h3>Enrollments</h3>
-            <div class="number">{{ enrollment_count }}</div>
+    <div class="module-card">
+        <div class="stat-icon">
+            <span class="material-symbols-outlined">target</span>
         </div>
+        <h3>Learning Outcomes</h3>
+        <p>Manage course-specific learning objectives.</p>
+        <a href="{% url 'learning_outcome_list' %}" class="btn btn-secondary">
+            Manage LOs
+            <span class="material-symbols-outlined">arrow_forward</span>
+        </a>
+    </div>
 
-        <div class="stat-card">
-            <h3>Grades</h3>
-            <div class="number">{{ grade_count }}</div>
+    <div class="module-card">
+        <div class="stat-icon">
+            <span class="material-symbols-outlined">account_tree</span>
         </div>
+        <h3>LO–PO Mapping</h3>
+        <p>Connect learning outcomes with program outcomes using weighted mappings.</p>
+        <a href="{% url 'lo_po_list' %}" class="btn btn-secondary">
+            Manage Mappings
+            <span class="material-symbols-outlined">arrow_forward</span>
+        </a>
+    </div>
 
-    </section>
+</section>
 
-    <h2 class="section-title">Management Modules</h2>
+<h2 class="section-title">Assessments &amp; Grades</h2>
 
-    <section class="modules">
+<section class="module-grid">
 
-        <div class="module-card">
-            <h3>Student Management</h3>
-            <p>Add, edit and manage student information.</p>
-            <a href="{% url 'student_list' %}">Open Students</a>
+    <div class="module-card">
+        <div class="stat-icon">
+            <span class="material-symbols-outlined">assignment</span>
         </div>
+        <h3>Assessments</h3>
+        <p>Manage examinations and course assessments.</p>
+        <a href="{% url 'assessment_list' %}" class="btn btn-secondary">
+            Manage Assessments
+            <span class="material-symbols-outlined">arrow_forward</span>
+        </a>
+    </div>
 
-        <div class="module-card">
-            <h3>Course Management</h3>
-            <p>View and manage academic courses.</p>
-            <a href="{% url 'course_list' %}">Open Courses</a>
+    <div class="module-card">
+        <div class="stat-icon">
+            <span class="material-symbols-outlined">hub</span>
         </div>
+        <h3>Assessment–LO Mapping</h3>
+        <p>Associate assessments with learning outcomes.</p>
+        <a href="{% url 'assessment_lo_list' %}" class="btn btn-secondary">
+            Manage Mappings
+            <span class="material-symbols-outlined">arrow_forward</span>
+        </a>
+    </div>
 
-        <div class="module-card">
-            <h3>Program Outcomes</h3>
-            <p>Manage department program outcomes.</p>
-            <a href="{% url 'program_outcome_list' %}">Open POs</a>
+    <div class="module-card">
+        <div class="stat-icon">
+            <span class="material-symbols-outlined">grade</span>
         </div>
+        <h3>Grade Management</h3>
+        <p>Record and manage student assessment scores.</p>
+        <a href="{% url 'grade_list' %}" class="btn btn-secondary">
+            Manage Grades
+            <span class="material-symbols-outlined">arrow_forward</span>
+        </a>
+    </div>
 
-        <div class="module-card">
-            <h3>Learning Outcomes</h3>
-            <p>Manage course learning outcomes.</p>
-            <a href="{% url 'learning_outcome_list' %}">Open LOs</a>
+</section>
+
+<h2 class="section-title">Performance &amp; Reports</h2>
+
+<section class="module-grid">
+
+    <div class="module-card">
+        <div class="stat-icon">
+            <span class="material-symbols-outlined">analytics</span>
         </div>
+        <h3>Student Performance</h3>
+        <p>Review individual student learning and program outcome achievement.</p>
+        <a href="{% url 'performance_results' %}" class="btn btn-primary">
+            View Performance
+            <span class="material-symbols-outlined">arrow_forward</span>
+        </a>
+    </div>
 
-        <div class="module-card">
-            <h3>Assessments</h3>
-            <p>Manage exams and course assessments.</p>
-            <a href="{% url 'assessment_list' %}">Open Assessments</a>
+    <div class="module-card">
+        <div class="stat-icon">
+            <span class="material-symbols-outlined">bar_chart</span>
         </div>
+        <h3>Course PO Achievement</h3>
+        <p>Analyze program outcome achievement at the course level.</p>
+        <a href="{% url 'course_po_report' %}" class="btn btn-primary">
+            View Course Reports
+            <span class="material-symbols-outlined">arrow_forward</span>
+        </a>
+    </div>
 
-        <div class="module-card">
-            <h3>Enrollments</h3>
-            <p>Manage student course registrations.</p>
-            <a href="{% url 'enrollment_list' %}">Open Enrollments</a>
-        </div>
+</section>
 
-        <div class="module-card">
-            <h3>Grade Management</h3>
-            <p>Enter and manage student grades.</p>
-            <a href="{% url 'grade_list' %}">Open Grades</a>
-        </div>
-
-        <div class="module-card">
-            <h3>Assessment–LO Mapping</h3>
-            <p>Connect course assessments with learning outcomes.</p>
-            <a href="{% url 'assessment_lo_list' %}">Open Mapping</a>
-        </div>
-
-        <div class="module-card">
-            <h3>LO–PO Mapping</h3>
-            <p>Connect learning outcomes with program outcomes.</p>
-            <a href="{% url 'lo_po_list' %}">Open LO–PO Mapping</a>
-        </div>
-
-        <div class="module-card">
-            <h3>Performance Results</h3>
-            <p>View calculated learning and program outcome scores.</p>
-            <<a href="{% url 'performance_results' %}">
-                 Open Performance Results
-            </a>
-        </div>
-
-    </section>
-
-</main>
-
-<footer>
-    Student Outcome System | Academic Project
-</footer>
-
-</body>
-</html>
+{% endblock %}

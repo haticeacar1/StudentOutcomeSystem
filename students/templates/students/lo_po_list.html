@@ -1,39 +1,142 @@
 
-<h1>Learning Outcome - Program Outcome Mapping</h1>
+{% extends 'students/base.html' %}
 
-<a href="{% url 'lo_po_create' %}">Add New Mapping</a>
+{% block title %}LO–PO Mapping{% endblock %}
+{% block breadcrumb %}Outcome Management / LO–PO Mapping{% endblock %}
 
-<br><br>
+{% block content %}
 
-<table border="1" cellpadding="8">
-    <thead>
-        <tr>
-            <th>Learning Outcome</th>
-            <th>Program Outcome</th>
-            <th>Weight</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
+<div class="page-header">
+    <div>
+        <h1>Learning Outcome – Program Outcome Mapping</h1>
+        <p>Define relationships between course learning outcomes and program outcomes.</p>
+    </div>
 
-    <tbody>
-        {% for mapping in mappings %}
-        <tr>
-            <td>{{ mapping.learning_outcome }}</td>
-            <td>{{ mapping.program_outcome }}</td>
-            <td>{{ mapping.weight }}</td>
-            <td>
-                <a href="{% url 'lo_po_edit' mapping.pk %}">Edit</a>
-                |
-                <a href="{% url 'lo_po_delete' mapping.pk %}">Delete</a>
-            </td>
-        </tr>
-        {% empty %}
-        <tr>
-            <td colspan="4">No mappings found.</td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
+    <a href="{% url 'lo_po_create' %}" class="btn btn-primary">
+        <span class="material-symbols-outlined">add</span>
+        Add New Mapping
+    </a>
+</div>
 
-<br>
-<a href="{% url 'dashboard' %}">Back to Dashboard</a>
+<div class="table-container">
+
+    <div class="table-toolbar">
+        <div>
+            <h2>All Outcome Mappings</h2>
+            <span class="table-count">
+                {{ mappings|length }} registered relationships
+            </span>
+        </div>
+
+        <div class="search-box">
+            <span class="material-symbols-outlined">search</span>
+            <input type="search" id="loPoSearch"
+                   placeholder="Search mappings..."
+                   aria-label="Search mappings">
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Learning Outcome</th>
+                    <th>Program Outcome</th>
+                    <th>Weight</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for mapping in mappings %}
+                <tr class="lo-po-row">
+                    <td>
+                        <span class="badge badge-blue">
+                            {{ mapping.learning_outcome.code }}
+                        </span>
+                        <div class="table-secondary-text">
+                            {{ mapping.learning_outcome.description }}
+                        </div>
+                    </td>
+
+                    <td>
+                        <span class="badge badge-blue">
+                            PO{{ mapping.program_outcome.code }}
+                        </span>
+                        <div class="table-secondary-text">
+                            {{ mapping.program_outcome.description }}
+                        </div>
+                    </td>
+
+                    <td>
+                        <strong>{{ mapping.weight }} / 5</strong>
+                    </td>
+
+                    <td>
+                        <div class="table-actions">
+                            <a href="{% url 'lo_po_edit' mapping.pk %}"
+                               class="action-button" title="Edit">
+                                <span class="material-symbols-outlined">edit</span>
+                            </a>
+
+                            <a href="{% url 'lo_po_delete' mapping.pk %}"
+                               class="action-button danger" title="Delete">
+                                <span class="material-symbols-outlined">delete</span>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="empty-state">
+                        <span class="material-symbols-outlined">account_tree</span>
+                        <p>No LO–PO mappings found.</p>
+                        <a href="{% url 'lo_po_create' %}"
+                           class="btn btn-primary btn-sm">
+                            Create First Mapping
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+
+                <tr id="noLoPoResults" hidden>
+                    <td colspan="4" class="empty-state">
+                        No matching mappings found.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="table-footer" id="loPoCount">
+        Showing {{ mappings|length }} mappings
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const loPoSearch = document.getElementById("loPoSearch");
+const loPoRows = document.querySelectorAll(".lo-po-row");
+const loPoEmpty = document.getElementById("noLoPoResults");
+const loPoCount = document.getElementById("loPoCount");
+
+loPoSearch.addEventListener("input", function () {
+    const query = this.value.toLowerCase().trim();
+    let visible = 0;
+
+    loPoRows.forEach(row => {
+        const matches = row.textContent.toLowerCase().includes(query);
+        row.hidden = !matches;
+        if (matches) visible++;
+    });
+
+    loPoEmpty.hidden = loPoRows.length === 0 || visible > 0;
+    loPoCount.textContent =
+        `Showing ${visible} of ${loPoRows.length} mappings`;
+});
+</script>
+{% endblock %}

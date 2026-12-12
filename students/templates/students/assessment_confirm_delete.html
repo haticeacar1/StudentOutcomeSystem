@@ -1,17 +1,58 @@
+{% extends 'students/base.html' %}
 
-<h1>Delete Assessment</h1>
+{% block title %}Delete Assessment{% endblock %}
+{% block breadcrumb %}Assessments / Delete{% endblock %}
 
-<p>
-    Are you sure you want to delete
-    {{ assessment.name }}?
-</p>
+{% block content %}
 
-<form method="POST">
-    {% csrf_token %}
+<div class="page-header">
+    <div>
+        <h1>Delete Assessment</h1>
+        <p>Review the assessment before confirming deletion.</p>
+    </div>
+</div>
 
-    <button type="submit">Yes, Delete</button>
-</form>
+<div class="delete-card">
 
-<a href="{% url 'assessment_list' %}">
-    Cancel
-</a>
+    <div class="delete-icon">
+        <span class="material-symbols-outlined">warning</span>
+    </div>
+
+    <h2>Are you sure?</h2>
+
+    <p class="delete-description">
+        You are about to permanently delete this assessment.
+        This action cannot be undone.
+    </p>
+
+    <div class="delete-student-info">
+        <div class="delete-avatar">
+            <span class="material-symbols-outlined">assignment</span>
+        </div>
+
+        <div>
+            <strong>{{ assessment.name }}</strong>
+            <span>Course: {{ assessment.course.course_code }}</span>
+            <span>{{ assessment.course.course_name }}</span>
+            <span>Weight: {{ assessment.weight }}%</span>
+        </div>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="form-actions delete-actions">
+            <button type="submit" class="btn btn-danger">
+                <span class="material-symbols-outlined">delete</span>
+                Yes, Delete Assessment
+            </button>
+
+            <a href="{% url 'assessment_list' %}" class="btn btn-secondary">
+                Cancel
+            </a>
+        </div>
+    </form>
+
+</div>
+
+{% endblock %}

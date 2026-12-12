@@ -1,75 +1,132 @@
+{% extends 'students/base.html' %}
 
-<h1>Assessment Management</h1>
+{% block title %}Assessment Management{% endblock %}
+{% block breadcrumb %}Assessments & Grades / Assessments{% endblock %}
 
-<h2>Assessment List</h2>
+{% block content %}
 
-<a href="{% url 'assessment_create' %}">
-    Add New Assessment
-</a>
+<div class="page-header">
+    <div>
+        <h1>Assessment Management</h1>
+        <p>Manage examinations and course assessments.</p>
+    </div>
 
-<br><br>
+    <a href="{% url 'assessment_create' %}" class="btn btn-primary">
+        <span class="material-symbols-outlined">add</span>
+        Add New Assessment
+    </a>
+</div>
 
-<table style="border: 1px solid black; border-collapse: collapse;">
-    <thead>
-        <tr>
-            <th style="border: 1px solid black; padding: 8px;">
-                Course
-            </th>
+<div class="table-container">
 
-            <th style="border: 1px solid black; padding: 8px;">
-                Assessment Name
-            </th>
+    <div class="table-toolbar">
+        <div>
+            <h2>All Assessments</h2>
+            <span class="table-count">
+                {{ assessments|length }} recorded assessments
+            </span>
+        </div>
 
-            <th style="border: 1px solid black; padding: 8px;">
-                Weight (%)
-            </th>
+        <div class="search-box">
+            <span class="material-symbols-outlined">search</span>
+            <input type="search" id="assessmentSearch"
+                   placeholder="Search assessments..."
+                   aria-label="Search assessments">
+        </div>
+    </div>
 
-            <th style="border: 1px solid black; padding: 8px;">
-                Actions
-            </th>
-        </tr>
-    </thead>
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Course</th>
+                    <th>Assessment Name</th>
+                    <th>Weight (%)</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
 
-    <tbody>
-        {% for assessment in assessments %}
-        <tr>
-            <td style="border: 1px solid black; padding: 8px;">
-                {{ assessment.course.course_code }}
-            </td>
+            <tbody>
+                {% for assessment in assessments %}
+                <tr class="assessment-row">
+                    <td>
+                        <span class="badge badge-blue">
+                            {{ assessment.course.course_code }}
+                        </span>
+                        <div class="table-secondary-text">
+                            {{ assessment.course.course_name }}
+                        </div>
+                    </td>
 
-            <td style="border: 1px solid black; padding: 8px;">
-                {{ assessment.name }}
-            </td>
+                    <td><strong>{{ assessment.name }}</strong></td>
 
-            <td style="border: 1px solid black; padding: 8px;">
-                {{ assessment.weight }}%
-            </td>
+                    <td>{{ assessment.weight }}%</td>
 
-            <td style="border: 1px solid black; padding: 8px;">
-                <a href="{% url 'assessment_edit' assessment.pk %}">
-                    Edit
-                </a>
+                    <td>
+                        <div class="table-actions">
+                            <a href="{% url 'assessment_edit' assessment.pk %}"
+                               class="action-button" title="Edit">
+                                <span class="material-symbols-outlined">edit</span>
+                            </a>
 
-                |
+                            <a href="{% url 'assessment_delete' assessment.pk %}"
+                               class="action-button danger" title="Delete">
+                                <span class="material-symbols-outlined">delete</span>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
 
-                <a href="{% url 'assessment_delete' assessment.pk %}">
-                    Delete
-                </a>
-            </td>
-        </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="empty-state">
+                        <span class="material-symbols-outlined">assignment</span>
+                        <p>No assessments found.</p>
+                        <a href="{% url 'assessment_create' %}"
+                           class="btn btn-primary btn-sm">
+                            Add First Assessment
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
 
-        {% empty %}
-        <tr>
-            <td colspan="4" style="border: 1px solid black; padding: 8px;">
-                No assessments found.
-            </td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
+                <tr id="noAssessmentResults" hidden>
+                    <td colspan="4" class="empty-state">
+                        No matching assessments found.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
 
-<br>
+    <div class="table-footer" id="assessmentCount">
+        Showing {{ assessments|length }} assessments
+    </div>
 
-<a href="{% url 'student_list' %}">
-    Go to Students
-</a>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const assessmentSearch = document.getElementById("assessmentSearch");
+const assessmentRows = document.querySelectorAll(".assessment-row");
+const assessmentEmpty = document.getElementById("noAssessmentResults");
+const assessmentCount = document.getElementById("assessmentCount");
+
+assessmentSearch.addEventListener("input", function () {
+    const query = this.value.toLowerCase().trim();
+    let visible = 0;
+
+    assessmentRows.forEach(row => {
+        const matches = row.textContent.toLowerCase().includes(query);
+        row.hidden = !matches;
+        if (matches) visible++;
+    });
+
+    assessmentEmpty.hidden = assessmentRows.length === 0 || visible > 0;
+    assessmentCount.textContent =
+        `Showing ${visible} of ${assessmentRows.length} assessments`;
+});
+</script>
+{% endblock %}

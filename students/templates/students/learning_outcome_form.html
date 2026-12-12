@@ -1,11 +1,84 @@
-<h1>Add Learning Outcome</h1>
 
-<form method="POST">
-    {% csrf_token %}
+{% extends 'students/base.html' %}
 
-    {{ form.as_p }}
+{% block title %}Learning Outcome Form{% endblock %}
+{% block breadcrumb %}Learning Outcomes / Form{% endblock %}
 
-    <button type="submit">Save Learning Outcome</button>
-</form>
+{% block content %}
 
-<a href="{% url 'learning_outcome_list' %}">Back to Learning Outcomes</a>
+<div class="page-header">
+    <div>
+        <h1>
+            {% if form.instance.pk %}
+                Edit Learning Outcome
+            {% else %}
+                Add Learning Outcome
+            {% endif %}
+        </h1>
+        <p>Define a learning outcome and associate it with a course.</p>
+    </div>
+
+    <a href="{% url 'learning_outcome_list' %}" class="btn btn-secondary">
+        <span class="material-symbols-outlined">arrow_back</span>
+        Back to Outcomes
+    </a>
+</div>
+
+<div class="form-card">
+
+    <div class="card-header">
+        <div>
+            <h2>Learning Outcome Information</h2>
+            <p class="form-description">
+                Enter the outcome details and select its associated course.
+            </p>
+        </div>
+
+        <div class="stat-icon">
+            <span class="material-symbols-outlined">target</span>
+        </div>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="alert error">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                    {% if field.field.required %}
+                        <span class="required-mark">*</span>
+                    {% endif %}
+                </label>
+
+                {{ field }}
+
+                {% if field.help_text %}
+                    <small class="helptext">{{ field.help_text }}</small>
+                {% endif %}
+
+                {% for error in field.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+        {% endfor %}
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                <span class="material-symbols-outlined">save</span>
+                {% if form.instance.pk %}Save Changes{% else %}Create Learning Outcome{% endif %}
+            </button>
+
+            <a href="{% url 'learning_outcome_list' %}" class="btn btn-secondary">
+                Cancel
+            </a>
+        </div>
+    </form>
+
+</div>
+
+{% endblock %}
