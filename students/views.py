@@ -529,6 +529,8 @@ def performance_results(request):
     )
 
 def course_po_report(request):
+    from django.db import connection
+
     courses = Course.objects.all().order_by('id')
     selected_course = None
     po_results = []
@@ -536,40 +538,72 @@ def course_po_report(request):
     course_id = request.GET.get('course')
 
     if course_id:
-        selected_course = get_object_or_404(Course, pk=course_id)
-
-        enrollments = Enrollment.objects.filter(
-            course=selected_course
+        selected_course = get_object_or_404(
+            Course, pk=course_id
         )
 
-        mappings = LearningOutcomeProgramOutcome.objects.filter(
-            learning_outcome__course=selected_course
-        ).select_related('program_outcome')
+        if connection.vendor == 'postgresql':
 
-        program_outcomes = {
-            mapping.program_outcome_id: mapping.program_outcome
-            for mapping in mappings
-        }
+            with connection.cursor() as cursor:
+                cursor.execute("""
+                    SELECT
+                        program_outcome_id,
+                        student_count,
+                        average_score
+                    FROM course_po_report_mv
+                    WHERE course_id = %s
+                    ORDER BY program_outcome_id
+                """, [selected_course.id])
 
-        for po in program_outcomes.values():
-            scores = []
+                rows = cursor.fetchall()
 
-            for enrollment in enrollments:
-                score = calculate_po_score(enrollment.id, po.id)
-
-                if score is not None:
-                    scores.append(score)
-
-            average_score = (
-                round(sum(scores) / len(scores), 2)
-                if scores else None
+            outcomes = ProgramOutcome.objects.in_bulk(
+                [row[0] for row in rows]
             )
 
-            po_results.append({
-                'outcome': po,
-                'student_count': len(scores),
-                'average_score': average_score,
-            })
+            for po_id, student_count, average_score in rows:
+                if po_id in outcomes:
+                    po_results.append({
+                        'outcome': outcomes[po_id],
+                        'student_count': student_count,
+                        'average_score': average_score,
+                    })
+
+        else:
+            enrollments = Enrollment.objects.filter(
+                course=selected_course
+            )
+
+            mappings = LearningOutcomeProgramOutcome.objects.filter(
+                learning_outcome__course=selected_course
+            ).select_related('program_outcome')
+
+            program_outcomes = {
+                mapping.program_outcome_id: mapping.program_outcome
+                for mapping in mappings
+            }
+
+            for po in program_outcomes.values():
+                scores = []
+
+                for enrollment in enrollments:
+                    score = calculate_po_score(
+                        enrollment.id, po.id
+                    )
+
+                    if score is not None:
+                        scores.append(score)
+
+                average_score = (
+                    round(sum(scores) / len(scores), 2)
+                    if scores else None
+                )
+
+                po_results.append({
+                    'outcome': po,
+                    'student_count': len(scores),
+                    'average_score': average_score,
+                })
 
     return render(request, 'students/course_po_report.html', {
         'courses': courses,
