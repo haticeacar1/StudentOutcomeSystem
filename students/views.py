@@ -102,7 +102,7 @@ def course_edit(request, pk):
     else:
         form = CourseForm(instance=course)
 
-        return render(request, 'students/course_form.html', {
+    return render(request, 'students/course_form.html', {
         'form': form,
         'is_edit': True
     })
