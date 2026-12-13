@@ -1,8 +1,9 @@
 
 {% extends 'students/base.html' %}
+{% load i18n %}
 
-{% block title %}Program Outcome Form{% endblock %}
-{% block breadcrumb %}Program Outcomes / Form{% endblock %}
+{% block title %}{% translate "Program Outcome Form" %}{% endblock %}
+{% block breadcrumb %}{% translate "Program Outcomes" %} / {% translate "Form" %}{% endblock %}
 
 {% block content %}
 
@@ -10,17 +11,17 @@
     <div>
         <h1>
             {% if form.instance.pk %}
-                Edit Program Outcome
+                {% translate "Edit Program Outcome" %}
             {% else %}
-                Add Program Outcome
+                {% translate "Add Program Outcome" %}
             {% endif %}
         </h1>
-        <p>Define an academic program outcome.</p>
+        <p>{% translate "Define an academic program outcome." %}</p>
     </div>
 
     <a href="{% url 'program_outcome_list' %}" class="btn btn-secondary">
         <span class="material-symbols-outlined">arrow_back</span>
-        Back to Outcomes
+        {% translate "Back to Outcomes" %}
     </a>
 </div>
 
@@ -28,8 +29,8 @@
 
     <div class="card-header">
         <div>
-            <h2>Program Outcome Information</h2>
-            <p class="form-description">Enter the outcome code and description.</p>
+            <h2>{% translate "Program Outcome Information" %}</h2>
+            <p class="form-description">{% translate "Enter the outcome code and description." %}</p>
         </div>
 
         <div class="stat-icon">
@@ -66,11 +67,11 @@
         <div class="form-actions">
             <button type="submit" class="btn btn-primary">
                 <span class="material-symbols-outlined">save</span>
-                {% if form.instance.pk %}Save Changes{% else %}Create Outcome{% endif %}
+                {% if form.instance.pk %}{% translate "Save Changes" %}{% else %}{% translate "Create Outcome" %}{% endif %}
             </button>
 
             <a href="{% url 'program_outcome_list' %}" class="btn btn-secondary">
-                Cancel
+                {% translate "Cancel" %}
             </a>
         </div>
     </form>

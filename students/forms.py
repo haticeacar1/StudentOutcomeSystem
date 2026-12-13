@@ -1,5 +1,6 @@
 from django import forms
 from django.core.exceptions import ValidationError
+from django.utils.translation import gettext_lazy as _
 
 from .models import (
     Student,
@@ -68,7 +69,7 @@ class GradeForm(forms.ModelForm):
         if enrollment and assessment:
             if enrollment.course_id != assessment.course_id:
                 raise ValidationError(
-                    "The assessment and student enrollment must belong to the same course."
+                    _("The assessment and student enrollment must belong to the same course.")
                 )
 
         return cleaned_data
@@ -88,7 +89,7 @@ class AssessmentLearningOutcomeForm(forms.ModelForm):
 
             if assessment.course_id != learning_outcome.course_id:
                 raise ValidationError(
-                    "Assessment and Learning Outcome must belong to the same course."
+                    _("Assessment and Learning Outcome must belong to the same course.")
                 )
 
             existing_mapping = AssessmentLearningOutcome.objects.filter(
@@ -98,7 +99,7 @@ class AssessmentLearningOutcomeForm(forms.ModelForm):
 
             if existing_mapping.exists():
                 raise ValidationError(
-                    "This Assessment and Learning Outcome relationship already exists."
+                    _("This Assessment and Learning Outcome relationship already exists.")
                 )
 
         return cleaned_data
@@ -125,7 +126,7 @@ class EnrollmentForm(forms.ModelForm):
 
             if existing.exists():
                 raise forms.ValidationError(
-                    "This student is already enrolled in this course."
+                    _("This student is already enrolled in this course.")
                 )
 
         return cleaned_data
@@ -144,17 +145,18 @@ class LearningOutcomeProgramOutcomeForm(forms.ModelForm):
 class GradeCSVUploadForm(forms.Form):
     assessment = forms.ModelChoiceField(
         queryset=Assessment.objects.select_related('course'),
-        help_text="Grades in the file will be saved for this assessment."
+        label=_("Assessment"),
+        help_text=_("Grades in the file will be saved for this assessment.")
     )
     csv_file = forms.FileField(
-        label="CSV file",
-        help_text="Columns: student_number,score"
+        label=_("CSV file"),
+        help_text=_("Columns: student_number,score")
     )
 
     def clean_csv_file(self):
         csv_file = self.cleaned_data['csv_file']
 
         if not csv_file.name.lower().endswith('.csv'):
-            raise ValidationError("Please upload a .csv file.")
+            raise ValidationError(_("Please upload a .csv file."))
 
         return csv_file

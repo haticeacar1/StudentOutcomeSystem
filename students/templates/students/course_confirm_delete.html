@@ -1,19 +1,20 @@
 {% extends 'students/base.html' %}
+{% load i18n %}
 
-{% block title %}Delete Course{% endblock %}
-{% block breadcrumb %}Courses / Delete{% endblock %}
+{% block title %}{% translate "Delete Course" %}{% endblock %}
+{% block breadcrumb %}{% translate "Courses" %} / {% translate "Delete" %}{% endblock %}
 
 {% block content %}
 
 <div class="page-header">
     <div>
-        <h1>Delete Course</h1>
-        <p>Review the course before confirming deletion.</p>
+        <h1>{% translate "Delete Course" %}</h1>
+        <p>{% translate "Review the course before confirming deletion." %}</p>
     </div>
 
     <a href="{% url 'course_list' %}" class="btn btn-secondary">
         <span class="material-symbols-outlined">arrow_back</span>
-        Back to Courses
+        {% translate "Back to Courses" %}
     </a>
 </div>
 
@@ -23,11 +24,13 @@
         <span class="material-symbols-outlined">warning</span>
     </div>
 
-    <h2>Are you sure?</h2>
+    <h2>{% translate "Are you sure?" %}</h2>
 
     <p class="delete-description">
+        {% blocktranslate trimmed %}
         You are about to permanently delete the following course.
         This action cannot be undone.
+        {% endblocktranslate %}
     </p>
 
     <div class="delete-student-info">
@@ -43,11 +46,11 @@
         <div class="form-actions delete-actions">
             <button type="submit" class="btn btn-danger">
                 <span class="material-symbols-outlined">delete</span>
-                Yes, Delete Course
+                {% translate "Yes, Delete Course" %}
             </button>
 
             <a href="{% url 'course_list' %}" class="btn btn-secondary">
-                Cancel
+                {% translate "Cancel" %}
             </a>
         </div>
     </form>

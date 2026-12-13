@@ -1,20 +1,21 @@
 
 {% extends 'students/base.html' %}
+{% load i18n %}
 
-{% block title %}Add Assessment–LO Mapping{% endblock %}
-{% block breadcrumb %}Assessment–LO Mapping / Add{% endblock %}
+{% block title %}{% translate "Add Assessment–LO Mapping" %}{% endblock %}
+{% block breadcrumb %}{% translate "Assessment–LO Mapping" %} / {% translate "Add" %}{% endblock %}
 
 {% block content %}
 
 <div class="page-header">
     <div>
-        <h1>Add Assessment–LO Mapping</h1>
-        <p>Associate an assessment with a learning outcome.</p>
+        <h1>{% translate "Add Assessment–LO Mapping" %}</h1>
+        <p>{% translate "Associate an assessment with a learning outcome." %}</p>
     </div>
 
     <a href="{% url 'assessment_lo_list' %}" class="btn btn-secondary">
         <span class="material-symbols-outlined">arrow_back</span>
-        Back to Mappings
+        {% translate "Back to Mappings" %}
     </a>
 </div>
 
@@ -22,9 +23,9 @@
 
     <div class="card-header">
         <div>
-            <h2>Mapping Information</h2>
+            <h2>{% translate "Mapping Information" %}</h2>
             <p class="form-description">
-                Select an assessment, its learning outcome and mapping weight.
+                {% translate "Select an assessment, its learning outcome and mapping weight." %}
             </p>
         </div>
 
@@ -53,15 +54,15 @@
 
                 {% if field.name == 'weight' %}
                     <small class="helptext">
-                        Enter a weight between 0 and 1.
+                        {% translate "Enter a weight between 0 and 1." %}
                     </small>
                 {% elif field.name == 'assessment' %}
                     <small class="helptext">
-                        Select the assessment to be mapped.
+                        {% translate "Select the assessment to be mapped." %}
                     </small>
                 {% elif field.name == 'learning_outcome' %}
                     <small class="helptext">
-                        Select a learning outcome belonging to the same course.
+                        {% translate "Select a learning outcome belonging to the same course." %}
                     </small>
                 {% endif %}
 
@@ -78,12 +79,12 @@
         <div class="form-actions">
             <button type="submit" class="btn btn-primary">
                 <span class="material-symbols-outlined">save</span>
-                Save Mapping
+                {% translate "Save Mapping" %}
             </button>
 
             <a href="{% url 'assessment_lo_list' %}"
                class="btn btn-secondary">
-                Cancel
+                {% translate "Cancel" %}
             </a>
         </div>
     </form>

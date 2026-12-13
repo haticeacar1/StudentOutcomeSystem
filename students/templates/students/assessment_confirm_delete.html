@@ -1,14 +1,15 @@
 {% extends 'students/base.html' %}
+{% load i18n %}
 
-{% block title %}Delete Assessment{% endblock %}
-{% block breadcrumb %}Assessments / Delete{% endblock %}
+{% block title %}{% translate "Delete Assessment" %}{% endblock %}
+{% block breadcrumb %}{% translate "Assessments" %} / {% translate "Delete" %}{% endblock %}
 
 {% block content %}
 
 <div class="page-header">
     <div>
-        <h1>Delete Assessment</h1>
-        <p>Review the assessment before confirming deletion.</p>
+        <h1>{% translate "Delete Assessment" %}</h1>
+        <p>{% translate "Review the assessment before confirming deletion." %}</p>
     </div>
 </div>
 
@@ -18,11 +19,13 @@
         <span class="material-symbols-outlined">warning</span>
     </div>
 
-    <h2>Are you sure?</h2>
+    <h2>{% translate "Are you sure?" %}</h2>
 
     <p class="delete-description">
+        {% blocktranslate trimmed %}
         You are about to permanently delete this assessment.
         This action cannot be undone.
+        {% endblocktranslate %}
     </p>
 
     <div class="delete-student-info">
@@ -32,9 +35,9 @@
 
         <div>
             <strong>{{ assessment.name }}</strong>
-            <span>Course: {{ assessment.course.course_code }}</span>
+            <span>{% translate "Course:" %} {{ assessment.course.course_code }}</span>
             <span>{{ assessment.course.course_name }}</span>
-            <span>Weight: {{ assessment.weight }}%</span>
+            <span>{% translate "Weight:" %} {{ assessment.weight }}%</span>
         </div>
     </div>
 
@@ -44,11 +47,11 @@
         <div class="form-actions delete-actions">
             <button type="submit" class="btn btn-danger">
                 <span class="material-symbols-outlined">delete</span>
-                Yes, Delete Assessment
+                {% translate "Yes, Delete Assessment" %}
             </button>
 
             <a href="{% url 'assessment_list' %}" class="btn btn-secondary">
-                Cancel
+                {% translate "Cancel" %}
             </a>
         </div>
     </form>

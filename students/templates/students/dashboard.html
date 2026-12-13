@@ -1,186 +1,189 @@
 {% extends 'students/base.html' %}
+{% load i18n l10n %}
 
-{% block title %}Dashboard{% endblock %}
-{% block breadcrumb %}Dashboard{% endblock %}
+{% block title %}{% translate "Dashboard" %}{% endblock %}
+{% block breadcrumb %}{% translate "Dashboard" %}{% endblock %}
 
 {% block content %}
 
 <div class="page-header">
     <div>
-        <h1>Academic Overview</h1>
-        <p>Monitor academic performance and manage student outcomes.</p>
+        <h1>{% translate "Academic Overview" %}</h1>
+        <p>{% translate "Monitor academic performance and manage student outcomes." %}</p>
     </div>
 
     <a href="{% url 'course_po_report' %}" class="btn btn-primary">
         <span class="material-symbols-outlined">analytics</span>
-        View Outcome Reports
+        {% translate "View Outcome Reports" %}
     </a>
 </div>
 
-<h2 class="section-title">System Overview</h2>
+<h2 class="section-title">{% translate "System Overview" %}</h2>
 
 <section class="stats-grid">
 
     <div class="stat-card">
         <div class="stat-top">
-            <span class="stat-label">Total Students</span>
+            <span class="stat-label">{% translate "Total Students" %}</span>
             <div class="stat-icon">
                 <span class="material-symbols-outlined">groups</span>
             </div>
         </div>
         <div class="stat-value">{{ student_count }}</div>
-        <div class="stat-caption">Registered students</div>
+        <div class="stat-caption">{% translate "Registered students" %}</div>
     </div>
 
     <div class="stat-card">
         <div class="stat-top">
-            <span class="stat-label">Total Courses</span>
+            <span class="stat-label">{% translate "Total Courses" %}</span>
             <div class="stat-icon">
                 <span class="material-symbols-outlined">menu_book</span>
             </div>
         </div>
         <div class="stat-value">{{ course_count }}</div>
-        <div class="stat-caption">Registered academic courses</div>
+        <div class="stat-caption">{% translate "Registered academic courses" %}</div>
     </div>
 
     <div class="stat-card">
         <div class="stat-top">
-            <span class="stat-label">Program Outcomes</span>
+            <span class="stat-label">{% translate "Program Outcomes" %}</span>
             <div class="stat-icon">
                 <span class="material-symbols-outlined">flag</span>
             </div>
         </div>
         <div class="stat-value">{{ po_count }}</div>
-        <div class="stat-caption">Defined program outcomes</div>
+        <div class="stat-caption">{% translate "Defined program outcomes" %}</div>
     </div>
 
     <div class="stat-card">
         <div class="stat-top">
-            <span class="stat-label">Learning Outcomes</span>
+            <span class="stat-label">{% translate "Learning Outcomes" %}</span>
             <div class="stat-icon">
                 <span class="material-symbols-outlined">target</span>
             </div>
         </div>
         <div class="stat-value">{{ lo_count }}</div>
-        <div class="stat-caption">Defined learning outcomes</div>
+        <div class="stat-caption">{% translate "Defined learning outcomes" %}</div>
     </div>
 
     <div class="stat-card">
         <div class="stat-top">
-            <span class="stat-label">Assessments</span>
+            <span class="stat-label">{% translate "Assessments" %}</span>
             <div class="stat-icon">
                 <span class="material-symbols-outlined">assignment</span>
             </div>
         </div>
         <div class="stat-value">{{ assessment_count }}</div>
-        <div class="stat-caption">Recorded assessments</div>
+        <div class="stat-caption">{% translate "Recorded assessments" %}</div>
     </div>
 
     <div class="stat-card">
         <div class="stat-top">
-            <span class="stat-label">Enrollments</span>
+            <span class="stat-label">{% translate "Enrollments" %}</span>
             <div class="stat-icon">
                 <span class="material-symbols-outlined">how_to_reg</span>
             </div>
         </div>
         <div class="stat-value">{{ enrollment_count }}</div>
-        <div class="stat-caption">Student course registrations</div>
+        <div class="stat-caption">{% translate "Student course registrations" %}</div>
     </div>
 
     <div class="stat-card">
         <div class="stat-top">
-            <span class="stat-label">Grades</span>
+            <span class="stat-label">{% translate "Grades" %}</span>
             <div class="stat-icon">
                 <span class="material-symbols-outlined">grade</span>
             </div>
         </div>
         <div class="stat-value">{{ grade_count }}</div>
-        <div class="stat-caption">Recorded student grades</div>
+        <div class="stat-caption">{% translate "Recorded student grades" %}</div>
     </div>
 
 </section>
 
-<h2 class="section-title">System volume</h2>
+<h2 class="section-title">{% translate "System volume" %}</h2>
 
 <section class="module-grid analytics-grid">
 
     <div class="card chart-panel">
         <div class="card-header">
-            <h2>Recorded activity</h2>
-            <span class="table-count">Counts from the current database</span>
+            <h2>{% translate "Recorded activity" %}</h2>
+            <span class="table-count">{% translate "Counts from the current database" %}</span>
         </div>
 
-        <div class="volume-chart" aria-label="Record counts">
+        <div class="volume-chart" aria-label="{% translate 'Record counts' %}">
             <div class="volume-col">
                 <span class="volume-value">{{ student_count }}</span>
                 <div class="volume-track">
-                    <div class="volume-col-bar" data-bar-height="{{ student_count }}"></div>
+                    <div class="volume-col-bar" data-bar-height="{{ student_count|unlocalize }}"></div>
                 </div>
-                <small>Students</small>
+                <small>{% translate "Students" %}</small>
             </div>
             <div class="volume-col">
                 <span class="volume-value">{{ course_count }}</span>
                 <div class="volume-track">
-                    <div class="volume-col-bar" data-bar-height="{{ course_count }}"></div>
+                    <div class="volume-col-bar" data-bar-height="{{ course_count|unlocalize }}"></div>
                 </div>
-                <small>Courses</small>
+                <small>{% translate "Courses" %}</small>
             </div>
             <div class="volume-col">
                 <span class="volume-value">{{ enrollment_count }}</span>
                 <div class="volume-track">
-                    <div class="volume-col-bar" data-bar-height="{{ enrollment_count }}"></div>
+                    <div class="volume-col-bar" data-bar-height="{{ enrollment_count|unlocalize }}"></div>
                 </div>
-                <small>Enrollments</small>
+                <small>{% translate "Enrollments" %}</small>
             </div>
             <div class="volume-col">
                 <span class="volume-value">{{ assessment_count }}</span>
                 <div class="volume-track">
-                    <div class="volume-col-bar" data-bar-height="{{ assessment_count }}"></div>
+                    <div class="volume-col-bar" data-bar-height="{{ assessment_count|unlocalize }}"></div>
                 </div>
-                <small>Assessments</small>
+                <small>{% translate "Assessments" %}</small>
             </div>
             <div class="volume-col">
                 <span class="volume-value">{{ grade_count }}</span>
                 <div class="volume-track">
-                    <div class="volume-col-bar" data-bar-height="{{ grade_count }}"></div>
+                    <div class="volume-col-bar" data-bar-height="{{ grade_count|unlocalize }}"></div>
                 </div>
-                <small>Grades</small>
+                <small>{% translate "Grades" %}</small>
             </div>
             <div class="volume-col">
                 <span class="volume-value">{{ lo_count }}</span>
                 <div class="volume-track">
-                    <div class="volume-col-bar" data-bar-height="{{ lo_count }}"></div>
+                    <div class="volume-col-bar" data-bar-height="{{ lo_count|unlocalize }}"></div>
                 </div>
-                <small>LOs</small>
+                <small>{% translate "LOs" %}</small>
             </div>
             <div class="volume-col">
                 <span class="volume-value">{{ po_count }}</span>
                 <div class="volume-track">
-                    <div class="volume-col-bar" data-bar-height="{{ po_count }}"></div>
+                    <div class="volume-col-bar" data-bar-height="{{ po_count|unlocalize }}"></div>
                 </div>
-                <small>POs</small>
+                <small>{% translate "POs" %}</small>
             </div>
         </div>
     </div>
 
     <div class="card chart-panel">
         <div class="card-header">
-            <h2>Outcome analytics</h2>
-            <span class="badge badge-blue">Reports</span>
+            <h2>{% translate "Outcome analytics" %}</h2>
+            <span class="badge badge-blue">{% translate "Reports" %}</span>
         </div>
         <p class="empty-copy">
+            {% blocktranslate trimmed %}
             Outcome scores are calculated on the report pages.
             This dashboard only shows recorded record counts.
+            {% endblocktranslate %}
         </p>
         <div class="future-chart-space">
             <span class="material-symbols-outlined">monitoring</span>
-            <p>Open a report to view measured LO and PO results.</p>
+            <p>{% translate "Open a report to view measured LO and PO results." %}</p>
             <div class="header-actions">
                 <a href="{% url 'performance_results' %}" class="btn btn-secondary btn-sm">
-                    Student Performance
+                    {% translate "Student Performance" %}
                 </a>
                 <a href="{% url 'course_po_report' %}" class="btn btn-secondary btn-sm">
-                    Course PO Reports
+                    {% translate "Course PO Reports" %}
                 </a>
             </div>
         </div>
@@ -188,7 +191,7 @@
 
 </section>
 
-<h2 class="section-title">Academic Management</h2>
+<h2 class="section-title">{% translate "Academic Management" %}</h2>
 
 <section class="module-grid">
 
@@ -196,10 +199,10 @@
         <div class="stat-icon">
             <span class="material-symbols-outlined">groups</span>
         </div>
-        <h3>Student Management</h3>
-        <p>Manage student records and academic information.</p>
+        <h3>{% translate "Student Management" %}</h3>
+        <p>{% translate "Manage student records and academic information." %}</p>
         <a href="{% url 'student_list' %}" class="btn btn-secondary">
-            Manage Students
+            {% translate "Manage Students" %}
             <span class="material-symbols-outlined">arrow_forward</span>
         </a>
     </div>
@@ -208,10 +211,10 @@
         <div class="stat-icon">
             <span class="material-symbols-outlined">menu_book</span>
         </div>
-        <h3>Course Management</h3>
-        <p>View and manage academic courses.</p>
+        <h3>{% translate "Course Management" %}</h3>
+        <p>{% translate "View and manage academic courses." %}</p>
         <a href="{% url 'course_list' %}" class="btn btn-secondary">
-            Manage Courses
+            {% translate "Manage Courses" %}
             <span class="material-symbols-outlined">arrow_forward</span>
         </a>
     </div>
@@ -220,17 +223,17 @@
         <div class="stat-icon">
             <span class="material-symbols-outlined">how_to_reg</span>
         </div>
-        <h3>Student Enrollments</h3>
-        <p>Manage student course registrations.</p>
+        <h3>{% translate "Student Enrollments" %}</h3>
+        <p>{% translate "Manage student course registrations." %}</p>
         <a href="{% url 'enrollment_list' %}" class="btn btn-secondary">
-            Manage Enrollments
+            {% translate "Manage Enrollments" %}
             <span class="material-symbols-outlined">arrow_forward</span>
         </a>
     </div>
 
 </section>
 
-<h2 class="section-title">Outcome Management</h2>
+<h2 class="section-title">{% translate "Outcome Management" %}</h2>
 
 <section class="module-grid">
 
@@ -238,10 +241,10 @@
         <div class="stat-icon">
             <span class="material-symbols-outlined">flag</span>
         </div>
-        <h3>Program Outcomes</h3>
-        <p>Define and manage academic program outcomes.</p>
+        <h3>{% translate "Program Outcomes" %}</h3>
+        <p>{% translate "Define and manage academic program outcomes." %}</p>
         <a href="{% url 'program_outcome_list' %}" class="btn btn-secondary">
-            Manage POs
+            {% translate "Manage POs" %}
             <span class="material-symbols-outlined">arrow_forward</span>
         </a>
     </div>
@@ -250,10 +253,10 @@
         <div class="stat-icon">
             <span class="material-symbols-outlined">target</span>
         </div>
-        <h3>Learning Outcomes</h3>
-        <p>Manage course-specific learning objectives.</p>
+        <h3>{% translate "Learning Outcomes" %}</h3>
+        <p>{% translate "Manage course-specific learning objectives." %}</p>
         <a href="{% url 'learning_outcome_list' %}" class="btn btn-secondary">
-            Manage LOs
+            {% translate "Manage LOs" %}
             <span class="material-symbols-outlined">arrow_forward</span>
         </a>
     </div>
@@ -262,17 +265,17 @@
         <div class="stat-icon">
             <span class="material-symbols-outlined">account_tree</span>
         </div>
-        <h3>LO–PO Mapping</h3>
-        <p>Connect learning outcomes with program outcomes using weighted mappings.</p>
+        <h3>{% translate "LO–PO Mapping" %}</h3>
+        <p>{% translate "Connect learning outcomes with program outcomes using weighted mappings." %}</p>
         <a href="{% url 'lo_po_list' %}" class="btn btn-secondary">
-            Manage Mappings
+            {% translate "Manage Mappings" %}
             <span class="material-symbols-outlined">arrow_forward</span>
         </a>
     </div>
 
 </section>
 
-<h2 class="section-title">Assessments &amp; Grades</h2>
+<h2 class="section-title">{% translate "Assessments & Grades" %}</h2>
 
 <section class="module-grid">
 
@@ -280,10 +283,10 @@
         <div class="stat-icon">
             <span class="material-symbols-outlined">assignment</span>
         </div>
-        <h3>Assessments</h3>
-        <p>Manage examinations and course assessments.</p>
+        <h3>{% translate "Assessments" %}</h3>
+        <p>{% translate "Manage examinations and course assessments." %}</p>
         <a href="{% url 'assessment_list' %}" class="btn btn-secondary">
-            Manage Assessments
+            {% translate "Manage Assessments" %}
             <span class="material-symbols-outlined">arrow_forward</span>
         </a>
     </div>
@@ -292,10 +295,10 @@
         <div class="stat-icon">
             <span class="material-symbols-outlined">hub</span>
         </div>
-        <h3>Assessment–LO Mapping</h3>
-        <p>Associate assessments with learning outcomes.</p>
+        <h3>{% translate "Assessment–LO Mapping" %}</h3>
+        <p>{% translate "Associate assessments with learning outcomes." %}</p>
         <a href="{% url 'assessment_lo_list' %}" class="btn btn-secondary">
-            Manage Mappings
+            {% translate "Manage Mappings" %}
             <span class="material-symbols-outlined">arrow_forward</span>
         </a>
     </div>
@@ -304,17 +307,17 @@
         <div class="stat-icon">
             <span class="material-symbols-outlined">grade</span>
         </div>
-        <h3>Grade Management</h3>
-        <p>Record and manage student assessment scores.</p>
+        <h3>{% translate "Grade Management" %}</h3>
+        <p>{% translate "Record and manage student assessment scores." %}</p>
         <a href="{% url 'grade_list' %}" class="btn btn-secondary">
-            Manage Grades
+            {% translate "Manage Grades" %}
             <span class="material-symbols-outlined">arrow_forward</span>
         </a>
     </div>
 
 </section>
 
-<h2 class="section-title">Performance &amp; Reports</h2>
+<h2 class="section-title">{% translate "Performance & Reports" %}</h2>
 
 <section class="module-grid">
 
@@ -322,10 +325,10 @@
         <div class="stat-icon">
             <span class="material-symbols-outlined">analytics</span>
         </div>
-        <h3>Student Performance</h3>
-        <p>Review individual student learning and program outcome achievement.</p>
+        <h3>{% translate "Student Performance" %}</h3>
+        <p>{% translate "Review individual student learning and program outcome achievement." %}</p>
         <a href="{% url 'performance_results' %}" class="btn btn-primary">
-            View Performance
+            {% translate "View Performance" %}
             <span class="material-symbols-outlined">arrow_forward</span>
         </a>
     </div>
@@ -334,10 +337,10 @@
         <div class="stat-icon">
             <span class="material-symbols-outlined">bar_chart</span>
         </div>
-        <h3>Course PO Achievement</h3>
-        <p>Analyze program outcome achievement at the course level.</p>
+        <h3>{% translate "Course PO Achievement" %}</h3>
+        <p>{% translate "Analyze program outcome achievement at the course level." %}</p>
         <a href="{% url 'course_po_report' %}" class="btn btn-primary">
-            View Course Reports
+            {% translate "View Course Reports" %}
             <span class="material-symbols-outlined">arrow_forward</span>
         </a>
     </div>

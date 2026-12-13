@@ -1,15 +1,16 @@
 
 {% extends 'students/base.html' %}
+{% load i18n %}
 
-{% block title %}Delete Enrollment{% endblock %}
-{% block breadcrumb %}Enrollments / Delete{% endblock %}
+{% block title %}{% translate "Delete Enrollment" %}{% endblock %}
+{% block breadcrumb %}{% translate "Enrollments" %} / {% translate "Delete" %}{% endblock %}
 
 {% block content %}
 
 <div class="page-header">
     <div>
-        <h1>Delete Enrollment</h1>
-        <p>Review the registration before confirming deletion.</p>
+        <h1>{% translate "Delete Enrollment" %}</h1>
+        <p>{% translate "Review the registration before confirming deletion." %}</p>
     </div>
 </div>
 
@@ -19,11 +20,13 @@
         <span class="material-symbols-outlined">warning</span>
     </div>
 
-    <h2>Are you sure?</h2>
+    <h2>{% translate "Are you sure?" %}</h2>
 
     <p class="delete-description">
+        {% blocktranslate trimmed %}
         You are about to permanently delete this student enrollment.
         This action cannot be undone.
+        {% endblocktranslate %}
     </p>
 
     <div class="delete-student-info">
@@ -36,8 +39,8 @@
                 {{ enrollment.student.first_name }}
                 {{ enrollment.student.last_name }}
             </strong>
-            <span>Student Number: {{ enrollment.student.student_number }}</span>
-            <span>Course: {{ enrollment.course.course_code }}</span>
+            <span>{% translate "Student Number:" %} {{ enrollment.student.student_number }}</span>
+            <span>{% translate "Course:" %} {{ enrollment.course.course_code }}</span>
             <span>{{ enrollment.course.course_name }}</span>
         </div>
     </div>
@@ -48,11 +51,11 @@
         <div class="form-actions delete-actions">
             <button type="submit" class="btn btn-danger">
                 <span class="material-symbols-outlined">delete</span>
-                Yes, Delete Enrollment
+                {% translate "Yes, Delete Enrollment" %}
             </button>
 
             <a href="{% url 'enrollment_list' %}" class="btn btn-secondary">
-                Cancel
+                {% translate "Cancel" %}
             </a>
         </div>
     </form>

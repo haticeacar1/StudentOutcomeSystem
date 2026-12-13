@@ -1,29 +1,30 @@
 {% extends 'students/base.html' %}
+{% load i18n l10n %}
 
-{% block title %}Course PO Achievement Report{% endblock %}
-{% block breadcrumb %}Reports / Course PO Reports{% endblock %}
+{% block title %}{% translate "Course PO Achievement Report" %}{% endblock %}
+{% block breadcrumb %}{% translate "Reports" %} / {% translate "Course PO Reports" %}{% endblock %}
 
 {% block content %}
 
 <div class="page-header">
     <div>
-        <h1>Course PO Achievement</h1>
-        <p>Review program outcome achievement for a selected course.</p>
+        <h1>{% translate "Course PO Achievement" %}</h1>
+        <p>{% translate "Review program outcome achievement for a selected course." %}</p>
     </div>
 </div>
 
 <div class="card filter-card">
     <div class="card-header">
-        <h2>Select Course</h2>
+        <h2>{% translate "Select Course" %}</h2>
     </div>
 
     <form method="GET" class="filter-form">
         <div class="form-group">
-            <label for="course">Course</label>
+            <label for="course">{% translate "Course" %}</label>
             <select name="course" id="course" class="form-control" required>
-                <option value="">Choose a course</option>
+                <option value="">{% translate "Choose a course" %}</option>
                 {% for course in courses %}
-                    <option value="{{ course.id }}"
+                    <option value="{{ course.id|unlocalize }}"
                         {% if selected_course and selected_course.id == course.id %}selected{% endif %}>
                         {{ course }}
                     </option>
@@ -33,14 +34,14 @@
 
         <button type="submit" class="btn btn-primary">
             <span class="material-symbols-outlined">search</span>
-            View Report
+            {% translate "View Report" %}
         </button>
     </form>
 
     {% if courses %}
     <div class="course-select-grid">
         {% for course in courses %}
-            <a href="?course={{ course.id }}"
+            <a href="?course={{ course.id|unlocalize }}"
                class="course-select-card{% if selected_course and selected_course.id == course.id %} selected{% endif %}">
                 <span class="badge badge-blue">{{ course.course_code }}</span>
                 <strong>{{ course.course_name }}</strong>
@@ -49,7 +50,7 @@
         {% endfor %}
     </div>
     {% else %}
-        <p class="empty-copy">No courses found.</p>
+        <p class="empty-copy">{% translate "No courses found." %}</p>
     {% endif %}
 </div>
 
@@ -57,21 +58,21 @@
 
 <div class="card">
     <div class="card-header">
-        <h2>Program Outcome Achievement</h2>
+        <h2>{% translate "Program Outcome Achievement" %}</h2>
         <span class="badge badge-blue">{{ selected_course.course_code }}</span>
     </div>
 
     <div class="meta-grid">
         <div class="meta-item">
-            <span class="meta-label">Course</span>
+            <span class="meta-label">{% translate "Course" %}</span>
             <strong>{{ selected_course.course_name }}</strong>
         </div>
         <div class="meta-item">
-            <span class="meta-label">Semester</span>
+            <span class="meta-label">{% translate "Semester" %}</span>
             <strong>{{ selected_course.semester }}</strong>
         </div>
         <div class="meta-item">
-            <span class="meta-label">Program outcomes in report</span>
+            <span class="meta-label">{% translate "Program outcomes in report" %}</span>
             <strong>{{ po_results|length }}</strong>
         </div>
     </div>
@@ -80,9 +81,9 @@
         <table class="data-table">
             <thead>
                 <tr>
-                    <th>Program Outcome</th>
-                    <th>Students with Scores</th>
-                    <th>Average Score</th>
+                    <th>{% translate "Program Outcome" %}</th>
+                    <th>{% translate "Students with Scores" %}</th>
+                    <th>{% translate "Average Score" %}</th>
                 </tr>
             </thead>
             <tbody>
@@ -100,20 +101,20 @@
                             <div class="score-head">
                                 <span class="score-value">{{ result.average_score }} / 100</span>
                                 {% if result.average_score >= 70 %}
-                                    <span class="badge badge-green">Measured</span>
+                                    <span class="badge badge-green">{% translate "Measured" %}</span>
                                 {% elif result.average_score >= 50 %}
-                                    <span class="badge badge-amber">Measured</span>
+                                    <span class="badge badge-amber">{% translate "Measured" %}</span>
                                 {% else %}
-                                    <span class="badge badge-red">Measured</span>
+                                    <span class="badge badge-red">{% translate "Measured" %}</span>
                                 {% endif %}
                             </div>
                             <div class="progress-track">
                                 <div class="progress-fill"
-                                     data-bar-width="{{ result.average_score }}"
+                                     data-bar-width="{{ result.average_score|unlocalize }}"
                                      data-level="{% if result.average_score >= 70 %}high{% elif result.average_score >= 50 %}mid{% else %}low{% endif %}"></div>
                             </div>
                         {% else %}
-                            <span class="score-missing">No grades available</span>
+                            <span class="score-missing">{% translate "No grades available" %}</span>
                             <div class="progress-track progress-track-empty"></div>
                         {% endif %}
                     </td>
@@ -122,7 +123,7 @@
                 <tr>
                     <td colspan="3" class="empty-state">
                         <span class="material-symbols-outlined">flag</span>
-                        <p>No Program Outcome mappings found.</p>
+                        <p>{% translate "No Program Outcome mappings found." %}</p>
                     </td>
                 </tr>
                 {% endfor %}
@@ -134,8 +135,8 @@
 {% if po_results %}
 <div class="card chart-panel">
     <div class="card-header">
-        <h2>Score overview</h2>
-        <span class="table-count">Based on reported average scores</span>
+        <h2>{% translate "Score overview" %}</h2>
+        <span class="table-count">{% translate "Based on reported average scores" %}</span>
     </div>
 
     <div class="report-bars">
@@ -145,13 +146,13 @@
             {% if result.average_score is not None %}
                 <div class="progress-track">
                     <div class="progress-fill"
-                         data-bar-width="{{ result.average_score }}"
+                         data-bar-width="{{ result.average_score|unlocalize }}"
                          data-level="{% if result.average_score >= 70 %}high{% elif result.average_score >= 50 %}mid{% else %}low{% endif %}"></div>
                 </div>
                 <strong>{{ result.average_score }}</strong>
             {% else %}
                 <div class="progress-track progress-track-empty"></div>
-                <span class="score-missing">No measurement</span>
+                <span class="score-missing">{% translate "No measurement" %}</span>
             {% endif %}
         </div>
         {% endfor %}
