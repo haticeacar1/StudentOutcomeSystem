@@ -1,4 +1,4 @@
-from django.contrib.auth.models import User
+from django.contrib.auth.models import User, Group
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from django.urls import reverse
@@ -97,6 +97,12 @@ class CSVGradeImportTests(TestCase):
             username="teacher",
             password="test-pass-123"
         )
+
+        instructor_group = Group.objects.get(name="Instructor")
+        user.groups.add(instructor_group)
+
+        self.course.instructors.add(user)
+
         self.client.force_login(user)
 
         response = self.client.post(reverse("grade_csv_upload"), {

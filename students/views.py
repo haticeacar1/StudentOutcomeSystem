@@ -1,7 +1,11 @@
+
 from django.shortcuts import render, redirect, get_object_or_404
 from django.db import transaction
 from django.contrib import messages
+from django.core.exceptions import PermissionDenied
+
 from .csv_import import import_grades_from_csv
+
 from .models import (
     Student,
     Course,
@@ -13,13 +17,20 @@ from .models import (
     Enrollment,
     LearningOutcomeProgramOutcome
 )
+
+from .permissions import (
+    ADMIN,
+    INSTRUCTOR,
+    STUDENT,
+    DEPARTMENT_HEAD,
+    VIEWER,
+    has_role,
+    role_required,
+    is_assigned_instructor,
+)
+
 from .services import calculate_lo_score, calculate_po_score
-def student_list(request):
-    students = Student.objects.all()
-    return render(request, 'students/student_list.html', {
-        'students': students
-    })
-from django.shortcuts import redirect
+
 from .forms import (
     StudentForm,
     CourseForm,
@@ -32,9 +43,54 @@ from .forms import (
     LearningOutcomeProgramOutcomeForm,
     GradeCSVUploadForm
 )
+
+
+# --------------------------------------------------
+# Helper Functions
+# --------------------------------------------------
+
+def restrict_assessment_lo_form(form, user):
+    """
+    Instructor can only select assessments and learning
+    outcomes belonging to courses assigned to them.
+    """
+    if (
+        has_role(user, INSTRUCTOR)
+        and not has_role(user, ADMIN, DEPARTMENT_HEAD)
+    ):
+        assigned_courses = Course.objects.filter(instructors=user)
+
+        if 'assessment' in form.fields:
+            form.fields['assessment'].queryset = (
+                Assessment.objects.filter(course__in=assigned_courses)
+            )
+
+        if 'learning_outcome' in form.fields:
+            form.fields['learning_outcome'].queryset = (
+                LearningOutcome.objects.filter(course__in=assigned_courses)
+            )
+
+    return form
+
+
+# --------------------------------------------------
+# Student Views
+# --------------------------------------------------
+
+@role_required(ADMIN)
+def student_list(request):
+    students = Student.objects.all()
+
+    return render(request, 'students/student_list.html', {
+        'students': students
+    })
+
+
+@role_required(ADMIN)
 def student_create(request):
     if request.method == 'POST':
         form = StudentForm(request.POST)
+
         if form.is_valid():
             form.save()
             return redirect('student_list')
@@ -45,13 +101,14 @@ def student_create(request):
         'form': form
     })
 
-from django.shortcuts import get_object_or_404
 
+@role_required(ADMIN)
 def student_edit(request, pk):
     student = get_object_or_404(Student, pk=pk)
 
     if request.method == 'POST':
         form = StudentForm(request.POST, instance=student)
+
         if form.is_valid():
             form.save()
             return redirect('student_list')
@@ -62,7 +119,8 @@ def student_edit(request, pk):
         'form': form
     })
 
-    
+
+@role_required(ADMIN)
 def student_delete(request, pk):
     student = get_object_or_404(Student, pk=pk)
 
@@ -75,16 +133,24 @@ def student_delete(request, pk):
     })
 
 
+# --------------------------------------------------
+# Course Views
+# --------------------------------------------------
+
+@role_required(ADMIN)
 def course_list(request):
     courses = Course.objects.all()
+
     return render(request, 'students/course_list.html', {
         'courses': courses
     })
 
 
+@role_required(ADMIN)
 def course_create(request):
     if request.method == 'POST':
         form = CourseForm(request.POST)
+
         if form.is_valid():
             form.save()
             return redirect('course_list')
@@ -95,11 +161,14 @@ def course_create(request):
         'form': form
     })
 
+
+@role_required(ADMIN)
 def course_edit(request, pk):
     course = get_object_or_404(Course, pk=pk)
 
     if request.method == 'POST':
         form = CourseForm(request.POST, instance=course)
+
         if form.is_valid():
             form.save()
             return redirect('course_list')
@@ -111,6 +180,8 @@ def course_edit(request, pk):
         'is_edit': True
     })
 
+
+@role_required(ADMIN)
 def course_delete(request, pk):
     course = get_object_or_404(Course, pk=pk)
 
@@ -122,18 +193,25 @@ def course_delete(request, pk):
         'course': course
     })
 
-# Program Outcome Views
 
+# --------------------------------------------------
+# Program Outcome Views
+# --------------------------------------------------
+
+@role_required(DEPARTMENT_HEAD)
 def program_outcome_list(request):
     outcomes = ProgramOutcome.objects.all().order_by('code')
+
     return render(request, 'students/program_outcome_list.html', {
         'outcomes': outcomes
     })
 
 
+@role_required(DEPARTMENT_HEAD)
 def program_outcome_create(request):
     if request.method == 'POST':
         form = ProgramOutcomeForm(request.POST)
+
         if form.is_valid():
             form.save()
             return redirect('program_outcome_list')
@@ -145,6 +223,7 @@ def program_outcome_create(request):
     })
 
 
+@role_required(DEPARTMENT_HEAD)
 def program_outcome_edit(request, pk):
     outcome = get_object_or_404(ProgramOutcome, pk=pk)
 
@@ -162,6 +241,7 @@ def program_outcome_edit(request, pk):
     })
 
 
+@role_required(DEPARTMENT_HEAD)
 def program_outcome_delete(request, pk):
     outcome = get_object_or_404(ProgramOutcome, pk=pk)
 
@@ -173,47 +253,84 @@ def program_outcome_delete(request, pk):
         'outcome': outcome
     })
 
-# Learning Outcome Views
 
+# --------------------------------------------------
+# Learning Outcome Views
+# --------------------------------------------------
+
+@role_required(ADMIN, INSTRUCTOR, DEPARTMENT_HEAD)
 def learning_outcome_list(request):
     outcomes = LearningOutcome.objects.select_related('course').all()
+
+    if (
+        has_role(request.user, INSTRUCTOR)
+        and not has_role(request.user, ADMIN, DEPARTMENT_HEAD)
+    ):
+        outcomes = outcomes.filter(course__instructors=request.user)
+
     return render(request, 'students/learning_outcome_list.html', {
         'outcomes': outcomes
     })
 
 
+@role_required(ADMIN, INSTRUCTOR, DEPARTMENT_HEAD)
 def learning_outcome_create(request):
     if request.method == 'POST':
-        form = LearningOutcomeForm(request.POST)
+        form = LearningOutcomeForm(request.POST, user=request.user)
+
         if form.is_valid():
             form.save()
             return redirect('learning_outcome_list')
     else:
-        form = LearningOutcomeForm()
+        form = LearningOutcomeForm(user=request.user)
 
     return render(request, 'students/learning_outcome_form.html', {
         'form': form
     })
 
+
+@role_required(ADMIN, INSTRUCTOR, DEPARTMENT_HEAD)
 def learning_outcome_edit(request, pk):
     outcome = get_object_or_404(LearningOutcome, pk=pk)
 
+    if (
+        has_role(request.user, INSTRUCTOR)
+        and not has_role(request.user, ADMIN, DEPARTMENT_HEAD)
+        and not is_assigned_instructor(request.user, outcome.course)
+    ):
+        raise PermissionDenied
+
     if request.method == 'POST':
-        form = LearningOutcomeForm(request.POST, instance=outcome)
+        form = LearningOutcomeForm(
+            request.POST,
+            instance=outcome,
+            user=request.user
+        )
 
         if form.is_valid():
             form.save()
             return redirect('learning_outcome_list')
     else:
-        form = LearningOutcomeForm(instance=outcome)
+        form = LearningOutcomeForm(
+            instance=outcome,
+            user=request.user
+        )
 
     return render(request, 'students/learning_outcome_form.html', {
         'form': form
     })
 
 
+@role_required(ADMIN, INSTRUCTOR, DEPARTMENT_HEAD)
 def learning_outcome_delete(request, pk):
     outcome = get_object_or_404(LearningOutcome, pk=pk)
+
+    if (
+        has_role(request.user, INSTRUCTOR)
+        and not has_role(request.user, ADMIN, DEPARTMENT_HEAD)
+        and not is_assigned_instructor(request.user, outcome.course)
+    ):
+        raise PermissionDenied
 
     if request.method == 'POST':
         outcome.delete()
@@ -223,50 +340,84 @@ def learning_outcome_delete(request, pk):
         'outcome': outcome
     })
 
-# Assessment Views
 
+# --------------------------------------------------
+# Assessment Views
+# --------------------------------------------------
+
+@role_required(ADMIN, INSTRUCTOR, DEPARTMENT_HEAD)
 def assessment_list(request):
     assessments = Assessment.objects.select_related('course').all()
+
+    if (
+        has_role(request.user, INSTRUCTOR)
+        and not has_role(request.user, ADMIN, DEPARTMENT_HEAD)
+    ):
+        assessments = assessments.filter(course__instructors=request.user)
 
     return render(request, 'students/assessment_list.html', {
         'assessments': assessments
     })
 
 
+@role_required(ADMIN, INSTRUCTOR, DEPARTMENT_HEAD)
 def assessment_create(request):
     if request.method == 'POST':
-        form = AssessmentForm(request.POST)
+        form = AssessmentForm(request.POST, user=request.user)
 
         if form.is_valid():
             form.save()
             return redirect('assessment_list')
     else:
-        form = AssessmentForm()
+        form = AssessmentForm(user=request.user)
 
     return render(request, 'students/assessment_form.html', {
         'form': form
     })
 
 
+@role_required(ADMIN, INSTRUCTOR, DEPARTMENT_HEAD)
 def assessment_edit(request, pk):
     assessment = get_object_or_404(Assessment, pk=pk)
 
+    if (
+        has_role(request.user, INSTRUCTOR)
+        and not has_role(request.user, ADMIN, DEPARTMENT_HEAD)
+        and not is_assigned_instructor(request.user, assessment.course)
+    ):
+        raise PermissionDenied
+
     if request.method == 'POST':
-        form = AssessmentForm(request.POST, instance=assessment)
+        form = AssessmentForm(
+            request.POST,
+            instance=assessment,
+            user=request.user
+        )
 
         if form.is_valid():
             form.save()
             return redirect('assessment_list')
     else:
-        form = AssessmentForm(instance=assessment)
+        form = AssessmentForm(
+            instance=assessment,
+            user=request.user
+        )
 
     return render(request, 'students/assessment_form.html', {
         'form': form
     })
 
 
+@role_required(ADMIN, INSTRUCTOR, DEPARTMENT_HEAD)
 def assessment_delete(request, pk):
     assessment = get_object_or_404(Assessment, pk=pk)
+
+    if (
+        has_role(request.user, INSTRUCTOR)
+        and not has_role(request.user, ADMIN, DEPARTMENT_HEAD)
+        and not is_assigned_instructor(request.user, assessment.course)
+    ):
+        raise PermissionDenied
 
     if request.method == 'POST':
         assessment.delete()
@@ -277,34 +428,52 @@ def assessment_delete(request, pk):
     })
 
 
+# --------------------------------------------------
 # Grade Views
+# --------------------------------------------------
 
+@role_required(ADMIN, INSTRUCTOR, DEPARTMENT_HEAD, STUDENT, VIEWER)
 def grade_list(request):
     grades = Grade.objects.select_related(
         'enrollment__student',
         'enrollment__course',
         'assessment'
-    ).all()
+    )
+
+    if has_role(request.user, STUDENT):
+        grades = grades.filter(
+            enrollment__student__user=request.user
+        )
+    elif (
+        has_role(request.user, INSTRUCTOR)
+        and not has_role(request.user, ADMIN, DEPARTMENT_HEAD)
+    ):
+        grades = grades.filter(
+            enrollment__course__instructors=request.user
+        )
 
     return render(request, 'students/grade_list.html', {
         'grades': grades
     })
 
 
+@role_required(ADMIN, INSTRUCTOR)
 def grade_create(request):
     if request.method == 'POST':
-        form = GradeForm(request.POST)
+        form = GradeForm(request.POST, user=request.user)
 
         if form.is_valid():
             form.save()
             return redirect('grade_list')
     else:
-        form = GradeForm()
+        form = GradeForm(user=request.user)
 
     return render(request, 'students/grade_form.html', {
         'form': form
     })
 
+
+@role_required(ADMIN, INSTRUCTOR)
 def grade_edit(request, pk):
     if request.method == 'POST':
         with transaction.atomic():
@@ -312,22 +481,59 @@ def grade_edit(request, pk):
                 Grade.objects.select_for_update(),
                 pk=pk
             )
-            form = GradeForm(request.POST, instance=grade)
+
+            if (
+                has_role(request.user, INSTRUCTOR)
+                and not has_role(request.user, ADMIN)
+                and not is_assigned_instructor(
+                    request.user,
+                    grade.enrollment.course
+                )
+            ):
+                raise PermissionDenied
+
+            form = GradeForm(
+                request.POST,
+                instance=grade,
+                user=request.user
+            )
 
             if form.is_valid():
                 form.save()
                 return redirect('grade_list')
     else:
         grade = get_object_or_404(Grade, pk=pk)
-        form = GradeForm(instance=grade)
+
+        if (
+            has_role(request.user, INSTRUCTOR)
+            and not has_role(request.user, ADMIN)
+            and not is_assigned_instructor(
+                request.user,
+                grade.enrollment.course
+            )
+        ):
+            raise PermissionDenied
+
+        form = GradeForm(instance=grade, user=request.user)
 
     return render(request, 'students/grade_form.html', {
         'form': form
     })
 
 
+@role_required(ADMIN, INSTRUCTOR)
 def grade_delete(request, pk):
     grade = get_object_or_404(Grade, pk=pk)
+
+    if (
+        has_role(request.user, INSTRUCTOR)
+        and not has_role(request.user, ADMIN)
+        and not is_assigned_instructor(
+            request.user,
+            grade.enrollment.course
+        )
+    ):
+        raise PermissionDenied
 
     if request.method == 'POST':
         grade.delete()
@@ -337,69 +543,115 @@ def grade_delete(request, pk):
         'grade': grade
     })
 
+
+@role_required(ADMIN, INSTRUCTOR)
 def grade_csv_upload(request):
     errors = []
 
     if request.method == 'POST':
         form = GradeCSVUploadForm(request.POST, request.FILES)
-
-        if form.is_valid():
-            saved_count, errors = import_grades_from_csv(
-                form.cleaned_data['csv_file'],
-                form.cleaned_data['assessment']
-            )
-
-            if not errors:
-                messages.success(
-                    request,
-                    f"{saved_count} grades were saved."
-                )
-                return redirect('grade_list')
     else:
         form = GradeCSVUploadForm()
+
+    if (
+        has_role(request.user, INSTRUCTOR)
+        and not has_role(request.user, ADMIN)
+    ):
+        form.fields['assessment'].queryset = Assessment.objects.filter(
+            course__instructors=request.user
+        )
+
+    if request.method == 'POST' and form.is_valid():
+        saved_count, errors = import_grades_from_csv(
+            form.cleaned_data['csv_file'],
+            form.cleaned_data['assessment']
+        )
+
+        if not errors:
+            messages.success(
+                request,
+                f"{saved_count} grades were saved."
+            )
+            return redirect('grade_list')
 
     return render(request, 'students/grade_csv_upload.html', {
         'form': form,
         'errors': errors
     })
 
-# Assessment - Learning Outcome Relationship Views
 
+# --------------------------------------------------
+# Assessment - Learning Outcome Mapping
+# --------------------------------------------------
+
+@role_required(ADMIN, INSTRUCTOR, DEPARTMENT_HEAD)
 def assessment_lo_list(request):
     mappings = AssessmentLearningOutcome.objects.select_related(
         'assessment__course',
         'learning_outcome__course'
     ).all()
 
+    if (
+        has_role(request.user, INSTRUCTOR)
+        and not has_role(request.user, ADMIN, DEPARTMENT_HEAD)
+    ):
+        mappings = mappings.filter(
+            assessment__course__instructors=request.user,
+            learning_outcome__course__instructors=request.user
+        )
+
     return render(request, 'students/assessment_lo_list.html', {
         'mappings': mappings
     })
 
 
+@role_required(ADMIN, INSTRUCTOR)
 def assessment_lo_create(request):
     if request.method == 'POST':
         form = AssessmentLearningOutcomeForm(request.POST)
-
-        if form.is_valid():
-            form.save()
-            return redirect('assessment_lo_list')
     else:
         form = AssessmentLearningOutcomeForm()
+
+    restrict_assessment_lo_form(form, request.user)
+
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        return redirect('assessment_lo_list')
 
     return render(request, 'students/assessment_lo_form.html', {
         'form': form
     })
 
+
+# --------------------------------------------------
+# Enrollment Views
+# --------------------------------------------------
+
+@role_required(ADMIN, INSTRUCTOR, STUDENT, VIEWER)
 def enrollment_list(request):
     enrollments = Enrollment.objects.select_related(
-        'student', 'course'
+        'student',
+        'course'
     ).all()
+
+    if has_role(request.user, STUDENT):
+        enrollments = enrollments.filter(
+            student__user=request.user
+        )
+    elif (
+        has_role(request.user, INSTRUCTOR)
+        and not has_role(request.user, ADMIN)
+    ):
+        enrollments = enrollments.filter(
+            course__instructors=request.user
+        )
 
     return render(request, 'students/enrollment_list.html', {
         'enrollments': enrollments
     })
 
 
+@role_required(ADMIN)
 def enrollment_create(request):
     if request.method == 'POST':
         form = EnrollmentForm(request.POST)
@@ -415,6 +667,7 @@ def enrollment_create(request):
     })
 
 
+@role_required(ADMIN)
 def enrollment_edit(request, pk):
     enrollment = get_object_or_404(Enrollment, pk=pk)
 
@@ -432,6 +685,7 @@ def enrollment_edit(request, pk):
     })
 
 
+@role_required(ADMIN)
 def enrollment_delete(request, pk):
     enrollment = get_object_or_404(Enrollment, pk=pk)
 
@@ -443,32 +697,102 @@ def enrollment_delete(request, pk):
         'enrollment': enrollment
     })
 
+
+# --------------------------------------------------
+# Dashboard
+# --------------------------------------------------
+
+@role_required(ADMIN, INSTRUCTOR, DEPARTMENT_HEAD, STUDENT, VIEWER)
 def dashboard(request):
-    context = {
-        'student_count': Student.objects.count(),
-        'course_count': Course.objects.count(),
-        'po_count': ProgramOutcome.objects.count(),
-        'lo_count': LearningOutcome.objects.count(),
-        'assessment_count': Assessment.objects.count(),
-        'enrollment_count': Enrollment.objects.count(),
-        'grade_count': Grade.objects.count(),
-    }
+
+    if has_role(request.user, ADMIN, DEPARTMENT_HEAD, VIEWER):
+        context = {
+            'student_count': Student.objects.count(),
+            'course_count': Course.objects.count(),
+            'po_count': ProgramOutcome.objects.count(),
+            'lo_count': LearningOutcome.objects.count(),
+            'assessment_count': Assessment.objects.count(),
+            'enrollment_count': Enrollment.objects.count(),
+            'grade_count': Grade.objects.count(),
+        }
+
+    elif has_role(request.user, STUDENT):
+        student = Student.objects.filter(user=request.user).first()
+
+        enrollments = Enrollment.objects.filter(student=student) if student else Enrollment.objects.none()
+        courses = Course.objects.filter(enrollment__in=enrollments).distinct()
+
+        learning_outcomes = LearningOutcome.objects.filter(
+            course__in=courses
+        )
+
+        context = {
+            'student_count': 1 if student else 0,
+            'course_count': courses.count(),
+            'po_count': LearningOutcomeProgramOutcome.objects.filter(
+                learning_outcome__in=learning_outcomes
+            ).values('program_outcome').distinct().count(),
+            'lo_count': learning_outcomes.count(),
+            'assessment_count': Assessment.objects.filter(
+                course__in=courses
+            ).count(),
+            'enrollment_count': enrollments.count(),
+            'grade_count': Grade.objects.filter(
+                enrollment__in=enrollments
+            ).count(),
+        }
+
+    else:
+        assigned_courses = Course.objects.filter(
+            instructors=request.user
+        )
+
+        enrollments = Enrollment.objects.filter(
+            course__in=assigned_courses
+        )
+
+        learning_outcomes = LearningOutcome.objects.filter(
+            course__in=assigned_courses
+        )
+
+        context = {
+            'student_count': enrollments.values(
+                'student'
+            ).distinct().count(),
+            'course_count': assigned_courses.count(),
+            'po_count': LearningOutcomeProgramOutcome.objects.filter(
+                learning_outcome__in=learning_outcomes
+            ).values('program_outcome').distinct().count(),
+            'lo_count': learning_outcomes.count(),
+            'assessment_count': Assessment.objects.filter(
+                course__in=assigned_courses
+            ).count(),
+            'enrollment_count': enrollments.count(),
+            'grade_count': Grade.objects.filter(
+                enrollment__in=enrollments
+            ).count(),
+        }
 
     return render(request, 'students/dashboard.html', context)
 
+
+# --------------------------------------------------
+# Learning Outcome - Program Outcome Mapping
+# --------------------------------------------------
+
+@role_required(DEPARTMENT_HEAD)
 def lo_po_list(request):
     mappings = LearningOutcomeProgramOutcome.objects.select_related(
         'learning_outcome',
         'program_outcome'
     )
 
-    return render(
-        request,
-        'students/lo_po_list.html',
-        {'mappings': mappings}
-    )
+    return render(request, 'students/lo_po_list.html', {
+        'mappings': mappings
+    })
 
 
+@role_required(DEPARTMENT_HEAD)
 def lo_po_create(request):
     if request.method == 'POST':
         form = LearningOutcomeProgramOutcomeForm(request.POST)
@@ -479,57 +803,84 @@ def lo_po_create(request):
     else:
         form = LearningOutcomeProgramOutcomeForm()
 
-    return render(
-        request,
-        'students/lo_po_form.html',
-        {'form': form}
-    )
+    return render(request, 'students/lo_po_form.html', {
+        'form': form
+    })
 
+
+@role_required(DEPARTMENT_HEAD)
 def lo_po_edit(request, pk):
-    mapping = get_object_or_404(LearningOutcomeProgramOutcome, pk=pk)
+    mapping = get_object_or_404(
+        LearningOutcomeProgramOutcome,
+        pk=pk
+    )
 
     if request.method == 'POST':
         form = LearningOutcomeProgramOutcomeForm(
-            request.POST, instance=mapping
+            request.POST,
+            instance=mapping
         )
+
         if form.is_valid():
             form.save()
             return redirect('lo_po_list')
     else:
-        form = LearningOutcomeProgramOutcomeForm(instance=mapping)
+        form = LearningOutcomeProgramOutcomeForm(
+            instance=mapping
+        )
 
-    return render(
-        request,
-        'students/lo_po_form.html',
-        {'form': form}
-    )
+    return render(request, 'students/lo_po_form.html', {
+        'form': form
+    })
 
 
+@role_required(DEPARTMENT_HEAD)
 def lo_po_delete(request, pk):
-    mapping = get_object_or_404(LearningOutcomeProgramOutcome, pk=pk)
+    mapping = get_object_or_404(
+        LearningOutcomeProgramOutcome,
+        pk=pk
+    )
 
     if request.method == 'POST':
         mapping.delete()
         return redirect('lo_po_list')
 
-    return render(
-        request,
-        'students/lo_po_confirm_delete.html',
-        {'mapping': mapping}
-    )
+    return render(request, 'students/lo_po_confirm_delete.html', {
+        'mapping': mapping
+    })
 
+
+# --------------------------------------------------
+# Performance Results
+# --------------------------------------------------
+
+@role_required(ADMIN, INSTRUCTOR, DEPARTMENT_HEAD, STUDENT, VIEWER)
 def performance_results(request):
+
     enrollments = Enrollment.objects.select_related(
         'student',
         'course'
-    ).all()
+    )
+
+    if has_role(request.user, STUDENT):
+        enrollments = enrollments.filter(
+            student__user=request.user
+        )
+
+    elif (
+        has_role(request.user, INSTRUCTOR)
+        and not has_role(request.user, ADMIN, DEPARTMENT_HEAD)
+    ):
+        enrollments = enrollments.filter(
+            course__instructors=request.user
+        )
 
     selected_id = request.GET.get('enrollment')
 
     if selected_id:
         selected_enrollment = get_object_or_404(
-            Enrollment,
-            id=selected_id
+            enrollments,
+            pk=selected_id
         )
     else:
         selected_enrollment = enrollments.first()
@@ -588,10 +939,23 @@ def performance_results(request):
         context
     )
 
+
+# --------------------------------------------------
+# Course Program Outcome Report
+# --------------------------------------------------
+
+@role_required(ADMIN, INSTRUCTOR, DEPARTMENT_HEAD, VIEWER)
 def course_po_report(request):
     from django.db import connection
 
     courses = Course.objects.all().order_by('id')
+
+    if (
+        has_role(request.user, INSTRUCTOR)
+        and not has_role(request.user, ADMIN, DEPARTMENT_HEAD)
+    ):
+        courses = courses.filter(instructors=request.user)
+
     selected_course = None
     po_results = []
 
@@ -599,7 +963,8 @@ def course_po_report(request):
 
     if course_id:
         selected_course = get_object_or_404(
-            Course, pk=course_id
+            courses,
+            pk=course_id
         )
 
         if connection.vendor == 'postgresql':
@@ -648,7 +1013,8 @@ def course_po_report(request):
 
                 for enrollment in enrollments:
                     score = calculate_po_score(
-                        enrollment.id, po.id
+                        enrollment.id,
+                        po.id
                     )
 
                     if score is not None:
@@ -670,4 +1036,3 @@ def course_po_report(request):
         'selected_course': selected_course,
         'po_results': po_results,
     })
-

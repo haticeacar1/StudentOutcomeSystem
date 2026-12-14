@@ -1,7 +1,7 @@
 from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
-
+from django.contrib.auth.models import User, Group
 from .models import Student, Course, Enrollment, Assessment, Grade
 
 
@@ -12,6 +12,12 @@ class GradeEditTransactionTests(TestCase):
             username="teacher",
             password="test-pass-123"
         )
+
+        instructor_group, created = Group.objects.get_or_create(
+            name="Instructor"
+        )
+        user.groups.add(instructor_group)
+
         self.client.force_login(user)
 
         student = Student.objects.create(
@@ -25,6 +31,8 @@ class GradeEditTransactionTests(TestCase):
             course_name="Software Engineering",
             semester="Fall"
         )
+        course.instructors.add(user)
+
         self.enrollment = Enrollment.objects.create(
             student=student,
             course=course
