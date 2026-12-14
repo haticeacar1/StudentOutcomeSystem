@@ -24,6 +24,7 @@ class Course(models.Model):
         return f"{self.course_code} - {self.course_name}"
 
 
+# PROGRAM OUTCOME
 class ProgramOutcome(models.Model):
     code = models.PositiveSmallIntegerField(unique=True)
     description = models.TextField()
@@ -32,6 +33,7 @@ class ProgramOutcome(models.Model):
         return f"PO{self.code}"
 
 
+# LEARNING OUTCOME
 class LearningOutcome(models.Model):
     course = models.ForeignKey(
         Course,
@@ -53,6 +55,7 @@ class LearningOutcome(models.Model):
         return f"{self.course.course_code} - {self.code}"
 
 
+# LEARNING OUTCOME - PROGRAM OUTCOME RELATIONSHIP
 class LearningOutcomeProgramOutcome(models.Model):
     learning_outcome = models.ForeignKey(
         LearningOutcome,
@@ -74,7 +77,15 @@ class LearningOutcomeProgramOutcome(models.Model):
             )
         ]
 
+        indexes = [
+            models.Index(
+                fields=["program_outcome", "learning_outcome"],
+                name="po_lo_lookup_idx"
+            )
+        ]
 
+
+# ENROLLMENT
 class Enrollment(models.Model):
     student = models.ForeignKey(
         Student,
@@ -114,6 +125,7 @@ class Assessment(models.Model):
 
     def __str__(self):
         return f"{self.course.course_code} - {self.name}"
+
 
 # STUDENT GRADE
 class Grade(models.Model):
