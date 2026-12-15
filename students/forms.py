@@ -2,6 +2,7 @@ from django import forms
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 
+from .permissions import ADMIN, INSTRUCTOR, DEPARTMENT_HEAD, has_role
 from .models import (
     Student,
     Course,
@@ -41,7 +42,22 @@ class ProgramOutcomeForm(forms.ModelForm):
         ]
 
 
+
 class LearningOutcomeForm(forms.ModelForm):
+
+    def __init__(self, *args, **kwargs):
+        user = kwargs.pop('user', None)
+        super().__init__(*args, **kwargs)
+
+        if (
+            user
+            and has_role(user, INSTRUCTOR)
+            and not has_role(user, ADMIN, DEPARTMENT_HEAD)
+        ):
+            self.fields['course'].queryset = Course.objects.filter(
+                instructors=user
+            )
+
     class Meta:
         model = LearningOutcome
         fields = [
@@ -50,12 +66,51 @@ class LearningOutcomeForm(forms.ModelForm):
             'description'
         ]
 
+
 class AssessmentForm(forms.ModelForm):
+
+    def __init__(self, *args, **kwargs):
+        user = kwargs.pop('user', None)
+        super().__init__(*args, **kwargs)
+
+        if (
+            user
+            and has_role(user, INSTRUCTOR)
+            and not has_role(user, ADMIN, DEPARTMENT_HEAD)
+        ):
+            self.fields['course'].queryset = Course.objects.filter(
+                instructors=user
+            )
+
     class Meta:
         model = Assessment
         fields = ['course', 'name', 'weight']
 
+
+
 class GradeForm(forms.ModelForm):
+
+    def __init__(self, *args, **kwargs):
+        user = kwargs.pop('user', None)
+        super().__init__(*args, **kwargs)
+
+        if (
+            user
+            and has_role(user, INSTRUCTOR)
+            and not has_role(user, ADMIN, DEPARTMENT_HEAD)
+        ):
+            assigned_courses = Course.objects.filter(
+                instructors=user
+            )
+
+            self.fields['enrollment'].queryset = Enrollment.objects.filter(
+                course__in=assigned_courses
+            )
+
+            self.fields['assessment'].queryset = Assessment.objects.filter(
+                course__in=assigned_courses
+            )
+
     class Meta:
         model = Grade
         fields = ['enrollment', 'assessment', 'score']
@@ -73,6 +128,7 @@ class GradeForm(forms.ModelForm):
                 )
 
         return cleaned_data
+
 
 class AssessmentLearningOutcomeForm(forms.ModelForm):
     class Meta:

@@ -107,6 +107,10 @@ msgstr "soyad"
 msgid "email"
 msgstr "e-posta"
 
+#: students/models.py:15
+msgid "user"
+msgstr "kullanıcı"
+
 #: students/models.py:15 students/models.py:103
 msgid "student"
 msgstr "öğrenci"
@@ -126,6 +130,10 @@ msgstr "ders adı"
 #: students/models.py:26
 msgid "semester"
 msgstr "dönem"
+
+#: students/models.py:49
+msgid "instructors"
+msgstr "öğretim elemanları"
 
 #: students/models.py:29 students/models.py:53 students/models.py:108
 #: students/models.py:130
@@ -783,6 +791,10 @@ msgstr "Öğretim Elemanı"
 #: students/templates/students/base.html:175
 msgid "Viewer"
 msgstr "Görüntüleyici"
+
+#: students/templates/students/base.html:175
+msgid "Department Head"
+msgstr "Bölüm Başkanı"
 
 #: students/templates/students/base.html:177
 msgid "User"

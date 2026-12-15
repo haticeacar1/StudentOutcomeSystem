@@ -11,6 +11,9 @@ class AuthenticationTests(TestCase):
             password="TestPassword123!"
         )
 
+        viewer_group = Group.objects.get(name="Viewer")
+        self.user.groups.add(viewer_group)
+
     def test_successful_login(self):
         response = self.client.post(
             reverse("login"),

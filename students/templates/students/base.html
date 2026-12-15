@@ -172,7 +172,7 @@
                                 {% translate "Administrator" %}
                             {% else %}
                                 {% for group in user.groups.all %}
-                                    {% if group.name == "Admin" %}{% translate "Admin" %}{% elif group.name == "Instructor" %}{% translate "Instructor" %}{% elif group.name == "Viewer" %}{% translate "Viewer" %}{% else %}{{ group.name }}{% endif %}{% if not forloop.last %}, {% endif %}
+                                    {% if group.name == "Admin" %}{% translate "Admin" %}{% elif group.name == "Instructor" %}{% translate "Instructor" %}{% elif group.name == "Viewer" %}{% translate "Viewer" %}{% elif group.name == "Student" %}{% translate "Student" %}{% elif group.name == "Department Head" %}{% translate "Department Head" %}{% else %}{{ group.name }}{% endif %}{% if not forloop.last %}, {% endif %}
                                 {% empty %}
                                     {% translate "User" %}
                                 {% endfor %}

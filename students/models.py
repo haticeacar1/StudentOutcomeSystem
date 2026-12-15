@@ -2,10 +2,19 @@
 from django.db import models
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.utils.translation import gettext_lazy as _
-
+from django.conf import settings
 
 # STUDENT
 class Student(models.Model):
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="student_profile",
+        verbose_name=_("user"),
+    )
+
     student_number = models.CharField(_("student number"), max_length=20, unique=True)
     first_name = models.CharField(_("first name"), max_length=100)
     last_name = models.CharField(_("last name"), max_length=100)
@@ -18,12 +27,17 @@ class Student(models.Model):
     def __str__(self):
         return f"{self.first_name} {self.last_name}"
 
-
 # COURSE
 class Course(models.Model):
     course_code = models.CharField(_("course code"), max_length=20, unique=True)
     course_name = models.CharField(_("course name"), max_length=200)
     semester = models.CharField(_("semester"), max_length=50)
+    instructors = models.ManyToManyField(
+        settings.AUTH_USER_MODEL,
+        blank=True,
+        related_name="assigned_courses",
+        verbose_name=_("instructors"),
+    )
 
     class Meta:
         verbose_name = _("course")
@@ -33,6 +47,7 @@ class Course(models.Model):
         return f"{self.course_code} - {self.course_name}"
 
 
+# PROGRAM OUTCOME
 class ProgramOutcome(models.Model):
     code = models.PositiveSmallIntegerField(_("code"), unique=True)
     description = models.TextField(_("description"))
@@ -45,6 +60,7 @@ class ProgramOutcome(models.Model):
         return f"PO{self.code}"
 
 
+# LEARNING OUTCOME
 class LearningOutcome(models.Model):
     course = models.ForeignKey(
         Course,
@@ -69,6 +85,7 @@ class LearningOutcome(models.Model):
         return f"{self.course.course_code} - {self.code}"
 
 
+# LEARNING OUTCOME - PROGRAM OUTCOME RELATIONSHIP
 class LearningOutcomeProgramOutcome(models.Model):
     learning_outcome = models.ForeignKey(
         LearningOutcome,
@@ -95,7 +112,15 @@ class LearningOutcomeProgramOutcome(models.Model):
             )
         ]
 
+        indexes = [
+            models.Index(
+                fields=["program_outcome", "learning_outcome"],
+                name="po_lo_lookup_idx"
+            )
+        ]
 
+
+# ENROLLMENT
 class Enrollment(models.Model):
     student = models.ForeignKey(
         Student,
@@ -145,6 +170,7 @@ class Assessment(models.Model):
 
     def __str__(self):
         return f"{self.course.course_code} - {self.name}"
+
 
 # STUDENT GRADE
 class Grade(models.Model):

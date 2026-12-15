@@ -1,5 +1,5 @@
 from django.conf import settings
-from django.contrib.auth.models import User
+from django.contrib.auth.models import Group, User
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import connection
 from django.test import TestCase
@@ -28,6 +28,11 @@ class LanguageTestMixin:
             {"language": language, "next": next_url},
         )
 
+    def grant_roles(self, user, *role_names):
+        for name in role_names:
+            group = Group.objects.get(name=name)
+            user.groups.add(group)
+
 
 class LanguageSelectionTests(LanguageTestMixin, TestCase):
 
@@ -36,6 +41,7 @@ class LanguageSelectionTests(LanguageTestMixin, TestCase):
             username="i18n_user",
             password="TestPassword123!"
         )
+        self.grant_roles(self.user, "Admin")
 
     def test_english_is_default(self):
         response = self.client.get(reverse("login"))
@@ -148,6 +154,7 @@ class TranslatedPagesTests(LanguageTestMixin, TestCase):
             username="i18n_pages",
             password="TestPassword123!"
         )
+        self.grant_roles(self.user, "Admin", "Department Head")
         self.client.force_login(self.user)
 
         self.student = Student.objects.create(
@@ -318,6 +325,7 @@ class TranslatedValidationTests(LanguageTestMixin, TestCase):
             username="i18n_forms",
             password="TestPassword123!"
         )
+        self.grant_roles(self.user, "Admin")
         self.client.force_login(self.user)
 
         self.course = Course.objects.create(
