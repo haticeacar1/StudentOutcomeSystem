@@ -2,6 +2,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.db import transaction
 from django.contrib import messages
+from django.utils.translation import ngettext
 from django.core.exceptions import PermissionDenied
 
 from .csv_import import import_grades_from_csv
@@ -570,7 +571,11 @@ def grade_csv_upload(request):
         if not errors:
             messages.success(
                 request,
-                f"{saved_count} grades were saved."
+                ngettext(
+                    "%(count)d grade was saved.",
+                    "%(count)d grades were saved.",
+                    saved_count
+                ) % {'count': saved_count}
             )
             return redirect('grade_list')
 

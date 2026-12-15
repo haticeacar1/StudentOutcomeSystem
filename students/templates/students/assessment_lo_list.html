@@ -1,20 +1,21 @@
 
 {% extends 'students/base.html' %}
+{% load i18n %}
 
-{% block title %}Assessment–LO Mapping{% endblock %}
-{% block breadcrumb %}Assessments & Grades / Assessment–LO Mapping{% endblock %}
+{% block title %}{% translate "Assessment–LO Mapping" %}{% endblock %}
+{% block breadcrumb %}{% translate "Assessments & Grades" %} / {% translate "Assessment–LO Mapping" %}{% endblock %}
 
 {% block content %}
 
 <div class="page-header">
     <div>
-        <h1>Assessment–LO Mapping</h1>
-        <p>Connect course assessments with their corresponding learning outcomes.</p>
+        <h1>{% translate "Assessment–LO Mapping" %}</h1>
+        <p>{% translate "Connect course assessments with their corresponding learning outcomes." %}</p>
     </div>
 
     <a href="{% url 'assessment_lo_create' %}" class="btn btn-primary">
         <span class="material-symbols-outlined">add</span>
-        Add Mapping
+        {% translate "Add Mapping" %}
     </a>
 </div>
 
@@ -22,17 +23,21 @@
 
     <div class="table-toolbar">
         <div>
-            <h2>All Mappings</h2>
+            <h2>{% translate "All Mappings" %}</h2>
             <span class="table-count">
-                {{ mappings|length }} registered relationships
+                {% blocktranslate trimmed count counter=mappings|length %}
+                {{ counter }} registered relationship
+                {% plural %}
+                {{ counter }} registered relationships
+                {% endblocktranslate %}
             </span>
         </div>
 
         <div class="search-box">
             <span class="material-symbols-outlined">search</span>
             <input type="search" id="mappingSearch"
-                   placeholder="Search mappings..."
-                   aria-label="Search mappings">
+                   placeholder="{% translate 'Search mappings...' %}"
+                   aria-label="{% translate 'Search mappings' %}">
         </div>
     </div>
 
@@ -40,10 +45,10 @@
         <table class="data-table">
             <thead>
                 <tr>
-                    <th>Course</th>
-                    <th>Assessment</th>
-                    <th>Learning Outcome</th>
-                    <th>Weight</th>
+                    <th>{% translate "Course" %}</th>
+                    <th>{% translate "Assessment" %}</th>
+                    <th>{% translate "Learning Outcome" %}</th>
+                    <th>{% translate "Weight" %}</th>
                 </tr>
             </thead>
 
@@ -81,10 +86,10 @@
                 <tr>
                     <td colspan="4" class="empty-state">
                         <span class="material-symbols-outlined">account_tree</span>
-                        <p>No assessment–learning outcome mappings found.</p>
+                        <p>{% translate "No assessment–learning outcome mappings found." %}</p>
                         <a href="{% url 'assessment_lo_create' %}"
                            class="btn btn-primary btn-sm">
-                            Create First Mapping
+                            {% translate "Create First Mapping" %}
                         </a>
                     </td>
                 </tr>
@@ -92,7 +97,7 @@
 
                 <tr id="noMappingResults" hidden>
                     <td colspan="4" class="empty-state">
-                        No matching mappings found.
+                        {% translate "No matching mappings found." %}
                     </td>
                 </tr>
             </tbody>
@@ -100,7 +105,11 @@
     </div>
 
     <div class="table-footer" id="mappingCount">
-        Showing {{ mappings|length }} mappings
+        {% blocktranslate trimmed count counter=mappings|length %}
+        Showing {{ counter }} mapping
+        {% plural %}
+        Showing {{ counter }} mappings
+        {% endblocktranslate %}
     </div>
 
 </div>
@@ -108,11 +117,13 @@
 {% endblock %}
 
 {% block extra_js %}
+{% blocktranslate asvar showing_filtered with visible="__VISIBLE__" total="__TOTAL__" %}Showing {{ visible }} of {{ total }} mappings{% endblocktranslate %}
 <script>
 const mappingSearch = document.getElementById("mappingSearch");
 const mappingRows = document.querySelectorAll(".mapping-row");
 const mappingEmpty = document.getElementById("noMappingResults");
 const mappingCount = document.getElementById("mappingCount");
+const showingTemplate = "{{ showing_filtered|escapejs }}";
 
 mappingSearch.addEventListener("input", function () {
     const query = this.value.toLowerCase().trim();
@@ -125,8 +136,9 @@ mappingSearch.addEventListener("input", function () {
     });
 
     mappingEmpty.hidden = mappingRows.length === 0 || visible > 0;
-    mappingCount.textContent =
-        `Showing ${visible} of ${mappingRows.length} mappings`;
+    mappingCount.textContent = showingTemplate
+        .replace("__VISIBLE__", visible)
+        .replace("__TOTAL__", mappingRows.length);
 });
 </script>
 {% endblock %}

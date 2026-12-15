@@ -1,8 +1,9 @@
 
 {% extends 'students/base.html' %}
+{% load i18n %}
 
-{% block title %}Learning Outcome Form{% endblock %}
-{% block breadcrumb %}Learning Outcomes / Form{% endblock %}
+{% block title %}{% translate "Learning Outcome Form" %}{% endblock %}
+{% block breadcrumb %}{% translate "Learning Outcomes" %} / {% translate "Form" %}{% endblock %}
 
 {% block content %}
 
@@ -10,17 +11,17 @@
     <div>
         <h1>
             {% if form.instance.pk %}
-                Edit Learning Outcome
+                {% translate "Edit Learning Outcome" %}
             {% else %}
-                Add Learning Outcome
+                {% translate "Add Learning Outcome" %}
             {% endif %}
         </h1>
-        <p>Define a learning outcome and associate it with a course.</p>
+        <p>{% translate "Define a learning outcome and associate it with a course." %}</p>
     </div>
 
     <a href="{% url 'learning_outcome_list' %}" class="btn btn-secondary">
         <span class="material-symbols-outlined">arrow_back</span>
-        Back to Outcomes
+        {% translate "Back to Outcomes" %}
     </a>
 </div>
 
@@ -28,9 +29,9 @@
 
     <div class="card-header">
         <div>
-            <h2>Learning Outcome Information</h2>
+            <h2>{% translate "Learning Outcome Information" %}</h2>
             <p class="form-description">
-                Enter the outcome details and select its associated course.
+                {% translate "Enter the outcome details and select its associated course." %}
             </p>
         </div>
 
@@ -70,11 +71,11 @@
         <div class="form-actions">
             <button type="submit" class="btn btn-primary">
                 <span class="material-symbols-outlined">save</span>
-                {% if form.instance.pk %}Save Changes{% else %}Create Learning Outcome{% endif %}
+                {% if form.instance.pk %}{% translate "Save Changes" %}{% else %}{% translate "Create Learning Outcome" %}{% endif %}
             </button>
 
             <a href="{% url 'learning_outcome_list' %}" class="btn btn-secondary">
-                Cancel
+                {% translate "Cancel" %}
             </a>
         </div>
     </form>

@@ -1,0 +1,2015 @@
+# Turkish translations for the Student Outcome System.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: StudentOutcomeSystem\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-13 23:24+0000\n"
+"PO-Revision-Date: 2026-12-14 02:30+0300\n"
+"Last-Translator: \n"
+"Language-Team: Turkish\n"
+"Language: tr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: config/settings.py:136
+msgid "English"
+msgstr "İngilizce"
+
+#: config/settings.py:137
+msgid "Turkish"
+msgstr "Türkçe"
+
+#: students/csv_import.py:14
+msgid "The file must be saved as UTF-8 CSV."
+msgstr "Dosya UTF-8 CSV olarak kaydedilmelidir."
+
+#: students/csv_import.py:23
+msgid "The first row must contain the columns: student_number,score"
+msgstr "İlk satır şu sütunları içermelidir: student_number,score"
+
+#: students/csv_import.py:40
+#, python-format
+msgid "Row %(row)s: student %(student)s appears more than once."
+msgstr "Satır %(row)s: %(student)s numaralı öğrenci birden fazla kez yer alıyor."
+
+#: students/csv_import.py:52
+#, python-format
+msgid "Row %(row)s: '%(score)s' is not a valid score."
+msgstr "Satır %(row)s: '%(score)s' geçerli bir puan değil."
+
+#: students/csv_import.py:61
+#, python-format
+msgid "Row %(row)s: score must be between 0 and 100."
+msgstr "Satır %(row)s: puan 0 ile 100 arasında olmalıdır."
+
+#: students/csv_import.py:74
+#, python-format
+msgid "Row %(row)s: student %(student)s is not enrolled in %(course)s."
+msgstr "Satır %(row)s: %(student)s numaralı öğrenci %(course)s dersine kayıtlı değil."
+
+#: students/csv_import.py:85
+msgid "The file has no grade rows."
+msgstr "Dosyada not satırı bulunmuyor."
+
+#: students/forms.py:72
+msgid "The assessment and student enrollment must belong to the same course."
+msgstr "Değerlendirme ve öğrencinin ders kaydı aynı derse ait olmalıdır."
+
+#: students/forms.py:92
+msgid "Assessment and Learning Outcome must belong to the same course."
+msgstr "Değerlendirme ve öğrenme çıktısı aynı derse ait olmalıdır."
+
+#: students/forms.py:102
+msgid "This Assessment and Learning Outcome relationship already exists."
+msgstr "Bu değerlendirme ile öğrenme çıktısı arasındaki ilişki zaten mevcut."
+
+#: students/forms.py:129
+msgid "This student is already enrolled in this course."
+msgstr "Bu öğrenci bu derse zaten kayıtlı."
+
+#: students/forms.py:148 students/templates/students/assessment_lo_list.html:49
+#: students/templates/students/grade_list.html:84
+msgid "Assessment"
+msgstr "Değerlendirme"
+
+#: students/forms.py:149
+msgid "Grades in the file will be saved for this assessment."
+msgstr "Dosyadaki notlar bu değerlendirme için kaydedilecek."
+
+#: students/forms.py:152
+msgid "CSV file"
+msgstr "CSV dosyası"
+
+#: students/forms.py:153
+msgid "Columns: student_number,score"
+msgstr "Sütunlar: student_number,score"
+
+#: students/forms.py:160
+msgid "Please upload a .csv file."
+msgstr "Lütfen .csv uzantılı bir dosya yükleyin."
+
+#: students/models.py:9
+msgid "student number"
+msgstr "öğrenci numarası"
+
+#: students/models.py:10
+msgid "first name"
+msgstr "ad"
+
+#: students/models.py:11
+msgid "last name"
+msgstr "soyad"
+
+#: students/models.py:12
+msgid "email"
+msgstr "e-posta"
+
+#: students/models.py:15
+msgid "user"
+msgstr "kullanıcı"
+
+#: students/models.py:15 students/models.py:103
+msgid "student"
+msgstr "öğrenci"
+
+#: students/models.py:16
+msgid "students"
+msgstr "öğrenciler"
+
+#: students/models.py:24
+msgid "course code"
+msgstr "ders kodu"
+
+#: students/models.py:25
+msgid "course name"
+msgstr "ders adı"
+
+#: students/models.py:26
+msgid "semester"
+msgstr "dönem"
+
+#: students/models.py:49
+msgid "instructors"
+msgstr "öğretim elemanları"
+
+#: students/models.py:29 students/models.py:53 students/models.py:108
+#: students/models.py:130
+msgid "course"
+msgstr "ders"
+
+#: students/models.py:30
+msgid "courses"
+msgstr "dersler"
+
+#: students/models.py:37 students/models.py:55
+msgid "code"
+msgstr "kod"
+
+#: students/models.py:38 students/models.py:56
+msgid "description"
+msgstr "açıklama"
+
+#: students/models.py:41 students/models.py:81
+msgid "program outcome"
+msgstr "program çıktısı"
+
+#: students/models.py:42
+msgid "program outcomes"
+msgstr "program çıktıları"
+
+#: students/models.py:59 students/models.py:76 students/models.py:187
+msgid "learning outcome"
+msgstr "öğrenme çıktısı"
+
+#: students/models.py:60
+msgid "learning outcomes"
+msgstr "öğrenme çıktıları"
+
+#: students/models.py:84 students/models.py:134 students/models.py:190
+msgid "weight"
+msgstr "ağırlık"
+
+#: students/models.py:89
+msgid "LO–PO mapping"
+msgstr "ÖÇ–PÇ eşleştirmesi"
+
+#: students/models.py:90
+msgid "LO–PO mappings"
+msgstr "ÖÇ–PÇ eşleştirmeleri"
+
+#: students/models.py:112 students/models.py:154
+msgid "enrollment"
+msgstr "ders kaydı"
+
+#: students/models.py:113
+msgid "enrollments"
+msgstr "ders kayıtları"
+
+#: students/models.py:132
+msgid "name"
+msgstr "ad"
+
+#: students/models.py:143 students/models.py:159 students/models.py:182
+msgid "assessment"
+msgstr "değerlendirme"
+
+#: students/models.py:144
+msgid "assessments"
+msgstr "değerlendirmeler"
+
+#: students/models.py:162
+msgid "score"
+msgstr "puan"
+
+#: students/models.py:167
+msgid "grade"
+msgstr "not"
+
+#: students/models.py:168
+msgid "grades"
+msgstr "notlar"
+
+#: students/models.py:195
+msgid "assessment–LO mapping"
+msgstr "değerlendirme–ÖÇ eşleştirmesi"
+
+#: students/models.py:196
+msgid "assessment–LO mappings"
+msgstr "değerlendirme–ÖÇ eşleştirmeleri"
+
+#: students/templates/registration/login.html:9
+#: students/templates/registration/login.html:136
+msgid "Sign In"
+msgstr "Giriş Yap"
+
+#: students/templates/registration/login.html:9
+#: students/templates/registration/login.html:31
+#: students/templates/registration/login.html:69
+#: students/templates/students/base.html:32
+#: students/templates/students/base.html:214
+msgid "Student Outcome System"
+msgstr "Öğrenci Çıktı Sistemi"
+
+#: students/templates/registration/login.html:38
+msgid "ACADEMIC MANAGEMENT PLATFORM"
+msgstr "AKADEMİK YÖNETİM PLATFORMU"
+
+#: students/templates/registration/login.html:41
+msgid "Better insights."
+msgstr "Daha iyi içgörüler."
+
+#: students/templates/registration/login.html:41
+msgid "Stronger outcomes."
+msgstr "Daha güçlü çıktılar."
+
+#: students/templates/registration/login.html:44
+msgid ""
+"A centralized platform for managing academic performance, learning outcomes "
+"and program achievement."
+msgstr "Akademik performansı, öğrenme çıktılarını ve program başarısını yönetmek için merkezi bir platform."
+
+#: students/templates/registration/login.html:53
+msgid "Academic Performance Tracking"
+msgstr "Akademik Performans Takibi"
+
+#: students/templates/registration/login.html:58
+msgid "Learning & Program Outcome Management"
+msgstr "Öğrenme ve Program Çıktısı Yönetimi"
+
+#: students/templates/registration/login.html:63
+msgid "Data-Driven Academic Reporting"
+msgstr "Veriye Dayalı Akademik Raporlama"
+
+#: students/templates/registration/login.html:81
+msgid "Welcome back"
+msgstr "Tekrar hoş geldiniz"
+
+#: students/templates/registration/login.html:82
+msgid "Sign in to access your academic workspace."
+msgstr "Akademik çalışma alanınıza erişmek için giriş yapın."
+
+#: students/templates/registration/login.html:95
+msgid "Invalid username or password. Please try again."
+msgstr "Kullanıcı adı veya şifre hatalı. Lütfen tekrar deneyin."
+
+#: students/templates/registration/login.html:104
+msgid "Username"
+msgstr "Kullanıcı adı"
+
+#: students/templates/registration/login.html:111
+msgid "Enter your username"
+msgstr "Kullanıcı adınızı girin"
+
+#: students/templates/registration/login.html:120
+msgid "Password"
+msgstr "Şifre"
+
+#: students/templates/registration/login.html:127
+msgid "Enter your password"
+msgstr "Şifrenizi girin"
+
+#: students/templates/registration/login.html:144
+msgid "Authorized users only"
+msgstr "Yalnızca yetkili kullanıcılar"
+
+#: students/templates/students/assessment_confirm_delete.html:4
+#: students/templates/students/assessment_confirm_delete.html:11
+msgid "Delete Assessment"
+msgstr "Değerlendirmeyi Sil"
+
+#: students/templates/students/assessment_confirm_delete.html:5
+#: students/templates/students/assessment_form.html:5
+#: students/templates/students/assessment_list.html:5
+#: students/templates/students/base.html:93
+#: students/templates/students/dashboard.html:71
+#: students/templates/students/dashboard.html:141
+#: students/templates/students/dashboard.html:286
+msgid "Assessments"
+msgstr "Değerlendirmeler"
+
+#: students/templates/students/assessment_confirm_delete.html:5
+#: students/templates/students/assessment_list.html:78
+#: students/templates/students/course_confirm_delete.html:5
+#: students/templates/students/enrollment_confirm_delete.html:6
+#: students/templates/students/enrollment_list.html:84
+#: students/templates/students/grade_confirm_delete.html:6
+#: students/templates/students/grade_list.html:124
+#: students/templates/students/learning_outcome_confirm_delete.html:6
+#: students/templates/students/learning_outcome_list.html:81
+#: students/templates/students/lo_po_confirm_delete.html:6
+#: students/templates/students/lo_po_list.html:88
+#: students/templates/students/program_outcome_confirm_delete.html:6
+#: students/templates/students/program_outcome_list.html:71
+#: students/templates/students/student_confirm_delete.html:5
+msgid "Delete"
+msgstr "Sil"
+
+#: students/templates/students/assessment_confirm_delete.html:12
+msgid "Review the assessment before confirming deletion."
+msgstr "Silme işlemini onaylamadan önce değerlendirmeyi gözden geçirin."
+
+#: students/templates/students/assessment_confirm_delete.html:22
+#: students/templates/students/course_confirm_delete.html:27
+#: students/templates/students/enrollment_confirm_delete.html:23
+#: students/templates/students/grade_confirm_delete.html:23
+#: students/templates/students/learning_outcome_confirm_delete.html:23
+#: students/templates/students/lo_po_confirm_delete.html:23
+#: students/templates/students/program_outcome_confirm_delete.html:23
+#: students/templates/students/student_confirm_delete.html:27
+msgid "Are you sure?"
+msgstr "Emin misiniz?"
+
+#: students/templates/students/assessment_confirm_delete.html:25
+msgid ""
+"You are about to permanently delete this assessment. This action cannot be "
+"undone."
+msgstr "Bu değerlendirmeyi kalıcı olarak silmek üzeresiniz. Bu işlem geri alınamaz."
+
+#: students/templates/students/assessment_confirm_delete.html:38
+#: students/templates/students/enrollment_confirm_delete.html:43
+#: students/templates/students/grade_confirm_delete.html:42
+msgid "Course:"
+msgstr "Ders:"
+
+#: students/templates/students/assessment_confirm_delete.html:40
+#: students/templates/students/lo_po_confirm_delete.html:44
+msgid "Weight:"
+msgstr "Ağırlık:"
+
+#: students/templates/students/assessment_confirm_delete.html:50
+msgid "Yes, Delete Assessment"
+msgstr "Evet, Değerlendirmeyi Sil"
+
+#: students/templates/students/assessment_confirm_delete.html:54
+#: students/templates/students/assessment_form.html:83
+#: students/templates/students/assessment_lo_form.html:87
+#: students/templates/students/course_confirm_delete.html:53
+#: students/templates/students/course_form.html:77
+#: students/templates/students/enrollment_confirm_delete.html:58
+#: students/templates/students/enrollment_form.html:88
+#: students/templates/students/grade_confirm_delete.html:58
+#: students/templates/students/grade_csv_upload.html:86
+#: students/templates/students/grade_form.html:84
+#: students/templates/students/learning_outcome_confirm_delete.html:52
+#: students/templates/students/learning_outcome_form.html:78
+#: students/templates/students/lo_po_confirm_delete.html:58
+#: students/templates/students/lo_po_form.html:92
+#: students/templates/students/program_outcome_confirm_delete.html:51
+#: students/templates/students/program_outcome_form.html:74
+#: students/templates/students/student_confirm_delete.html:61
+#: students/templates/students/student_form.html:77
+msgid "Cancel"
+msgstr "İptal"
+
+#: students/templates/students/assessment_form.html:4
+msgid "Assessment Form"
+msgstr "Değerlendirme Formu"
+
+#: students/templates/students/assessment_form.html:5
+#: students/templates/students/enrollment_form.html:6
+#: students/templates/students/grade_form.html:6
+#: students/templates/students/learning_outcome_form.html:6
+#: students/templates/students/lo_po_form.html:6
+#: students/templates/students/program_outcome_form.html:6
+msgid "Form"
+msgstr "Form"
+
+#: students/templates/students/assessment_form.html:13
+msgid "Edit Assessment"
+msgstr "Değerlendirmeyi Düzenle"
+
+#: students/templates/students/assessment_form.html:15
+#: students/templates/students/assessment_list.html:17
+msgid "Add New Assessment"
+msgstr "Yeni Değerlendirme Ekle"
+
+#: students/templates/students/assessment_form.html:18
+msgid "Define a course assessment and its contribution weight."
+msgstr "Bir ders değerlendirmesi ve katkı ağırlığını tanımlayın."
+
+#: students/templates/students/assessment_form.html:23
+msgid "Back to Assessments"
+msgstr "Değerlendirmelere Dön"
+
+#: students/templates/students/assessment_form.html:31
+msgid "Assessment Information"
+msgstr "Değerlendirme Bilgileri"
+
+#: students/templates/students/assessment_form.html:33
+msgid "Select the course, name the assessment, and enter its weight."
+msgstr "Dersi seçin, değerlendirmeye bir ad verin ve ağırlığını girin."
+
+#: students/templates/students/assessment_form.html:62
+msgid "Enter a weight between 0 and 100."
+msgstr "0 ile 100 arasında bir ağırlık girin."
+
+#: students/templates/students/assessment_form.html:79
+#: students/templates/students/enrollment_form.html:84
+#: students/templates/students/grade_form.html:80
+#: students/templates/students/learning_outcome_form.html:74
+#: students/templates/students/lo_po_form.html:88
+#: students/templates/students/program_outcome_form.html:70
+#: students/templates/students/student_form.html:73
+msgid "Save Changes"
+msgstr "Değişiklikleri Kaydet"
+
+#: students/templates/students/assessment_form.html:79
+msgid "Save Assessment"
+msgstr "Değerlendirmeyi Kaydet"
+
+#: students/templates/students/assessment_list.html:4
+#: students/templates/students/assessment_list.html:11
+msgid "Assessment Management"
+msgstr "Değerlendirme Yönetimi"
+
+#: students/templates/students/assessment_list.html:5
+#: students/templates/students/assessment_lo_list.html:6
+#: students/templates/students/dashboard.html:278
+#: students/templates/students/grade_list.html:6
+msgid "Assessments & Grades"
+msgstr "Değerlendirmeler ve Notlar"
+
+#: students/templates/students/assessment_list.html:12
+#: students/templates/students/dashboard.html:287
+msgid "Manage examinations and course assessments."
+msgstr "Sınavları ve ders değerlendirmelerini yönetin."
+
+#: students/templates/students/assessment_list.html:25
+msgid "All Assessments"
+msgstr "Tüm Değerlendirmeler"
+
+#: students/templates/students/assessment_list.html:27
+#, python-format
+msgid "%(counter)s recorded assessment"
+msgid_plural "%(counter)s recorded assessments"
+msgstr[0] "%(counter)s kayıtlı değerlendirme"
+msgstr[1] "%(counter)s kayıtlı değerlendirme"
+
+#: students/templates/students/assessment_list.html:38
+msgid "Search assessments..."
+msgstr "Değerlendirme ara..."
+
+#: students/templates/students/assessment_list.html:39
+msgid "Search assessments"
+msgstr "Değerlendirme ara"
+
+#: students/templates/students/assessment_list.html:47
+#: students/templates/students/assessment_lo_list.html:48
+#: students/templates/students/course_po_report.html:23
+#: students/templates/students/course_po_report.html:67
+#: students/templates/students/enrollment_list.html:49
+#: students/templates/students/grade_list.html:83
+#: students/templates/students/learning_outcome_list.html:49
+#: students/templates/students/performance_results.html:59
+msgid "Course"
+msgstr "Ders"
+
+#: students/templates/students/assessment_list.html:48
+msgid "Assessment Name"
+msgstr "Değerlendirme Adı"
+
+#: students/templates/students/assessment_list.html:49
+#, python-format
+msgid "Weight (%%)"
+msgstr "Ağırlık (%%)"
+
+#: students/templates/students/assessment_list.html:50
+#: students/templates/students/course_list.html:51
+#: students/templates/students/enrollment_list.html:50
+#: students/templates/students/grade_list.html:86
+#: students/templates/students/learning_outcome_list.html:51
+#: students/templates/students/lo_po_list.html:51
+#: students/templates/students/program_outcome_list.html:50
+#: students/templates/students/student_list.html:56
+msgid "Actions"
+msgstr "İşlemler"
+
+#: students/templates/students/assessment_list.html:73
+#: students/templates/students/enrollment_list.html:79
+#: students/templates/students/grade_list.html:119
+#: students/templates/students/learning_outcome_list.html:76
+#: students/templates/students/lo_po_list.html:83
+#: students/templates/students/program_outcome_list.html:66
+msgid "Edit"
+msgstr "Düzenle"
+
+#: students/templates/students/assessment_list.html:89
+msgid "No assessments found."
+msgstr "Değerlendirme bulunamadı."
+
+#: students/templates/students/assessment_list.html:92
+msgid "Add First Assessment"
+msgstr "İlk Değerlendirmeyi Ekle"
+
+#: students/templates/students/assessment_list.html:100
+msgid "No matching assessments found."
+msgstr "Aramanıza uygun değerlendirme bulunamadı."
+
+#: students/templates/students/assessment_list.html:108
+#, python-format
+msgid "Showing %(counter)s assessment"
+msgid_plural "Showing %(counter)s assessments"
+msgstr[0] "%(counter)s değerlendirme gösteriliyor"
+msgstr[1] "%(counter)s değerlendirme gösteriliyor"
+
+#: students/templates/students/assessment_list.html:120
+#, python-format
+msgid "Showing %(visible)s of %(total)s assessments"
+msgstr "%(total)s değerlendirmeden %(visible)s tanesi gösteriliyor"
+
+#: students/templates/students/assessment_lo_form.html:5
+#: students/templates/students/assessment_lo_form.html:12
+msgid "Add Assessment–LO Mapping"
+msgstr "Değerlendirme–ÖÇ Eşleştirmesi Ekle"
+
+#: students/templates/students/assessment_lo_form.html:6
+#: students/templates/students/assessment_lo_list.html:5
+#: students/templates/students/assessment_lo_list.html:6
+#: students/templates/students/assessment_lo_list.html:12
+#: students/templates/students/base.html:99
+#: students/templates/students/dashboard.html:298
+msgid "Assessment–LO Mapping"
+msgstr "Değerlendirme–ÖÇ Eşleştirmesi"
+
+#: students/templates/students/assessment_lo_form.html:6
+msgid "Add"
+msgstr "Ekle"
+
+#: students/templates/students/assessment_lo_form.html:13
+msgid "Associate an assessment with a learning outcome."
+msgstr "Bir değerlendirmeyi bir öğrenme çıktısıyla ilişkilendirin."
+
+#: students/templates/students/assessment_lo_form.html:18
+#: students/templates/students/lo_po_form.html:24
+msgid "Back to Mappings"
+msgstr "Eşleştirmelere Dön"
+
+#: students/templates/students/assessment_lo_form.html:26
+#: students/templates/students/lo_po_form.html:32
+msgid "Mapping Information"
+msgstr "Eşleştirme Bilgileri"
+
+#: students/templates/students/assessment_lo_form.html:28
+msgid "Select an assessment, its learning outcome and mapping weight."
+msgstr "Bir değerlendirme, ilgili öğrenme çıktısını ve eşleştirme ağırlığını seçin."
+
+#: students/templates/students/assessment_lo_form.html:57
+msgid "Enter a weight between 0 and 1."
+msgstr "0 ile 1 arasında bir ağırlık girin."
+
+#: students/templates/students/assessment_lo_form.html:61
+msgid "Select the assessment to be mapped."
+msgstr "Eşleştirilecek değerlendirmeyi seçin."
+
+#: students/templates/students/assessment_lo_form.html:65
+msgid "Select a learning outcome belonging to the same course."
+msgstr "Aynı derse ait bir öğrenme çıktısı seçin."
+
+#: students/templates/students/assessment_lo_form.html:82
+msgid "Save Mapping"
+msgstr "Eşleştirmeyi Kaydet"
+
+#: students/templates/students/assessment_lo_list.html:13
+msgid "Connect course assessments with their corresponding learning outcomes."
+msgstr "Ders değerlendirmelerini ilgili öğrenme çıktılarıyla ilişkilendirin."
+
+#: students/templates/students/assessment_lo_list.html:18
+msgid "Add Mapping"
+msgstr "Eşleştirme Ekle"
+
+#: students/templates/students/assessment_lo_list.html:26
+msgid "All Mappings"
+msgstr "Tüm Eşleştirmeler"
+
+#: students/templates/students/assessment_lo_list.html:28
+#: students/templates/students/lo_po_list.html:28
+#, python-format
+msgid "%(counter)s registered relationship"
+msgid_plural "%(counter)s registered relationships"
+msgstr[0] "%(counter)s kayıtlı ilişki"
+msgstr[1] "%(counter)s kayıtlı ilişki"
+
+#: students/templates/students/assessment_lo_list.html:39
+#: students/templates/students/lo_po_list.html:39
+msgid "Search mappings..."
+msgstr "Eşleştirme ara..."
+
+#: students/templates/students/assessment_lo_list.html:40
+#: students/templates/students/lo_po_list.html:40
+msgid "Search mappings"
+msgstr "Eşleştirme ara"
+
+#: students/templates/students/assessment_lo_list.html:50
+#: students/templates/students/lo_po_list.html:48
+#: students/templates/students/performance_results.html:82
+msgid "Learning Outcome"
+msgstr "Öğrenme Çıktısı"
+
+#: students/templates/students/assessment_lo_list.html:51
+#: students/templates/students/lo_po_list.html:50
+msgid "Weight"
+msgstr "Ağırlık"
+
+#: students/templates/students/assessment_lo_list.html:89
+msgid "No assessment–learning outcome mappings found."
+msgstr "Değerlendirme–öğrenme çıktısı eşleştirmesi bulunamadı."
+
+#: students/templates/students/assessment_lo_list.html:92
+#: students/templates/students/lo_po_list.html:102
+msgid "Create First Mapping"
+msgstr "İlk Eşleştirmeyi Oluştur"
+
+#: students/templates/students/assessment_lo_list.html:100
+#: students/templates/students/lo_po_list.html:110
+msgid "No matching mappings found."
+msgstr "Aramanıza uygun eşleştirme bulunamadı."
+
+#: students/templates/students/assessment_lo_list.html:108
+#: students/templates/students/lo_po_list.html:118
+#, python-format
+msgid "Showing %(counter)s mapping"
+msgid_plural "Showing %(counter)s mappings"
+msgstr[0] "%(counter)s eşleştirme gösteriliyor"
+msgstr[1] "%(counter)s eşleştirme gösteriliyor"
+
+#: students/templates/students/assessment_lo_list.html:120
+#: students/templates/students/lo_po_list.html:130
+#, python-format
+msgid "Showing %(visible)s of %(total)s mappings"
+msgstr "%(total)s eşleştirmeden %(visible)s tanesi gösteriliyor"
+
+#: students/templates/students/base.html:9
+#: students/templates/students/base.html:45
+#: students/templates/students/base.html:150
+#: students/templates/students/dashboard.html:4
+#: students/templates/students/dashboard.html:5
+msgid "Dashboard"
+msgstr "Gösterge Paneli"
+
+#: students/templates/students/base.html:40
+msgid "OVERVIEW"
+msgstr "GENEL BAKIŞ"
+
+#: students/templates/students/base.html:48
+msgid "ACADEMIC MANAGEMENT"
+msgstr "AKADEMİK YÖNETİM"
+
+#: students/templates/students/base.html:53
+#: students/templates/students/dashboard.html:120
+#: students/templates/students/student_confirm_delete.html:5
+#: students/templates/students/student_list.html:5
+msgid "Students"
+msgstr "Öğrenciler"
+
+#: students/templates/students/base.html:59
+#: students/templates/students/course_confirm_delete.html:5
+#: students/templates/students/course_form.html:6
+#: students/templates/students/course_list.html:6
+#: students/templates/students/dashboard.html:127
+msgid "Courses"
+msgstr "Dersler"
+
+#: students/templates/students/base.html:65
+#: students/templates/students/dashboard.html:82
+#: students/templates/students/dashboard.html:134
+#: students/templates/students/enrollment_confirm_delete.html:6
+#: students/templates/students/enrollment_form.html:6
+#: students/templates/students/enrollment_list.html:6
+msgid "Enrollments"
+msgstr "Ders Kayıtları"
+
+#: students/templates/students/base.html:68
+msgid "OUTCOME MANAGEMENT"
+msgstr "ÇIKTI YÖNETİMİ"
+
+#: students/templates/students/base.html:73
+#: students/templates/students/dashboard.html:49
+#: students/templates/students/dashboard.html:244
+#: students/templates/students/program_outcome_confirm_delete.html:6
+#: students/templates/students/program_outcome_form.html:6
+#: students/templates/students/program_outcome_list.html:5
+#: students/templates/students/program_outcome_list.html:6
+#: students/templates/students/program_outcome_list.html:12
+msgid "Program Outcomes"
+msgstr "Program Çıktıları"
+
+#: students/templates/students/base.html:79
+#: students/templates/students/dashboard.html:60
+#: students/templates/students/dashboard.html:256
+#: students/templates/students/learning_outcome_confirm_delete.html:6
+#: students/templates/students/learning_outcome_form.html:6
+#: students/templates/students/learning_outcome_list.html:5
+#: students/templates/students/learning_outcome_list.html:6
+#: students/templates/students/learning_outcome_list.html:12
+msgid "Learning Outcomes"
+msgstr "Öğrenme Çıktıları"
+
+#: students/templates/students/base.html:85
+#: students/templates/students/dashboard.html:268
+#: students/templates/students/lo_po_confirm_delete.html:6
+#: students/templates/students/lo_po_form.html:6
+#: students/templates/students/lo_po_list.html:5
+#: students/templates/students/lo_po_list.html:6
+msgid "LO–PO Mapping"
+msgstr "ÖÇ–PÇ Eşleştirmesi"
+
+#: students/templates/students/base.html:88
+msgid "ASSESSMENTS & GRADES"
+msgstr "DEĞERLENDİRMELER VE NOTLAR"
+
+#: students/templates/students/base.html:105
+#: students/templates/students/dashboard.html:93
+#: students/templates/students/dashboard.html:148
+msgid "Grades"
+msgstr "Notlar"
+
+#: students/templates/students/base.html:108
+msgid "REPORTS"
+msgstr "RAPORLAR"
+
+#: students/templates/students/base.html:113
+#: students/templates/students/dashboard.html:183
+#: students/templates/students/dashboard.html:328
+#: students/templates/students/performance_results.html:5
+#: students/templates/students/performance_results.html:11
+msgid "Student Performance"
+msgstr "Öğrenci Performansı"
+
+#: students/templates/students/base.html:119
+#: students/templates/students/course_po_report.html:5
+#: students/templates/students/dashboard.html:186
+msgid "Course PO Reports"
+msgstr "Ders PÇ Raporları"
+
+#: students/templates/students/base.html:127
+msgid "Academic Management Platform"
+msgstr "Akademik Yönetim Platformu"
+
+#: students/templates/students/base.html:140
+msgid "Toggle navigation"
+msgstr "Menüyü aç/kapat"
+
+#: students/templates/students/base.html:148
+msgid "Home"
+msgstr "Ana Sayfa"
+
+#: students/templates/students/base.html:172
+msgid "Administrator"
+msgstr "Sistem Yöneticisi"
+
+#: students/templates/students/base.html:175
+msgid "Admin"
+msgstr "Yönetici"
+
+#: students/templates/students/base.html:175
+msgid "Instructor"
+msgstr "Öğretim Elemanı"
+
+#: students/templates/students/base.html:175
+msgid "Viewer"
+msgstr "Görüntüleyici"
+
+#: students/templates/students/base.html:175
+msgid "Department Head"
+msgstr "Bölüm Başkanı"
+
+#: students/templates/students/base.html:177
+msgid "User"
+msgstr "Kullanıcı"
+
+#: students/templates/students/base.html:185
+msgid "Logout"
+msgstr "Çıkış Yap"
+
+#: students/templates/students/course_confirm_delete.html:4
+#: students/templates/students/course_confirm_delete.html:11
+msgid "Delete Course"
+msgstr "Dersi Sil"
+
+#: students/templates/students/course_confirm_delete.html:12
+msgid "Review the course before confirming deletion."
+msgstr "Silme işlemini onaylamadan önce dersi gözden geçirin."
+
+#: students/templates/students/course_confirm_delete.html:17
+#: students/templates/students/course_form.html:23
+msgid "Back to Courses"
+msgstr "Derslere Dön"
+
+#: students/templates/students/course_confirm_delete.html:30
+msgid ""
+"You are about to permanently delete the following course. This action cannot "
+"be undone."
+msgstr "Aşağıdaki dersi kalıcı olarak silmek üzeresiniz. Bu işlem geri alınamaz."
+
+#: students/templates/students/course_confirm_delete.html:49
+msgid "Yes, Delete Course"
+msgstr "Evet, Dersi Sil"
+
+#: students/templates/students/course_form.html:5
+#: students/templates/students/course_form.html:6
+#: students/templates/students/course_form.html:13
+msgid "Edit Course"
+msgstr "Dersi Düzenle"
+
+#: students/templates/students/course_form.html:5
+#: students/templates/students/course_form.html:6
+msgid "Add Course"
+msgstr "Ders Ekle"
+
+#: students/templates/students/course_form.html:14
+msgid "Update the details of this course."
+msgstr "Bu dersin bilgilerini güncelleyin."
+
+#: students/templates/students/course_form.html:16
+#: students/templates/students/course_list.html:18
+#: students/templates/students/course_list.html:90
+msgid "Add New Course"
+msgstr "Yeni Ders Ekle"
+
+#: students/templates/students/course_form.html:17
+msgid "Register a new academic course in the system."
+msgstr "Sisteme yeni bir akademik ders kaydedin."
+
+#: students/templates/students/course_form.html:31
+msgid "Course Information"
+msgstr "Ders Bilgileri"
+
+#: students/templates/students/course_form.html:33
+msgid "Enter the course details below."
+msgstr "Ders bilgilerini aşağıya girin."
+
+#: students/templates/students/course_form.html:73
+msgid "Save Course"
+msgstr "Dersi Kaydet"
+
+#: students/templates/students/course_list.html:5
+#: students/templates/students/course_list.html:12
+#: students/templates/students/dashboard.html:214
+msgid "Course Management"
+msgstr "Ders Yönetimi"
+
+#: students/templates/students/course_list.html:13
+msgid "View and manage registered academic courses."
+msgstr "Kayıtlı akademik dersleri görüntüleyin ve yönetin."
+
+#: students/templates/students/course_list.html:26
+msgid "All Courses"
+msgstr "Tüm Dersler"
+
+#: students/templates/students/course_list.html:28
+#, python-format
+msgid "%(counter)s registered course"
+msgid_plural "%(counter)s registered courses"
+msgstr[0] "%(counter)s kayıtlı ders"
+msgstr[1] "%(counter)s kayıtlı ders"
+
+#: students/templates/students/course_list.html:39
+msgid "Search courses..."
+msgstr "Ders ara..."
+
+#: students/templates/students/course_list.html:40
+msgid "Search courses"
+msgstr "Ders ara"
+
+#: students/templates/students/course_list.html:48
+msgid "Course Code"
+msgstr "Ders Kodu"
+
+#: students/templates/students/course_list.html:49
+msgid "Course Name"
+msgstr "Ders Adı"
+
+#: students/templates/students/course_list.html:50
+#: students/templates/students/course_po_report.html:71
+msgid "Semester"
+msgstr "Dönem"
+
+#: students/templates/students/course_list.html:69
+#: students/templates/students/course_list.html:70
+msgid "Edit course"
+msgstr "Dersi düzenle"
+
+#: students/templates/students/course_list.html:76
+#: students/templates/students/course_list.html:77
+msgid "Delete course"
+msgstr "Dersi sil"
+
+#: students/templates/students/course_list.html:87
+#: students/templates/students/course_po_report.html:53
+msgid "No courses found."
+msgstr "Ders bulunamadı."
+
+#: students/templates/students/course_list.html:98
+msgid "No matching courses found."
+msgstr "Aramanıza uygun ders bulunamadı."
+
+#: students/templates/students/course_list.html:106
+#, python-format
+msgid "Showing %(counter)s course"
+msgid_plural "Showing %(counter)s courses"
+msgstr[0] "%(counter)s ders gösteriliyor"
+msgstr[1] "%(counter)s ders gösteriliyor"
+
+#: students/templates/students/course_list.html:118
+#, python-format
+msgid "Showing %(visible)s of %(total)s courses"
+msgstr "%(total)s dersten %(visible)s tanesi gösteriliyor"
+
+#: students/templates/students/course_po_report.html:4
+msgid "Course PO Achievement Report"
+msgstr "Ders PÇ Başarı Raporu"
+
+#: students/templates/students/course_po_report.html:5
+#: students/templates/students/dashboard.html:170
+#: students/templates/students/performance_results.html:5
+msgid "Reports"
+msgstr "Raporlar"
+
+#: students/templates/students/course_po_report.html:11
+#: students/templates/students/dashboard.html:340
+msgid "Course PO Achievement"
+msgstr "Ders PÇ Başarısı"
+
+#: students/templates/students/course_po_report.html:12
+msgid "Review program outcome achievement for a selected course."
+msgstr "Seçilen ders için program çıktısı başarısını inceleyin."
+
+#: students/templates/students/course_po_report.html:18
+msgid "Select Course"
+msgstr "Ders Seçin"
+
+#: students/templates/students/course_po_report.html:25
+msgid "Choose a course"
+msgstr "Bir ders seçin"
+
+#: students/templates/students/course_po_report.html:37
+msgid "View Report"
+msgstr "Raporu Görüntüle"
+
+#: students/templates/students/course_po_report.html:61
+msgid "Program Outcome Achievement"
+msgstr "Program Çıktısı Başarısı"
+
+#: students/templates/students/course_po_report.html:75
+msgid "Program outcomes in report"
+msgstr "Rapordaki program çıktıları"
+
+#: students/templates/students/course_po_report.html:84
+#: students/templates/students/lo_po_list.html:49
+#: students/templates/students/performance_results.html:140
+msgid "Program Outcome"
+msgstr "Program Çıktısı"
+
+#: students/templates/students/course_po_report.html:85
+msgid "Students with Scores"
+msgstr "Puanı Olan Öğrenciler"
+
+#: students/templates/students/course_po_report.html:86
+msgid "Average Score"
+msgstr "Ortalama Puan"
+
+#: students/templates/students/course_po_report.html:104
+#: students/templates/students/course_po_report.html:106
+#: students/templates/students/course_po_report.html:108
+#: students/templates/students/performance_results.html:100
+#: students/templates/students/performance_results.html:102
+#: students/templates/students/performance_results.html:104
+#: students/templates/students/performance_results.html:158
+#: students/templates/students/performance_results.html:160
+#: students/templates/students/performance_results.html:162
+msgid "Measured"
+msgstr "Ölçüldü"
+
+#: students/templates/students/course_po_report.html:117
+msgid "No grades available"
+msgstr "Not bulunmuyor"
+
+#: students/templates/students/course_po_report.html:126
+#: students/templates/students/performance_results.html:180
+msgid "No Program Outcome mappings found."
+msgstr "Program çıktısı eşleştirmesi bulunamadı."
+
+#: students/templates/students/course_po_report.html:138
+#: students/templates/students/performance_results.html:192
+msgid "Score overview"
+msgstr "Puan özeti"
+
+#: students/templates/students/course_po_report.html:139
+msgid "Based on reported average scores"
+msgstr "Raporlanan ortalama puanlara göre"
+
+#: students/templates/students/course_po_report.html:155
+#: students/templates/students/performance_results.html:211
+#: students/templates/students/performance_results.html:233
+msgid "No measurement"
+msgstr "Ölçüm yok"
+
+#: students/templates/students/dashboard.html:11
+msgid "Academic Overview"
+msgstr "Akademik Genel Bakış"
+
+#: students/templates/students/dashboard.html:12
+msgid "Monitor academic performance and manage student outcomes."
+msgstr "Akademik performansı izleyin ve öğrenci çıktılarını yönetin."
+
+#: students/templates/students/dashboard.html:17
+msgid "View Outcome Reports"
+msgstr "Çıktı Raporlarını Görüntüle"
+
+#: students/templates/students/dashboard.html:21
+msgid "System Overview"
+msgstr "Sisteme Genel Bakış"
+
+#: students/templates/students/dashboard.html:27
+msgid "Total Students"
+msgstr "Toplam Öğrenci"
+
+#: students/templates/students/dashboard.html:33
+msgid "Registered students"
+msgstr "Kayıtlı öğrenciler"
+
+#: students/templates/students/dashboard.html:38
+msgid "Total Courses"
+msgstr "Toplam Ders"
+
+#: students/templates/students/dashboard.html:44
+msgid "Registered academic courses"
+msgstr "Kayıtlı akademik dersler"
+
+#: students/templates/students/dashboard.html:55
+msgid "Defined program outcomes"
+msgstr "Tanımlı program çıktıları"
+
+#: students/templates/students/dashboard.html:66
+msgid "Defined learning outcomes"
+msgstr "Tanımlı öğrenme çıktıları"
+
+#: students/templates/students/dashboard.html:77
+msgid "Recorded assessments"
+msgstr "Kayıtlı değerlendirmeler"
+
+#: students/templates/students/dashboard.html:88
+msgid "Student course registrations"
+msgstr "Öğrenci ders kayıtları"
+
+#: students/templates/students/dashboard.html:99
+msgid "Recorded student grades"
+msgstr "Kayıtlı öğrenci notları"
+
+#: students/templates/students/dashboard.html:104
+msgid "System volume"
+msgstr "Sistem hacmi"
+
+#: students/templates/students/dashboard.html:110
+msgid "Recorded activity"
+msgstr "Kayıtlı veriler"
+
+#: students/templates/students/dashboard.html:111
+msgid "Counts from the current database"
+msgstr "Mevcut veritabanındaki kayıt sayıları"
+
+#: students/templates/students/dashboard.html:114
+msgid "Record counts"
+msgstr "Kayıt sayıları"
+
+#: students/templates/students/dashboard.html:155
+msgid "LOs"
+msgstr "ÖÇ'ler"
+
+#: students/templates/students/dashboard.html:162
+msgid "POs"
+msgstr "PÇ'ler"
+
+#: students/templates/students/dashboard.html:169
+msgid "Outcome analytics"
+msgstr "Çıktı analitiği"
+
+#: students/templates/students/dashboard.html:173
+msgid ""
+"Outcome scores are calculated on the report pages. This dashboard only shows "
+"recorded record counts."
+msgstr "Çıktı puanları rapor sayfalarında hesaplanır. Bu panel yalnızca kayıt sayılarını gösterir."
+
+#: students/templates/students/dashboard.html:180
+msgid "Open a report to view measured LO and PO results."
+msgstr "Ölçülen ÖÇ ve PÇ sonuçlarını görmek için bir rapor açın."
+
+#: students/templates/students/dashboard.html:194
+msgid "Academic Management"
+msgstr "Akademik Yönetim"
+
+#: students/templates/students/dashboard.html:202
+#: students/templates/students/student_form.html:6
+#: students/templates/students/student_list.html:4
+#: students/templates/students/student_list.html:11
+msgid "Student Management"
+msgstr "Öğrenci Yönetimi"
+
+#: students/templates/students/dashboard.html:203
+msgid "Manage student records and academic information."
+msgstr "Öğrenci kayıtlarını ve akademik bilgileri yönetin."
+
+#: students/templates/students/dashboard.html:205
+msgid "Manage Students"
+msgstr "Öğrencileri Yönet"
+
+#: students/templates/students/dashboard.html:215
+msgid "View and manage academic courses."
+msgstr "Akademik dersleri görüntüleyin ve yönetin."
+
+#: students/templates/students/dashboard.html:217
+msgid "Manage Courses"
+msgstr "Dersleri Yönet"
+
+#: students/templates/students/dashboard.html:226
+msgid "Student Enrollments"
+msgstr "Öğrenci Ders Kayıtları"
+
+#: students/templates/students/dashboard.html:227
+msgid "Manage student course registrations."
+msgstr "Öğrencilerin ders kayıtlarını yönetin."
+
+#: students/templates/students/dashboard.html:229
+msgid "Manage Enrollments"
+msgstr "Ders Kayıtlarını Yönet"
+
+#: students/templates/students/dashboard.html:236
+#: students/templates/students/learning_outcome_list.html:6
+#: students/templates/students/lo_po_list.html:6
+#: students/templates/students/program_outcome_list.html:6
+msgid "Outcome Management"
+msgstr "Çıktı Yönetimi"
+
+#: students/templates/students/dashboard.html:245
+msgid "Define and manage academic program outcomes."
+msgstr "Akademik program çıktılarını tanımlayın ve yönetin."
+
+#: students/templates/students/dashboard.html:247
+msgid "Manage POs"
+msgstr "PÇ'leri Yönet"
+
+#: students/templates/students/dashboard.html:257
+msgid "Manage course-specific learning objectives."
+msgstr "Derse özgü öğrenme hedeflerini yönetin."
+
+#: students/templates/students/dashboard.html:259
+msgid "Manage LOs"
+msgstr "ÖÇ'leri Yönet"
+
+#: students/templates/students/dashboard.html:269
+msgid ""
+"Connect learning outcomes with program outcomes using weighted mappings."
+msgstr "Öğrenme çıktılarını ağırlıklı eşleştirmelerle program çıktılarına bağlayın."
+
+#: students/templates/students/dashboard.html:271
+#: students/templates/students/dashboard.html:301
+msgid "Manage Mappings"
+msgstr "Eşleştirmeleri Yönet"
+
+#: students/templates/students/dashboard.html:289
+msgid "Manage Assessments"
+msgstr "Değerlendirmeleri Yönet"
+
+#: students/templates/students/dashboard.html:299
+msgid "Associate assessments with learning outcomes."
+msgstr "Değerlendirmeleri öğrenme çıktılarıyla ilişkilendirin."
+
+#: students/templates/students/dashboard.html:310
+#: students/templates/students/grade_confirm_delete.html:6
+#: students/templates/students/grade_csv_upload.html:5
+#: students/templates/students/grade_form.html:6
+#: students/templates/students/grade_list.html:5
+#: students/templates/students/grade_list.html:6
+#: students/templates/students/grade_list.html:12
+msgid "Grade Management"
+msgstr "Not Yönetimi"
+
+#: students/templates/students/dashboard.html:311
+#: students/templates/students/grade_list.html:13
+msgid "Record and manage student assessment scores."
+msgstr "Öğrencilerin değerlendirme puanlarını kaydedin ve yönetin."
+
+#: students/templates/students/dashboard.html:313
+msgid "Manage Grades"
+msgstr "Notları Yönet"
+
+#: students/templates/students/dashboard.html:320
+msgid "Performance & Reports"
+msgstr "Performans ve Raporlar"
+
+#: students/templates/students/dashboard.html:329
+msgid "Review individual student learning and program outcome achievement."
+msgstr "Öğrencilerin öğrenme ve program çıktısı başarılarını tek tek inceleyin."
+
+#: students/templates/students/dashboard.html:331
+msgid "View Performance"
+msgstr "Performansı Görüntüle"
+
+#: students/templates/students/dashboard.html:341
+msgid "Analyze program outcome achievement at the course level."
+msgstr "Program çıktısı başarısını ders düzeyinde analiz edin."
+
+#: students/templates/students/dashboard.html:343
+msgid "View Course Reports"
+msgstr "Ders Raporlarını Görüntüle"
+
+#: students/templates/students/enrollment_confirm_delete.html:5
+#: students/templates/students/enrollment_confirm_delete.html:12
+msgid "Delete Enrollment"
+msgstr "Ders Kaydını Sil"
+
+#: students/templates/students/enrollment_confirm_delete.html:13
+msgid "Review the registration before confirming deletion."
+msgstr "Silme işlemini onaylamadan önce kaydı gözden geçirin."
+
+#: students/templates/students/enrollment_confirm_delete.html:26
+msgid ""
+"You are about to permanently delete this student enrollment. This action "
+"cannot be undone."
+msgstr "Bu öğrencinin ders kaydını kalıcı olarak silmek üzeresiniz. Bu işlem geri alınamaz."
+
+#: students/templates/students/enrollment_confirm_delete.html:42
+msgid "Student Number:"
+msgstr "Öğrenci Numarası:"
+
+#: students/templates/students/enrollment_confirm_delete.html:54
+msgid "Yes, Delete Enrollment"
+msgstr "Evet, Ders Kaydını Sil"
+
+#: students/templates/students/enrollment_form.html:5
+msgid "Enrollment Form"
+msgstr "Ders Kaydı Formu"
+
+#: students/templates/students/enrollment_form.html:14
+msgid "Edit Enrollment"
+msgstr "Ders Kaydını Düzenle"
+
+#: students/templates/students/enrollment_form.html:16
+msgid "Add New Enrollment"
+msgstr "Yeni Ders Kaydı Ekle"
+
+#: students/templates/students/enrollment_form.html:19
+msgid "Register a student for an academic course."
+msgstr "Bir öğrenciyi akademik bir derse kaydedin."
+
+#: students/templates/students/enrollment_form.html:24
+msgid "Back to Enrollments"
+msgstr "Ders Kayıtlarına Dön"
+
+#: students/templates/students/enrollment_form.html:32
+msgid "Enrollment Information"
+msgstr "Ders Kaydı Bilgileri"
+
+#: students/templates/students/enrollment_form.html:34
+msgid "Select the student and the course for registration."
+msgstr "Kayıt için öğrenciyi ve dersi seçin."
+
+#: students/templates/students/enrollment_form.html:63
+msgid "Select the student to register."
+msgstr "Kaydedilecek öğrenciyi seçin."
+
+#: students/templates/students/enrollment_form.html:67
+msgid "Select the academic course."
+msgstr "Akademik dersi seçin."
+
+#: students/templates/students/enrollment_form.html:84
+msgid "Create Enrollment"
+msgstr "Ders Kaydı Oluştur"
+
+#: students/templates/students/enrollment_list.html:5
+#: students/templates/students/enrollment_list.html:12
+msgid "Enrollment Management"
+msgstr "Ders Kaydı Yönetimi"
+
+#: students/templates/students/enrollment_list.html:6
+msgid "Academic Records"
+msgstr "Akademik Kayıtlar"
+
+#: students/templates/students/enrollment_list.html:13
+msgid "Manage student registrations across academic courses."
+msgstr "Öğrencilerin akademik derslere kayıtlarını yönetin."
+
+#: students/templates/students/enrollment_list.html:18
+msgid "Add Enrollment"
+msgstr "Ders Kaydı Ekle"
+
+#: students/templates/students/enrollment_list.html:26
+msgid "All Enrollments"
+msgstr "Tüm Ders Kayıtları"
+
+#: students/templates/students/enrollment_list.html:28
+#, python-format
+msgid "%(counter)s registered enrollment"
+msgid_plural "%(counter)s registered enrollments"
+msgstr[0] "%(counter)s ders kaydı"
+msgstr[1] "%(counter)s ders kaydı"
+
+#: students/templates/students/enrollment_list.html:39
+msgid "Search students or courses..."
+msgstr "Öğrenci veya ders ara..."
+
+#: students/templates/students/enrollment_list.html:40
+msgid "Search enrollments"
+msgstr "Ders kaydı ara"
+
+#: students/templates/students/enrollment_list.html:48
+#: students/templates/students/grade_list.html:82
+#: students/templates/students/performance_results.html:55
+msgid "Student"
+msgstr "Öğrenci"
+
+#: students/templates/students/enrollment_list.html:95
+msgid "No enrollments found."
+msgstr "Ders kaydı bulunamadı."
+
+#: students/templates/students/enrollment_list.html:98
+msgid "Add First Enrollment"
+msgstr "İlk Ders Kaydını Ekle"
+
+#: students/templates/students/enrollment_list.html:106
+msgid "No matching enrollments found."
+msgstr "Aramanıza uygun ders kaydı bulunamadı."
+
+#: students/templates/students/enrollment_list.html:114
+#, python-format
+msgid "Showing %(counter)s enrollment"
+msgid_plural "Showing %(counter)s enrollments"
+msgstr[0] "%(counter)s ders kaydı gösteriliyor"
+msgstr[1] "%(counter)s ders kaydı gösteriliyor"
+
+#: students/templates/students/enrollment_list.html:126
+#, python-format
+msgid "Showing %(visible)s of %(total)s enrollments"
+msgstr "%(total)s ders kaydından %(visible)s tanesi gösteriliyor"
+
+#: students/templates/students/grade_confirm_delete.html:5
+#: students/templates/students/grade_confirm_delete.html:12
+msgid "Delete Grade"
+msgstr "Notu Sil"
+
+#: students/templates/students/grade_confirm_delete.html:13
+msgid "Review the grade record before confirming deletion."
+msgstr "Silme işlemini onaylamadan önce not kaydını gözden geçirin."
+
+#: students/templates/students/grade_confirm_delete.html:26
+msgid ""
+"You are about to permanently delete this grade record. This action cannot be "
+"undone."
+msgstr "Bu not kaydını kalıcı olarak silmek üzeresiniz. Bu işlem geri alınamaz."
+
+#: students/templates/students/grade_confirm_delete.html:43
+msgid "Assessment:"
+msgstr "Değerlendirme:"
+
+#: students/templates/students/grade_confirm_delete.html:44
+msgid "Score:"
+msgstr "Puan:"
+
+#: students/templates/students/grade_confirm_delete.html:54
+msgid "Yes, Delete Grade"
+msgstr "Evet, Notu Sil"
+
+#: students/templates/students/grade_csv_upload.html:4
+#: students/templates/students/grade_csv_upload.html:82
+msgid "Upload Grades"
+msgstr "Notları Yükle"
+
+#: students/templates/students/grade_csv_upload.html:5
+msgid "Upload CSV"
+msgstr "CSV Yükle"
+
+#: students/templates/students/grade_csv_upload.html:11
+msgid "Upload Grades from CSV"
+msgstr "CSV'den Not Yükle"
+
+#: students/templates/students/grade_csv_upload.html:12
+msgid "Enter many grades at once for one assessment."
+msgstr "Bir değerlendirme için birçok notu tek seferde girin."
+
+#: students/templates/students/grade_csv_upload.html:17
+#: students/templates/students/grade_form.html:24
+msgid "Back to Grades"
+msgstr "Notlara Dön"
+
+#: students/templates/students/grade_csv_upload.html:25
+msgid "CSV Upload"
+msgstr "CSV Yükleme"
+
+#: students/templates/students/grade_csv_upload.html:27
+#, python-format
+msgid ""
+"The file needs a header row with two columns: %(student_column)s and "
+"%(score_column)s. If any row has a problem, no grades are saved."
+msgstr "Dosyada iki sütunlu bir başlık satırı bulunmalıdır: %(student_column)s ve %(score_column)s. Herhangi bir satırda sorun varsa hiçbir not kaydedilmez."
+
+#: students/templates/students/grade_csv_upload.html:45
+msgid "No grades were saved. Please fix these rows and upload again:"
+msgstr "Hiçbir not kaydedilmedi. Lütfen aşağıdaki satırları düzeltip dosyayı yeniden yükleyin:"
+
+#: students/templates/students/grade_form.html:5
+msgid "Grade Form"
+msgstr "Not Formu"
+
+#: students/templates/students/grade_form.html:14
+msgid "Edit Grade"
+msgstr "Notu Düzenle"
+
+#: students/templates/students/grade_form.html:16
+msgid "Add New Grade"
+msgstr "Yeni Not Ekle"
+
+#: students/templates/students/grade_form.html:19
+msgid "Enter a student's assessment score."
+msgstr "Bir öğrencinin değerlendirme puanını girin."
+
+#: students/templates/students/grade_form.html:32
+msgid "Grade Information"
+msgstr "Not Bilgileri"
+
+#: students/templates/students/grade_form.html:34
+msgid "Select the student enrollment and assessment, then enter the score."
+msgstr "Öğrencinin ders kaydını ve değerlendirmeyi seçip puanı girin."
+
+#: students/templates/students/grade_form.html:63
+msgid "Enter a score between 0 and 100."
+msgstr "0 ile 100 arasında bir puan girin."
+
+#: students/templates/students/grade_form.html:80
+msgid "Save Grade"
+msgstr "Notu Kaydet"
+
+#: students/templates/students/grade_list.html:19
+msgid "Add Grade"
+msgstr "Not Ekle"
+
+#: students/templates/students/grade_list.html:30
+msgid "Bulk Grade Import"
+msgstr "Toplu Not Aktarımı"
+
+#: students/templates/students/grade_list.html:33
+msgid "Import multiple student grades using a CSV file."
+msgstr "Birden fazla öğrencinin notunu bir CSV dosyasıyla içe aktarın."
+
+#: students/templates/students/grade_list.html:41
+msgid "Upload CSV File"
+msgstr "CSV Dosyası Yükle"
+
+#: students/templates/students/grade_list.html:43
+msgid ""
+"Choose an assessment and upload a file with student_number and score "
+"columns. If any row has a problem, no grades are saved."
+msgstr "Bir değerlendirme seçin ve student_number ile score sütunlarını içeren bir dosya yükleyin. Herhangi bir satırda sorun varsa hiçbir not kaydedilmez."
+
+#: students/templates/students/grade_list.html:50
+msgid "Import CSV"
+msgstr "CSV İçe Aktar"
+
+#: students/templates/students/grade_list.html:52
+msgid "Supported format: .csv"
+msgstr "Desteklenen biçim: .csv"
+
+#: students/templates/students/grade_list.html:52
+msgid "Columns: student_number, score"
+msgstr "Sütunlar: student_number, score"
+
+#: students/templates/students/grade_list.html:60
+msgid "All Grades"
+msgstr "Tüm Notlar"
+
+#: students/templates/students/grade_list.html:62
+#, python-format
+msgid "%(counter)s recorded grade"
+msgid_plural "%(counter)s recorded grades"
+msgstr[0] "%(counter)s kayıtlı not"
+msgstr[1] "%(counter)s kayıtlı not"
+
+#: students/templates/students/grade_list.html:73
+msgid "Search grades..."
+msgstr "Not ara..."
+
+#: students/templates/students/grade_list.html:74
+msgid "Search grades"
+msgstr "Not ara"
+
+#: students/templates/students/grade_list.html:85
+#: students/templates/students/performance_results.html:83
+#: students/templates/students/performance_results.html:141
+msgid "Score"
+msgstr "Puan"
+
+#: students/templates/students/grade_list.html:135
+msgid "No grades found."
+msgstr "Not bulunamadı."
+
+#: students/templates/students/grade_list.html:138
+msgid "Add First Grade"
+msgstr "İlk Notu Ekle"
+
+#: students/templates/students/grade_list.html:146
+msgid "No matching grades found."
+msgstr "Aramanıza uygun not bulunamadı."
+
+#: students/templates/students/grade_list.html:154
+#, python-format
+msgid "Showing %(counter)s grade"
+msgid_plural "Showing %(counter)s grades"
+msgstr[0] "%(counter)s not gösteriliyor"
+msgstr[1] "%(counter)s not gösteriliyor"
+
+#: students/templates/students/grade_list.html:166
+#, python-format
+msgid "Showing %(visible)s of %(total)s grades"
+msgstr "%(total)s nottan %(visible)s tanesi gösteriliyor"
+
+#: students/templates/students/includes/language_switcher.html:7
+msgid "Change language"
+msgstr "Dili değiştir"
+
+#: students/templates/students/learning_outcome_confirm_delete.html:5
+#: students/templates/students/learning_outcome_confirm_delete.html:12
+msgid "Delete Learning Outcome"
+msgstr "Öğrenme Çıktısını Sil"
+
+#: students/templates/students/learning_outcome_confirm_delete.html:13
+msgid "Review the learning outcome before confirming deletion."
+msgstr "Silme işlemini onaylamadan önce öğrenme çıktısını gözden geçirin."
+
+#: students/templates/students/learning_outcome_confirm_delete.html:26
+msgid ""
+"You are about to permanently delete this learning outcome. This action "
+"cannot be undone."
+msgstr "Bu öğrenme çıktısını kalıcı olarak silmek üzeresiniz. Bu işlem geri alınamaz."
+
+#: students/templates/students/learning_outcome_confirm_delete.html:48
+#: students/templates/students/program_outcome_confirm_delete.html:47
+msgid "Yes, Delete Outcome"
+msgstr "Evet, Çıktıyı Sil"
+
+#: students/templates/students/learning_outcome_form.html:5
+msgid "Learning Outcome Form"
+msgstr "Öğrenme Çıktısı Formu"
+
+#: students/templates/students/learning_outcome_form.html:14
+msgid "Edit Learning Outcome"
+msgstr "Öğrenme Çıktısını Düzenle"
+
+#: students/templates/students/learning_outcome_form.html:16
+#: students/templates/students/learning_outcome_list.html:18
+msgid "Add Learning Outcome"
+msgstr "Öğrenme Çıktısı Ekle"
+
+#: students/templates/students/learning_outcome_form.html:19
+msgid "Define a learning outcome and associate it with a course."
+msgstr "Bir öğrenme çıktısı tanımlayın ve bir dersle ilişkilendirin."
+
+#: students/templates/students/learning_outcome_form.html:24
+#: students/templates/students/program_outcome_form.html:24
+msgid "Back to Outcomes"
+msgstr "Çıktılara Dön"
+
+#: students/templates/students/learning_outcome_form.html:32
+msgid "Learning Outcome Information"
+msgstr "Öğrenme Çıktısı Bilgileri"
+
+#: students/templates/students/learning_outcome_form.html:34
+msgid "Enter the outcome details and select its associated course."
+msgstr "Çıktı bilgilerini girin ve ilişkili dersi seçin."
+
+#: students/templates/students/learning_outcome_form.html:74
+msgid "Create Learning Outcome"
+msgstr "Öğrenme Çıktısı Oluştur"
+
+#: students/templates/students/learning_outcome_list.html:13
+msgid "Manage course-specific learning outcomes and objectives."
+msgstr "Derse özgü öğrenme çıktılarını ve hedeflerini yönetin."
+
+#: students/templates/students/learning_outcome_list.html:26
+msgid "All Learning Outcomes"
+msgstr "Tüm Öğrenme Çıktıları"
+
+#: students/templates/students/learning_outcome_list.html:28
+#: students/templates/students/program_outcome_list.html:28
+#, python-format
+msgid "%(counter)s registered outcome"
+msgid_plural "%(counter)s registered outcomes"
+msgstr[0] "%(counter)s kayıtlı çıktı"
+msgstr[1] "%(counter)s kayıtlı çıktı"
+
+#: students/templates/students/learning_outcome_list.html:39
+msgid "Search learning outcomes..."
+msgstr "Öğrenme çıktısı ara..."
+
+#: students/templates/students/learning_outcome_list.html:40
+msgid "Search learning outcomes"
+msgstr "Öğrenme çıktısı ara"
+
+#: students/templates/students/learning_outcome_list.html:48
+msgid "LO Code"
+msgstr "ÖÇ Kodu"
+
+#: students/templates/students/learning_outcome_list.html:50
+#: students/templates/students/program_outcome_list.html:49
+msgid "Description"
+msgstr "Açıklama"
+
+#: students/templates/students/learning_outcome_list.html:92
+msgid "No learning outcomes found."
+msgstr "Öğrenme çıktısı bulunamadı."
+
+#: students/templates/students/learning_outcome_list.html:95
+#: students/templates/students/program_outcome_list.html:85
+msgid "Add First Outcome"
+msgstr "İlk Çıktıyı Ekle"
+
+#: students/templates/students/learning_outcome_list.html:103
+msgid "No matching learning outcomes found."
+msgstr "Aramanıza uygun öğrenme çıktısı bulunamadı."
+
+#: students/templates/students/learning_outcome_list.html:111
+#, python-format
+msgid "Showing %(counter)s learning outcome"
+msgid_plural "Showing %(counter)s learning outcomes"
+msgstr[0] "%(counter)s öğrenme çıktısı gösteriliyor"
+msgstr[1] "%(counter)s öğrenme çıktısı gösteriliyor"
+
+#: students/templates/students/learning_outcome_list.html:123
+#: students/templates/students/program_outcome_list.html:113
+#, python-format
+msgid "Showing %(visible)s of %(total)s outcomes"
+msgstr "%(total)s çıktıdan %(visible)s tanesi gösteriliyor"
+
+#: students/templates/students/lo_po_confirm_delete.html:5
+msgid "Delete LO–PO Mapping"
+msgstr "ÖÇ–PÇ Eşleştirmesini Sil"
+
+#: students/templates/students/lo_po_confirm_delete.html:12
+msgid "Delete Mapping"
+msgstr "Eşleştirmeyi Sil"
+
+#: students/templates/students/lo_po_confirm_delete.html:13
+msgid "Review the relationship before confirming deletion."
+msgstr "Silme işlemini onaylamadan önce ilişkiyi gözden geçirin."
+
+#: students/templates/students/lo_po_confirm_delete.html:26
+msgid ""
+"You are about to permanently delete this outcome mapping. This action cannot "
+"be undone."
+msgstr "Bu çıktı eşleştirmesini kalıcı olarak silmek üzeresiniz. Bu işlem geri alınamaz."
+
+#: students/templates/students/lo_po_confirm_delete.html:42
+msgid "Learning Outcome:"
+msgstr "Öğrenme Çıktısı:"
+
+#: students/templates/students/lo_po_confirm_delete.html:43
+msgid "Program Outcome:"
+msgstr "Program Çıktısı:"
+
+#: students/templates/students/lo_po_confirm_delete.html:54
+msgid "Yes, Delete Mapping"
+msgstr "Evet, Eşleştirmeyi Sil"
+
+#: students/templates/students/lo_po_form.html:5
+msgid "LO–PO Mapping Form"
+msgstr "ÖÇ–PÇ Eşleştirme Formu"
+
+#: students/templates/students/lo_po_form.html:14
+msgid "Edit LO–PO Mapping"
+msgstr "ÖÇ–PÇ Eşleştirmesini Düzenle"
+
+#: students/templates/students/lo_po_form.html:16
+msgid "Add New LO–PO Mapping"
+msgstr "Yeni ÖÇ–PÇ Eşleştirmesi Ekle"
+
+#: students/templates/students/lo_po_form.html:19
+msgid "Connect a learning outcome to a program outcome."
+msgstr "Bir öğrenme çıktısını bir program çıktısına bağlayın."
+
+#: students/templates/students/lo_po_form.html:34
+msgid "Select the learning outcome, program outcome and relationship weight."
+msgstr "Öğrenme çıktısını, program çıktısını ve ilişki ağırlığını seçin."
+
+#: students/templates/students/lo_po_form.html:63
+msgid "Select a weight between 1 and 5."
+msgstr "1 ile 5 arasında bir ağırlık seçin."
+
+#: students/templates/students/lo_po_form.html:67
+msgid "Select the learning outcome to associate."
+msgstr "İlişkilendirilecek öğrenme çıktısını seçin."
+
+#: students/templates/students/lo_po_form.html:71
+msgid "Select the corresponding program outcome."
+msgstr "İlgili program çıktısını seçin."
+
+#: students/templates/students/lo_po_form.html:88
+msgid "Create Mapping"
+msgstr "Eşleştirme Oluştur"
+
+#: students/templates/students/lo_po_list.html:12
+msgid "Learning Outcome – Program Outcome Mapping"
+msgstr "Öğrenme Çıktısı – Program Çıktısı Eşleştirmesi"
+
+#: students/templates/students/lo_po_list.html:13
+msgid ""
+"Define relationships between course learning outcomes and program outcomes."
+msgstr "Dersin öğrenme çıktıları ile program çıktıları arasındaki ilişkileri tanımlayın."
+
+#: students/templates/students/lo_po_list.html:18
+msgid "Add New Mapping"
+msgstr "Yeni Eşleştirme Ekle"
+
+#: students/templates/students/lo_po_list.html:26
+msgid "All Outcome Mappings"
+msgstr "Tüm Çıktı Eşleştirmeleri"
+
+#: students/templates/students/lo_po_list.html:99
+msgid "No LO–PO mappings found."
+msgstr "ÖÇ–PÇ eşleştirmesi bulunamadı."
+
+#: students/templates/students/performance_results.html:4
+msgid "Performance Results"
+msgstr "Performans Sonuçları"
+
+#: students/templates/students/performance_results.html:12
+msgid "Review learning and program outcome scores for a selected enrollment."
+msgstr "Seçilen ders kaydı için öğrenme ve program çıktısı puanlarını inceleyin."
+
+#: students/templates/students/performance_results.html:18
+msgid "Select Student Enrollment"
+msgstr "Öğrenci Ders Kaydı Seçin"
+
+#: students/templates/students/performance_results.html:24
+msgid "Enrollment"
+msgstr "Ders Kaydı"
+
+#: students/templates/students/performance_results.html:37
+msgid "View Results"
+msgstr "Sonuçları Görüntüle"
+
+#: students/templates/students/performance_results.html:41
+msgid "No student enrollments found."
+msgstr "Öğrenci ders kaydı bulunamadı."
+
+#: students/templates/students/performance_results.html:49
+#: students/templates/students/student_form.html:32
+msgid "Student Information"
+msgstr "Öğrenci Bilgileri"
+
+#: students/templates/students/performance_results.html:63
+#: students/templates/students/performance_results.html:197
+msgid "Learning outcomes"
+msgstr "Öğrenme çıktıları"
+
+#: students/templates/students/performance_results.html:67
+#: students/templates/students/performance_results.html:219
+msgid "Program outcomes"
+msgstr "Program çıktıları"
+
+#: students/templates/students/performance_results.html:75
+msgid "Learning Outcome Results"
+msgstr "Öğrenme Çıktısı Sonuçları"
+
+#: students/templates/students/performance_results.html:113
+#: students/templates/students/performance_results.html:171
+msgid "No grade available"
+msgstr "Not bulunmuyor"
+
+#: students/templates/students/performance_results.html:122
+msgid "No Learning Outcomes found."
+msgstr "Öğrenme çıktısı bulunamadı."
+
+#: students/templates/students/performance_results.html:133
+msgid "Program Outcome Results"
+msgstr "Program Çıktısı Sonuçları"
+
+#: students/templates/students/performance_results.html:193
+msgid "Empty bars indicate missing measurements, not a score of zero"
+msgstr "Boş çubuklar sıfır puanı değil, eksik ölçümleri gösterir"
+
+#: students/templates/students/program_outcome_confirm_delete.html:5
+#: students/templates/students/program_outcome_confirm_delete.html:12
+msgid "Delete Program Outcome"
+msgstr "Program Çıktısını Sil"
+
+#: students/templates/students/program_outcome_confirm_delete.html:13
+msgid "Review the outcome before confirming deletion."
+msgstr "Silme işlemini onaylamadan önce çıktıyı gözden geçirin."
+
+#: students/templates/students/program_outcome_confirm_delete.html:26
+msgid ""
+"You are about to permanently delete this program outcome. This action cannot "
+"be undone."
+msgstr "Bu program çıktısını kalıcı olarak silmek üzeresiniz. Bu işlem geri alınamaz."
+
+#: students/templates/students/program_outcome_form.html:5
+msgid "Program Outcome Form"
+msgstr "Program Çıktısı Formu"
+
+#: students/templates/students/program_outcome_form.html:14
+msgid "Edit Program Outcome"
+msgstr "Program Çıktısını Düzenle"
+
+#: students/templates/students/program_outcome_form.html:16
+#: students/templates/students/program_outcome_list.html:18
+msgid "Add Program Outcome"
+msgstr "Program Çıktısı Ekle"
+
+#: students/templates/students/program_outcome_form.html:19
+msgid "Define an academic program outcome."
+msgstr "Akademik bir program çıktısı tanımlayın."
+
+#: students/templates/students/program_outcome_form.html:32
+msgid "Program Outcome Information"
+msgstr "Program Çıktısı Bilgileri"
+
+#: students/templates/students/program_outcome_form.html:33
+msgid "Enter the outcome code and description."
+msgstr "Çıktı kodunu ve açıklamasını girin."
+
+#: students/templates/students/program_outcome_form.html:70
+msgid "Create Outcome"
+msgstr "Çıktı Oluştur"
+
+#: students/templates/students/program_outcome_list.html:13
+msgid "Define and manage the expected competencies of academic programs."
+msgstr "Akademik programların beklenen yeterliliklerini tanımlayın ve yönetin."
+
+#: students/templates/students/program_outcome_list.html:26
+msgid "All Program Outcomes"
+msgstr "Tüm Program Çıktıları"
+
+#: students/templates/students/program_outcome_list.html:39
+msgid "Search outcomes..."
+msgstr "Çıktı ara..."
+
+#: students/templates/students/program_outcome_list.html:40
+msgid "Search program outcomes"
+msgstr "Program çıktısı ara"
+
+#: students/templates/students/program_outcome_list.html:48
+msgid "PO Code"
+msgstr "PÇ Kodu"
+
+#: students/templates/students/program_outcome_list.html:82
+msgid "No program outcomes found."
+msgstr "Program çıktısı bulunamadı."
+
+#: students/templates/students/program_outcome_list.html:93
+msgid "No matching outcomes found."
+msgstr "Aramanıza uygun çıktı bulunamadı."
+
+#: students/templates/students/program_outcome_list.html:101
+#, python-format
+msgid "Showing %(counter)s program outcome"
+msgid_plural "Showing %(counter)s program outcomes"
+msgstr[0] "%(counter)s program çıktısı gösteriliyor"
+msgstr[1] "%(counter)s program çıktısı gösteriliyor"
+
+#: students/templates/students/student_confirm_delete.html:4
+#: students/templates/students/student_confirm_delete.html:11
+msgid "Delete Student"
+msgstr "Öğrenciyi Sil"
+
+#: students/templates/students/student_confirm_delete.html:12
+msgid "Review the student record before confirming deletion."
+msgstr "Silme işlemini onaylamadan önce öğrenci kaydını gözden geçirin."
+
+#: students/templates/students/student_confirm_delete.html:17
+#: students/templates/students/student_form.html:24
+msgid "Back to Students"
+msgstr "Öğrencilere Dön"
+
+#: students/templates/students/student_confirm_delete.html:30
+msgid ""
+"You are about to permanently delete the following student record. This "
+"action cannot be undone."
+msgstr "Aşağıdaki öğrenci kaydını kalıcı olarak silmek üzeresiniz. Bu işlem geri alınamaz."
+
+#: students/templates/students/student_confirm_delete.html:57
+msgid "Yes, Delete Student"
+msgstr "Evet, Öğrenciyi Sil"
+
+#: students/templates/students/student_form.html:5
+#: students/templates/students/student_form.html:6
+msgid "Student Form"
+msgstr "Öğrenci Formu"
+
+#: students/templates/students/student_form.html:14
+msgid "Edit Student"
+msgstr "Öğrenciyi Düzenle"
+
+#: students/templates/students/student_form.html:16
+#: students/templates/students/student_list.html:17
+#: students/templates/students/student_list.html:115
+msgid "Add New Student"
+msgstr "Yeni Öğrenci Ekle"
+
+#: students/templates/students/student_form.html:19
+msgid "Enter the student's academic and personal information."
+msgstr "Öğrencinin akademik ve kişisel bilgilerini girin."
+
+#: students/templates/students/student_form.html:34
+msgid "Complete all required fields below."
+msgstr "Aşağıdaki tüm zorunlu alanları doldurun."
+
+#: students/templates/students/student_form.html:73
+msgid "Create Student"
+msgstr "Öğrenci Oluştur"
+
+#: students/templates/students/student_list.html:12
+msgid "View and manage registered student records."
+msgstr "Öğrenci kayıtlarını görüntüleyin ve yönetin."
+
+#: students/templates/students/student_list.html:26
+msgid "All Students"
+msgstr "Tüm Öğrenciler"
+
+#: students/templates/students/student_list.html:28
+#, python-format
+msgid "%(counter)s registered student"
+msgid_plural "%(counter)s registered students"
+msgstr[0] "%(counter)s kayıtlı öğrenci"
+msgstr[1] "%(counter)s kayıtlı öğrenci"
+
+#: students/templates/students/student_list.html:40
+msgid "Search students"
+msgstr "Öğrenci ara"
+
+#: students/templates/students/student_list.html:41
+msgid "Search students..."
+msgstr "Öğrenci ara..."
+
+#: students/templates/students/student_list.html:52
+msgid "Student Number"
+msgstr "Öğrenci Numarası"
+
+#: students/templates/students/student_list.html:53
+msgid "First Name"
+msgstr "Ad"
+
+#: students/templates/students/student_list.html:54
+msgid "Last Name"
+msgstr "Soyad"
+
+#: students/templates/students/student_list.html:55
+msgid "Email Address"
+msgstr "E-posta Adresi"
+
+#: students/templates/students/student_list.html:90
+#: students/templates/students/student_list.html:91
+msgid "Edit student"
+msgstr "Öğrenciyi düzenle"
+
+#: students/templates/students/student_list.html:97
+#: students/templates/students/student_list.html:98
+msgid "Delete student"
+msgstr "Öğrenciyi sil"
+
+#: students/templates/students/student_list.html:112
+msgid "No students found."
+msgstr "Öğrenci bulunamadı."
+
+#: students/templates/students/student_list.html:124
+msgid "No matching students found."
+msgstr "Aramanıza uygun öğrenci bulunamadı."
+
+#: students/templates/students/student_list.html:136
+#, python-format
+msgid "Showing %(counter)s student"
+msgid_plural "Showing %(counter)s students"
+msgstr[0] "%(counter)s öğrenci gösteriliyor"
+msgstr[1] "%(counter)s öğrenci gösteriliyor"
+
+#: students/templates/students/student_list.html:150
+#, python-format
+msgid "Showing %(visible)s of %(total)s students"
+msgstr "%(total)s öğrenciden %(visible)s tanesi gösteriliyor"
+
+#: students/views.py:357
+#, python-format
+msgid "%(count)d grade was saved."
+msgid_plural "%(count)d grades were saved."
+msgstr[0] "%(count)d not kaydedildi."
+msgstr[1] "%(count)d not kaydedildi."

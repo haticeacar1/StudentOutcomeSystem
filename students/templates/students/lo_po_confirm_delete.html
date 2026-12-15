@@ -1,15 +1,16 @@
 
 {% extends 'students/base.html' %}
+{% load i18n %}
 
-{% block title %}Delete LO–PO Mapping{% endblock %}
-{% block breadcrumb %}LO–PO Mapping / Delete{% endblock %}
+{% block title %}{% translate "Delete LO–PO Mapping" %}{% endblock %}
+{% block breadcrumb %}{% translate "LO–PO Mapping" %} / {% translate "Delete" %}{% endblock %}
 
 {% block content %}
 
 <div class="page-header">
     <div>
-        <h1>Delete Mapping</h1>
-        <p>Review the relationship before confirming deletion.</p>
+        <h1>{% translate "Delete Mapping" %}</h1>
+        <p>{% translate "Review the relationship before confirming deletion." %}</p>
     </div>
 </div>
 
@@ -19,11 +20,13 @@
         <span class="material-symbols-outlined">warning</span>
     </div>
 
-    <h2>Are you sure?</h2>
+    <h2>{% translate "Are you sure?" %}</h2>
 
     <p class="delete-description">
+        {% blocktranslate trimmed %}
         You are about to permanently delete this outcome mapping.
         This action cannot be undone.
+        {% endblocktranslate %}
     </p>
 
     <div class="delete-student-info">
@@ -36,9 +39,9 @@
                 {{ mapping.learning_outcome.code }}
                 → PO{{ mapping.program_outcome.code }}
             </strong>
-            <span>Learning Outcome: {{ mapping.learning_outcome.description }}</span>
-            <span>Program Outcome: {{ mapping.program_outcome.description }}</span>
-            <span>Weight: {{ mapping.weight }} / 5</span>
+            <span>{% translate "Learning Outcome:" %} {{ mapping.learning_outcome.description }}</span>
+            <span>{% translate "Program Outcome:" %} {{ mapping.program_outcome.description }}</span>
+            <span>{% translate "Weight:" %} {{ mapping.weight }} / 5</span>
         </div>
     </div>
 
@@ -48,11 +51,11 @@
         <div class="form-actions delete-actions">
             <button type="submit" class="btn btn-danger">
                 <span class="material-symbols-outlined">delete</span>
-                Yes, Delete Mapping
+                {% translate "Yes, Delete Mapping" %}
             </button>
 
             <a href="{% url 'lo_po_list' %}" class="btn btn-secondary">
-                Cancel
+                {% translate "Cancel" %}
             </a>
         </div>
     </form>

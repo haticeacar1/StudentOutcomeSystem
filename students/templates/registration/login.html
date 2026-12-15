@@ -1,11 +1,12 @@
-{% load static %}
+{% load static i18n %}
+{% get_current_language as LANGUAGE_CODE %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ LANGUAGE_CODE }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Sign In | Student Outcome System</title>
+    <title>{% translate "Sign In" %} | {% translate "Student Outcome System" %}</title>
 
     <link rel="stylesheet" href="{% static 'students/app.css' %}">
 
@@ -27,54 +28,58 @@
 
             <div>
                 <strong>SOS</strong>
-                <small>Student Outcome System</small>
+                <small>{% translate "Student Outcome System" %}</small>
             </div>
         </div>
 
         <div class="login-intro">
 
             <span class="login-eyebrow">
-                ACADEMIC MANAGEMENT PLATFORM
+                {% translate "ACADEMIC MANAGEMENT PLATFORM" %}
             </span>
 
-            <h1>Better insights.<br>Stronger outcomes.</h1>
+            <h1>{% translate "Better insights." %}<br>{% translate "Stronger outcomes." %}</h1>
 
             <p>
+                {% blocktranslate trimmed %}
                 A centralized platform for managing academic
                 performance, learning outcomes and program
                 achievement.
+                {% endblocktranslate %}
             </p>
 
             <div class="login-feature">
                 <span class="material-symbols-outlined">analytics</span>
-                Academic Performance Tracking
+                {% translate "Academic Performance Tracking" %}
             </div>
 
             <div class="login-feature">
                 <span class="material-symbols-outlined">account_tree</span>
-                Learning &amp; Program Outcome Management
+                {% translate "Learning & Program Outcome Management" %}
             </div>
 
             <div class="login-feature">
                 <span class="material-symbols-outlined">bar_chart</span>
-                Data-Driven Academic Reporting
+                {% translate "Data-Driven Academic Reporting" %}
             </div>
 
         </div>
 
         <div class="login-brand-footer">
-            Student Outcome System &copy; {% now "Y" %}
+            {% translate "Student Outcome System" %} &copy; {% now "Y" %}
         </div>
 
     </aside>
 
     <main class="login-form-panel">
 
+        {% include 'students/includes/language_switcher.html' with extra_class='login-lang-switch' %}
+
         <div class="login-form-wrapper">
 
             <div class="login-form-heading">
-                <h2>Welcome back</h2>
-                <p>Sign in to access your academic workspace.</p>
+                <h2>{% translate "Welcome back" %}</h2>
+                <p>{% translate "Sign in to access your academic workspace." %}</p>
             </div>
 
             {% if messages %}
@@ -87,7 +92,7 @@
 
             {% if form.errors %}
                 <div class="alert error" role="alert">
-                    Invalid username or password. Please try again.
+                    {% translate "Invalid username or password. Please try again." %}
                 </div>
             {% endif %}
 
@@ -96,14 +101,14 @@
                 {% csrf_token %}
 
                 <div class="form-group">
-                    <label for="id_username">Username</label>
+                    <label for="id_username">{% translate "Username" %}</label>
 
                     <input
                         type="text"
                         name="username"
                         id="id_username"
                         class="form-control"
-                        placeholder="Enter your username"
+                        placeholder="{% translate 'Enter your username' %}"
                         value="{{ form.username.value|default_if_none:'' }}"
                         autocomplete="username"
                         required
@@ -112,14 +117,14 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="id_password">Password</label>
+                    <label for="id_password">{% translate "Password" %}</label>
 
                     <input
                         type="password"
                         name="password"
                         id="id_password"
                         class="form-control"
-                        placeholder="Enter your password"
+                        placeholder="{% translate 'Enter your password' %}"
                         autocomplete="current-password"
                         required
                     >
@@ -128,7 +133,7 @@
                 <input type="hidden" name="next" value="{{ next }}">
 
                 <button type="submit" class="btn btn-primary login-submit">
-                    Sign In
+                    {% translate "Sign In" %}
                     <span class="material-symbols-outlined">arrow_forward</span>
                 </button>
 
@@ -136,7 +141,7 @@
 
             <div class="login-security">
                 <span class="material-symbols-outlined">lock</span>
-                Authorized users only
+                {% translate "Authorized users only" %}
             </div>
 
         </div>

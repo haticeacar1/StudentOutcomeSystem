@@ -1,8 +1,9 @@
 
 {% extends 'students/base.html' %}
+{% load i18n %}
 
-{% block title %}LO–PO Mapping Form{% endblock %}
-{% block breadcrumb %}LO–PO Mapping / Form{% endblock %}
+{% block title %}{% translate "LO–PO Mapping Form" %}{% endblock %}
+{% block breadcrumb %}{% translate "LO–PO Mapping" %} / {% translate "Form" %}{% endblock %}
 
 {% block content %}
 
@@ -10,17 +11,17 @@
     <div>
         <h1>
             {% if form.instance.pk %}
-                Edit LO–PO Mapping
+                {% translate "Edit LO–PO Mapping" %}
             {% else %}
-                Add New LO–PO Mapping
+                {% translate "Add New LO–PO Mapping" %}
             {% endif %}
         </h1>
-        <p>Connect a learning outcome to a program outcome.</p>
+        <p>{% translate "Connect a learning outcome to a program outcome." %}</p>
     </div>
 
     <a href="{% url 'lo_po_list' %}" class="btn btn-secondary">
         <span class="material-symbols-outlined">arrow_back</span>
-        Back to Mappings
+        {% translate "Back to Mappings" %}
     </a>
 </div>
 
@@ -28,9 +29,9 @@
 
     <div class="card-header">
         <div>
-            <h2>Mapping Information</h2>
+            <h2>{% translate "Mapping Information" %}</h2>
             <p class="form-description">
-                Select the learning outcome, program outcome and relationship weight.
+                {% translate "Select the learning outcome, program outcome and relationship weight." %}
             </p>
         </div>
 
@@ -59,15 +60,15 @@
 
                 {% if field.name == 'weight' %}
                     <small class="helptext">
-                        Select a weight between 1 and 5.
+                        {% translate "Select a weight between 1 and 5." %}
                     </small>
                 {% elif field.name == 'learning_outcome' %}
                     <small class="helptext">
-                        Select the learning outcome to associate.
+                        {% translate "Select the learning outcome to associate." %}
                     </small>
                 {% elif field.name == 'program_outcome' %}
                     <small class="helptext">
-                        Select the corresponding program outcome.
+                        {% translate "Select the corresponding program outcome." %}
                     </small>
                 {% endif %}
 
@@ -84,11 +85,11 @@
         <div class="form-actions">
             <button type="submit" class="btn btn-primary">
                 <span class="material-symbols-outlined">save</span>
-                {% if form.instance.pk %}Save Changes{% else %}Create Mapping{% endif %}
+                {% if form.instance.pk %}{% translate "Save Changes" %}{% else %}{% translate "Create Mapping" %}{% endif %}
             </button>
 
             <a href="{% url 'lo_po_list' %}" class="btn btn-secondary">
-                Cancel
+                {% translate "Cancel" %}
             </a>
         </div>
     </form>

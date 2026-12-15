@@ -1,11 +1,12 @@
-{% load static %}
+{% load static i18n %}
+{% get_current_language as LANGUAGE_CODE %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ LANGUAGE_CODE }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>{% block title %}Dashboard{% endblock %} | SOS</title>
+    <title>{% block title %}{% translate "Dashboard" %}{% endblock %} | SOS</title>
 
     <link rel="stylesheet" href="{% static 'students/app.css' %}">
 
@@ -28,7 +29,7 @@
             </div>
             <div>
                 <strong>SOS</strong>
-                <small>Student Outcome System</small>
+                <small>{% translate "Student Outcome System" %}</small>
             </div>
         </a>
 
@@ -36,86 +37,86 @@
 
         <nav class="sidebar-nav">
 
-            <div class="nav-heading">OVERVIEW</div>
+            <div class="nav-heading">{% translate "OVERVIEW" %}</div>
 
             <a href="{% url 'dashboard' %}"
                class="nav-link {% if current == 'dashboard' %}active{% endif %}">
                 <span class="material-symbols-outlined">dashboard</span>
-                Dashboard
+                {% translate "Dashboard" %}
             </a>
 
-            <div class="nav-heading">ACADEMIC MANAGEMENT</div>
+            <div class="nav-heading">{% translate "ACADEMIC MANAGEMENT" %}</div>
 
             <a href="{% url 'student_list' %}"
                class="nav-link {% if 'student_' in current %}active{% endif %}">
                 <span class="material-symbols-outlined">groups</span>
-                Students
+                {% translate "Students" %}
             </a>
 
             <a href="{% url 'course_list' %}"
                class="nav-link {% if current == 'course_list' or current == 'course_create' %}active{% endif %}">
                 <span class="material-symbols-outlined">menu_book</span>
-                Courses
+                {% translate "Courses" %}
             </a>
 
             <a href="{% url 'enrollment_list' %}"
                class="nav-link {% if 'enrollment_' in current %}active{% endif %}">
                 <span class="material-symbols-outlined">how_to_reg</span>
-                Enrollments
+                {% translate "Enrollments" %}
             </a>
 
-            <div class="nav-heading">OUTCOME MANAGEMENT</div>
+            <div class="nav-heading">{% translate "OUTCOME MANAGEMENT" %}</div>
 
             <a href="{% url 'program_outcome_list' %}"
                class="nav-link {% if 'program_outcome_' in current %}active{% endif %}">
                 <span class="material-symbols-outlined">flag</span>
-                Program Outcomes
+                {% translate "Program Outcomes" %}
             </a>
 
             <a href="{% url 'learning_outcome_list' %}"
                class="nav-link {% if 'learning_outcome_' in current %}active{% endif %}">
                 <span class="material-symbols-outlined">target</span>
-                Learning Outcomes
+                {% translate "Learning Outcomes" %}
             </a>
 
             <a href="{% url 'lo_po_list' %}"
                class="nav-link {% if 'lo_po_' in current %}active{% endif %}">
                 <span class="material-symbols-outlined">account_tree</span>
-                LO–PO Mapping
+                {% translate "LO–PO Mapping" %}
             </a>
 
-            <div class="nav-heading">ASSESSMENTS &amp; GRADES</div>
+            <div class="nav-heading">{% translate "ASSESSMENTS & GRADES" %}</div>
 
             <a href="{% url 'assessment_list' %}"
                class="nav-link {% if 'assessment_' in current and 'assessment_lo_' not in current %}active{% endif %}">
                 <span class="material-symbols-outlined">assignment</span>
-                Assessments
+                {% translate "Assessments" %}
             </a>
 
             <a href="{% url 'assessment_lo_list' %}"
                class="nav-link {% if 'assessment_lo_' in current %}active{% endif %}">
                 <span class="material-symbols-outlined">hub</span>
-                Assessment–LO Mapping
+                {% translate "Assessment–LO Mapping" %}
             </a>
 
             <a href="{% url 'grade_list' %}"
                class="nav-link {% if 'grade_' in current %}active{% endif %}">
                 <span class="material-symbols-outlined">grade</span>
-                Grades
+                {% translate "Grades" %}
             </a>
 
-            <div class="nav-heading">REPORTS</div>
+            <div class="nav-heading">{% translate "REPORTS" %}</div>
 
             <a href="{% url 'performance_results' %}"
                class="nav-link {% if current == 'performance_results' %}active{% endif %}">
                 <span class="material-symbols-outlined">analytics</span>
-                Student Performance
+                {% translate "Student Performance" %}
             </a>
 
             <a href="{% url 'course_po_report' %}"
                class="nav-link {% if current == 'course_po_report' %}active{% endif %}">
                 <span class="material-symbols-outlined">bar_chart</span>
-                Course PO Reports
+                {% translate "Course PO Reports" %}
             </a>
 
         </nav>
@@ -123,7 +124,7 @@
         {% endwith %}
 
         <div class="sidebar-footer">
-            Academic Management Platform
+            {% translate "Academic Management Platform" %}
         </div>
 
     </aside>
@@ -136,7 +137,7 @@
 
                 <button type="button"
                         class="mobile-menu"
-                        aria-label="Toggle navigation"
+                        aria-label="{% translate 'Toggle navigation' %}"
                         aria-controls="sidebar"
                         aria-expanded="false"
                         onclick="this.setAttribute('aria-expanded', document.getElementById('sidebar').classList.toggle('open'))">
@@ -144,47 +145,53 @@
                 </button>
 
                 <div class="breadcrumb">
-                    <a href="{% url 'dashboard' %}">Home</a>
+                    <a href="{% url 'dashboard' %}">{% translate "Home" %}</a>
                     <span>/</span>
-                    <strong>{% block breadcrumb %}Dashboard{% endblock %}</strong>
+                    <strong>{% block breadcrumb %}{% translate "Dashboard" %}{% endblock %}</strong>
                 </div>
 
             </div>
 
-            {% if user.is_authenticated %}
+            <div class="topbar-right">
 
-            <div class="user-profile">
+                {% include 'students/includes/language_switcher.html' %}
 
-                <div class="avatar">
-                    {{ user.username|first|upper }}
+                {% if user.is_authenticated %}
+
+                <div class="user-profile">
+
+                    <div class="avatar">
+                        {{ user.username|first|upper }}
+                    </div>
+
+                    <div class="user-details">
+                        <strong>{{ user.get_full_name|default:user.username }}</strong>
+
+                        <small>
+                            {% if user.is_superuser %}
+                                {% translate "Administrator" %}
+                            {% else %}
+                                {% for group in user.groups.all %}
+                                    {% if group.name == "Admin" %}{% translate "Admin" %}{% elif group.name == "Instructor" %}{% translate "Instructor" %}{% elif group.name == "Viewer" %}{% translate "Viewer" %}{% elif group.name == "Student" %}{% translate "Student" %}{% elif group.name == "Department Head" %}{% translate "Department Head" %}{% else %}{{ group.name }}{% endif %}{% if not forloop.last %}, {% endif %}
+                                {% empty %}
+                                    {% translate "User" %}
+                                {% endfor %}
+                            {% endif %}
+                        </small>
+                    </div>
+
+                    <form method="post" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="logout-button" title="{% translate 'Logout' %}" aria-label="{% translate 'Logout' %}">
+                            <span class="material-symbols-outlined">logout</span>
+                        </button>
+                    </form>
+
                 </div>
 
-                <div class="user-details">
-                    <strong>{{ user.get_full_name|default:user.username }}</strong>
-
-                    <small>
-                        {% if user.is_superuser %}
-                            Administrator
-                        {% else %}
-                            {% for group in user.groups.all %}
-                                {{ group.name }}{% if not forloop.last %}, {% endif %}
-                            {% empty %}
-                                User
-                            {% endfor %}
-                        {% endif %}
-                    </small>
-                </div>
-
-                <form method="post" action="{% url 'logout' %}">
-                    {% csrf_token %}
-                    <button type="submit" class="logout-button" title="Logout" aria-label="Logout">
-                        <span class="material-symbols-outlined">logout</span>
-                    </button>
-                </form>
+                {% endif %}
 
             </div>
-
-            {% endif %}
 
         </header>
 
@@ -204,7 +211,7 @@
         </main>
 
         <footer class="main-footer">
-            Student Outcome System &copy; {% now "Y" %}
+            {% translate "Student Outcome System" %} &copy; {% now "Y" %}
         </footer>
 
     </div>

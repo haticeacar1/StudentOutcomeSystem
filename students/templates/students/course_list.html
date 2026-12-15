@@ -1,20 +1,21 @@
 
 {% extends 'students/base.html' %}
+{% load i18n %}
 
-{% block title %}Course Management{% endblock %}
-{% block breadcrumb %}Courses{% endblock %}
+{% block title %}{% translate "Course Management" %}{% endblock %}
+{% block breadcrumb %}{% translate "Courses" %}{% endblock %}
 
 {% block content %}
 
 <div class="page-header">
     <div>
-        <h1>Course Management</h1>
-        <p>View and manage registered academic courses.</p>
+        <h1>{% translate "Course Management" %}</h1>
+        <p>{% translate "View and manage registered academic courses." %}</p>
     </div>
 
     <a href="{% url 'course_create' %}" class="btn btn-primary">
         <span class="material-symbols-outlined">add</span>
-        Add New Course
+        {% translate "Add New Course" %}
     </a>
 </div>
 
@@ -22,17 +23,21 @@
 
     <div class="table-toolbar">
         <div>
-            <h2>All Courses</h2>
+            <h2>{% translate "All Courses" %}</h2>
             <span class="table-count">
-                {{ courses|length }} registered courses
+                {% blocktranslate trimmed count counter=courses|length %}
+                {{ counter }} registered course
+                {% plural %}
+                {{ counter }} registered courses
+                {% endblocktranslate %}
             </span>
         </div>
 
         <div class="search-box">
             <span class="material-symbols-outlined">search</span>
             <input type="search" id="courseSearch"
-                   placeholder="Search courses..."
-                   aria-label="Search courses">
+                   placeholder="{% translate 'Search courses...' %}"
+                   aria-label="{% translate 'Search courses' %}">
         </div>
     </div>
 
@@ -40,10 +45,10 @@
         <table class="data-table">
             <thead>
                 <tr>
-                    <th>Course Code</th>
-                    <th>Course Name</th>
-                    <th>Semester</th>
-                    <th>Actions</th>
+                    <th>{% translate "Course Code" %}</th>
+                    <th>{% translate "Course Name" %}</th>
+                    <th>{% translate "Semester" %}</th>
+                    <th>{% translate "Actions" %}</th>
                 </tr>
             </thead>
 
@@ -61,15 +66,15 @@
                         <div class="table-actions">
                             <a href="{% url 'course_edit' course.pk %}"
                                class="action-button"
-                               title="Edit course"
-                               aria-label="Edit course">
+                               title="{% translate 'Edit course' %}"
+                               aria-label="{% translate 'Edit course' %}">
                                 <span class="material-symbols-outlined">edit</span>
                             </a>
 
                             <a href="{% url 'course_delete' course.pk %}"
                                class="action-button danger"
-                               title="Delete course"
-                               aria-label="Delete course">
+                               title="{% translate 'Delete course' %}"
+                               aria-label="{% translate 'Delete course' %}">
                                 <span class="material-symbols-outlined">delete</span>
                             </a>
                         </div>
@@ -79,10 +84,10 @@
                 <tr>
                     <td colspan="4" class="empty-state">
                         <span class="material-symbols-outlined">menu_book</span>
-                        <p>No courses found.</p>
+                        <p>{% translate "No courses found." %}</p>
                         <a href="{% url 'course_create' %}"
                            class="btn btn-primary btn-sm">
-                            Add New Course
+                            {% translate "Add New Course" %}
                         </a>
                     </td>
                 </tr>
@@ -90,7 +95,7 @@
 
                 <tr id="noCourseResults" hidden>
                     <td colspan="4" class="empty-state">
-                        No matching courses found.
+                        {% translate "No matching courses found." %}
                     </td>
                 </tr>
             </tbody>
@@ -98,7 +103,11 @@
     </div>
 
     <div class="table-footer" id="courseCount">
-        Showing {{ courses|length }} courses
+        {% blocktranslate trimmed count counter=courses|length %}
+        Showing {{ counter }} course
+        {% plural %}
+        Showing {{ counter }} courses
+        {% endblocktranslate %}
     </div>
 
 </div>
@@ -106,11 +115,13 @@
 {% endblock %}
 
 {% block extra_js %}
+{% blocktranslate asvar showing_filtered with visible="__VISIBLE__" total="__TOTAL__" %}Showing {{ visible }} of {{ total }} courses{% endblocktranslate %}
 <script>
 const search = document.getElementById("courseSearch");
 const rows = document.querySelectorAll(".course-row");
 const noResults = document.getElementById("noCourseResults");
 const count = document.getElementById("courseCount");
+const showingTemplate = "{{ showing_filtered|escapejs }}";
 
 search.addEventListener("input", function () {
     const query = this.value.toLowerCase().trim();
@@ -123,7 +134,9 @@ search.addEventListener("input", function () {
     });
 
     noResults.hidden = rows.length === 0 || visible > 0;
-    count.textContent = `Showing ${visible} of ${rows.length} courses`;
+    count.textContent = showingTemplate
+        .replace("__VISIBLE__", visible)
+        .replace("__TOTAL__", rows.length);
 });
 </script>
 {% endblock %}

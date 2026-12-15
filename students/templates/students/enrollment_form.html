@@ -1,8 +1,9 @@
 
 {% extends 'students/base.html' %}
+{% load i18n %}
 
-{% block title %}Enrollment Form{% endblock %}
-{% block breadcrumb %}Enrollments / Form{% endblock %}
+{% block title %}{% translate "Enrollment Form" %}{% endblock %}
+{% block breadcrumb %}{% translate "Enrollments" %} / {% translate "Form" %}{% endblock %}
 
 {% block content %}
 
@@ -10,17 +11,17 @@
     <div>
         <h1>
             {% if form.instance.pk %}
-                Edit Enrollment
+                {% translate "Edit Enrollment" %}
             {% else %}
-                Add New Enrollment
+                {% translate "Add New Enrollment" %}
             {% endif %}
         </h1>
-        <p>Register a student for an academic course.</p>
+        <p>{% translate "Register a student for an academic course." %}</p>
     </div>
 
     <a href="{% url 'enrollment_list' %}" class="btn btn-secondary">
         <span class="material-symbols-outlined">arrow_back</span>
-        Back to Enrollments
+        {% translate "Back to Enrollments" %}
     </a>
 </div>
 
@@ -28,9 +29,9 @@
 
     <div class="card-header">
         <div>
-            <h2>Enrollment Information</h2>
+            <h2>{% translate "Enrollment Information" %}</h2>
             <p class="form-description">
-                Select the student and the course for registration.
+                {% translate "Select the student and the course for registration." %}
             </p>
         </div>
 
@@ -59,11 +60,11 @@
 
                 {% if field.name == 'student' %}
                     <small class="helptext">
-                        Select the student to register.
+                        {% translate "Select the student to register." %}
                     </small>
                 {% elif field.name == 'course' %}
                     <small class="helptext">
-                        Select the academic course.
+                        {% translate "Select the academic course." %}
                     </small>
                 {% endif %}
 
@@ -80,11 +81,11 @@
         <div class="form-actions">
             <button type="submit" class="btn btn-primary">
                 <span class="material-symbols-outlined">save</span>
-                {% if form.instance.pk %}Save Changes{% else %}Create Enrollment{% endif %}
+                {% if form.instance.pk %}{% translate "Save Changes" %}{% else %}{% translate "Create Enrollment" %}{% endif %}
             </button>
 
             <a href="{% url 'enrollment_list' %}" class="btn btn-secondary">
-                Cancel
+                {% translate "Cancel" %}
             </a>
         </div>
     </form>
