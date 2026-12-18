@@ -601,9 +601,11 @@ def assessment_lo_list(request):
         )
 
     return render(request, 'students/assessment_lo_list.html', {
-        'mappings': mappings
+        'mappings': mappings,
+        'can_manage_mappings': has_role(
+            request.user, ADMIN, INSTRUCTOR
+        )
     })
-
 
 @role_required(ADMIN, INSTRUCTOR)
 def assessment_lo_create(request):
@@ -622,6 +624,65 @@ def assessment_lo_create(request):
         'form': form
     })
 
+@role_required(ADMIN, INSTRUCTOR)
+def assessment_lo_edit(request, pk):
+    mappings = AssessmentLearningOutcome.objects.all()
+
+    if (
+        has_role(request.user, INSTRUCTOR)
+        and not has_role(request.user, ADMIN)
+    ):
+        mappings = mappings.filter(
+            assessment__course__instructors=request.user,
+            learning_outcome__course__instructors=request.user
+        )
+
+    mapping = get_object_or_404(mappings, pk=pk)
+
+    if request.method == 'POST':
+        form = AssessmentLearningOutcomeForm(
+            request.POST,
+            instance=mapping
+        )
+    else:
+        form = AssessmentLearningOutcomeForm(instance=mapping)
+
+    restrict_assessment_lo_form(form, request.user)
+
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        return redirect('assessment_lo_list')
+
+    return render(request, 'students/assessment_lo_form.html', {
+        'form': form,
+        'is_edit': True
+    })
+
+
+@role_required(ADMIN, INSTRUCTOR)
+def assessment_lo_delete(request, pk):
+    mappings = AssessmentLearningOutcome.objects.all()
+
+    if (
+        has_role(request.user, INSTRUCTOR)
+        and not has_role(request.user, ADMIN)
+    ):
+        mappings = mappings.filter(
+            assessment__course__instructors=request.user,
+            learning_outcome__course__instructors=request.user
+        )
+
+    mapping = get_object_or_404(mappings, pk=pk)
+
+    if request.method == 'POST':
+        mapping.delete()
+        return redirect('assessment_lo_list')
+
+    return render(
+        request,
+        'students/assessment_lo_confirm_delete.html',
+        {'mapping': mapping}
+    )
 
 # --------------------------------------------------
 # Enrollment Views

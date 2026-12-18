@@ -82,7 +82,16 @@ path(
         views.assessment_lo_create,
         name='assessment_lo_create'
     ),
-
+path(
+    'assessment-lo/<int:pk>/edit/',
+    views.assessment_lo_edit,
+    name='assessment_lo_edit'
+),
+path(
+    'assessment-lo/<int:pk>/delete/',
+    views.assessment_lo_delete,
+    name='assessment_lo_delete'
+),
     path('lo-po/', views.lo_po_list, name='lo_po_list'),
     path('lo-po/add/', views.lo_po_create, name='lo_po_create'),
     path('lo-po/<int:pk>/edit/', views.lo_po_edit, name='lo_po_edit'),

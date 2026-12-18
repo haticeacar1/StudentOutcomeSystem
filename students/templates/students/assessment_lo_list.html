@@ -12,10 +12,12 @@
         <p>Connect course assessments with their corresponding learning outcomes.</p>
     </div>
 
+    {% if can_manage_mappings %}
     <a href="{% url 'assessment_lo_create' %}" class="btn btn-primary">
         <span class="material-symbols-outlined">add</span>
         Add Mapping
     </a>
+    {% endif %}
 </div>
 
 <div class="table-container">
@@ -44,6 +46,7 @@
                     <th>Assessment</th>
                     <th>Learning Outcome</th>
                     <th>Weight</th>
+                    <th>Actions</th>
                 </tr>
             </thead>
 
@@ -75,23 +78,42 @@
                     <td>
                         <strong>{{ mapping.weight|floatformat:2 }}</strong>
                     </td>
+
+                    <td>
+                        {% if can_manage_mappings %}
+                        <a href="{% url 'assessment_lo_edit' mapping.pk %}"
+                           class="btn btn-sm btn-primary">
+                            Edit
+                        </a>
+
+                        <a href="{% url 'assessment_lo_delete' mapping.pk %}"
+                           class="btn btn-sm btn-danger">
+                            Delete
+                        </a>
+                        {% else %}
+                        -
+                        {% endif %}
+                    </td>
                 </tr>
 
                 {% empty %}
                 <tr>
-                    <td colspan="4" class="empty-state">
+                    <td colspan="5" class="empty-state">
                         <span class="material-symbols-outlined">account_tree</span>
                         <p>No assessment–learning outcome mappings found.</p>
+
+                        {% if can_manage_mappings %}
                         <a href="{% url 'assessment_lo_create' %}"
                            class="btn btn-primary btn-sm">
                             Create First Mapping
                         </a>
+                        {% endif %}
                     </td>
                 </tr>
                 {% endfor %}
 
                 <tr id="noMappingResults" hidden>
-                    <td colspan="4" class="empty-state">
+                    <td colspan="5" class="empty-state">
                         No matching mappings found.
                     </td>
                 </tr>
