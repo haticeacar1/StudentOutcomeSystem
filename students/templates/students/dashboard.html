@@ -1,3 +1,4 @@
+
 {% extends 'students/base.html' %}
 
 {% block title %}Dashboard{% endblock %}
@@ -100,13 +101,13 @@
 
 </section>
 
-<h2 class="section-title">System volume</h2>
+<h2 class="section-title">System Volume</h2>
 
 <section class="module-grid analytics-grid">
 
     <div class="card chart-panel">
         <div class="card-header">
-            <h2>Recorded activity</h2>
+            <h2>Recorded Activity</h2>
             <span class="table-count">Counts from the current database</span>
         </div>
 
@@ -118,6 +119,7 @@
                 </div>
                 <small>Students</small>
             </div>
+
             <div class="volume-col">
                 <span class="volume-value">{{ course_count }}</span>
                 <div class="volume-track">
@@ -125,6 +127,7 @@
                 </div>
                 <small>Courses</small>
             </div>
+
             <div class="volume-col">
                 <span class="volume-value">{{ enrollment_count }}</span>
                 <div class="volume-track">
@@ -132,6 +135,7 @@
                 </div>
                 <small>Enrollments</small>
             </div>
+
             <div class="volume-col">
                 <span class="volume-value">{{ assessment_count }}</span>
                 <div class="volume-track">
@@ -139,6 +143,7 @@
                 </div>
                 <small>Assessments</small>
             </div>
+
             <div class="volume-col">
                 <span class="volume-value">{{ grade_count }}</span>
                 <div class="volume-track">
@@ -146,6 +151,7 @@
                 </div>
                 <small>Grades</small>
             </div>
+
             <div class="volume-col">
                 <span class="volume-value">{{ lo_count }}</span>
                 <div class="volume-track">
@@ -153,6 +159,7 @@
                 </div>
                 <small>LOs</small>
             </div>
+
             <div class="volume-col">
                 <span class="volume-value">{{ po_count }}</span>
                 <div class="volume-track">
@@ -165,20 +172,24 @@
 
     <div class="card chart-panel">
         <div class="card-header">
-            <h2>Outcome analytics</h2>
+            <h2>Outcome Analytics</h2>
             <span class="badge badge-blue">Reports</span>
         </div>
+
         <p class="empty-copy">
             Outcome scores are calculated on the report pages.
             This dashboard only shows recorded record counts.
         </p>
+
         <div class="future-chart-space">
             <span class="material-symbols-outlined">monitoring</span>
             <p>Open a report to view measured LO and PO results.</p>
+
             <div class="header-actions">
                 <a href="{% url 'performance_results' %}" class="btn btn-secondary btn-sm">
                     Student Performance
                 </a>
+
                 <a href="{% url 'course_po_report' %}" class="btn btn-secondary btn-sm">
                     Course PO Reports
                 </a>
@@ -198,8 +209,9 @@
         </div>
         <h3>Student Management</h3>
         <p>Manage student records and academic information.</p>
+
         <a href="{% url 'student_list' %}" class="btn btn-secondary">
-            Manage Students
+            {% if is_admin %}Manage Students{% else %}View Students{% endif %}
             <span class="material-symbols-outlined">arrow_forward</span>
         </a>
     </div>
@@ -210,8 +222,9 @@
         </div>
         <h3>Course Management</h3>
         <p>View and manage academic courses.</p>
+
         <a href="{% url 'course_list' %}" class="btn btn-secondary">
-            Manage Courses
+            {% if is_admin %}Manage Courses{% else %}View Courses{% endif %}
             <span class="material-symbols-outlined">arrow_forward</span>
         </a>
     </div>
@@ -222,8 +235,9 @@
         </div>
         <h3>Student Enrollments</h3>
         <p>Manage student course registrations.</p>
+
         <a href="{% url 'enrollment_list' %}" class="btn btn-secondary">
-            Manage Enrollments
+            {% if is_admin %}Manage Enrollments{% else %}View Enrollments{% endif %}
             <span class="material-symbols-outlined">arrow_forward</span>
         </a>
     </div>
@@ -240,8 +254,9 @@
         </div>
         <h3>Program Outcomes</h3>
         <p>Define and manage academic program outcomes.</p>
+
         <a href="{% url 'program_outcome_list' %}" class="btn btn-secondary">
-            Manage POs
+            {% if is_admin or is_department_head %}Manage POs{% else %}View POs{% endif %}
             <span class="material-symbols-outlined">arrow_forward</span>
         </a>
     </div>
@@ -252,8 +267,9 @@
         </div>
         <h3>Learning Outcomes</h3>
         <p>Manage course-specific learning objectives.</p>
+
         <a href="{% url 'learning_outcome_list' %}" class="btn btn-secondary">
-            Manage LOs
+            {% if is_admin or is_instructor %}Manage LOs{% else %}View LOs{% endif %}
             <span class="material-symbols-outlined">arrow_forward</span>
         </a>
     </div>
@@ -262,10 +278,11 @@
         <div class="stat-icon">
             <span class="material-symbols-outlined">account_tree</span>
         </div>
-        <h3>LO–PO Mapping</h3>
+        <h3>LO-PO Mapping</h3>
         <p>Connect learning outcomes with program outcomes using weighted mappings.</p>
+
         <a href="{% url 'lo_po_list' %}" class="btn btn-secondary">
-            Manage Mappings
+            {% if is_admin or is_department_head %}Manage Mappings{% else %}View Mappings{% endif %}
             <span class="material-symbols-outlined">arrow_forward</span>
         </a>
     </div>
@@ -282,8 +299,9 @@
         </div>
         <h3>Assessments</h3>
         <p>Manage examinations and course assessments.</p>
+
         <a href="{% url 'assessment_list' %}" class="btn btn-secondary">
-            Manage Assessments
+            {% if is_admin or is_department_head %}Manage Assessments{% else %}View Assessments{% endif %}
             <span class="material-symbols-outlined">arrow_forward</span>
         </a>
     </div>
@@ -292,10 +310,11 @@
         <div class="stat-icon">
             <span class="material-symbols-outlined">hub</span>
         </div>
-        <h3>Assessment–LO Mapping</h3>
+        <h3>Assessment-LO Mapping</h3>
         <p>Associate assessments with learning outcomes.</p>
+
         <a href="{% url 'assessment_lo_list' %}" class="btn btn-secondary">
-            Manage Mappings
+            {% if is_admin or is_instructor %}Manage Mappings{% else %}View Mappings{% endif %}
             <span class="material-symbols-outlined">arrow_forward</span>
         </a>
     </div>
@@ -306,8 +325,9 @@
         </div>
         <h3>Grade Management</h3>
         <p>Record and manage student assessment scores.</p>
+
         <a href="{% url 'grade_list' %}" class="btn btn-secondary">
-            Manage Grades
+            {% if is_admin or is_instructor %}Manage Grades{% else %}View Grades{% endif %}
             <span class="material-symbols-outlined">arrow_forward</span>
         </a>
     </div>
@@ -324,6 +344,7 @@
         </div>
         <h3>Student Performance</h3>
         <p>Review individual student learning and program outcome achievement.</p>
+
         <a href="{% url 'performance_results' %}" class="btn btn-primary">
             View Performance
             <span class="material-symbols-outlined">arrow_forward</span>
@@ -336,6 +357,7 @@
         </div>
         <h3>Course PO Achievement</h3>
         <p>Analyze program outcome achievement at the course level.</p>
+
         <a href="{% url 'course_po_report' %}" class="btn btn-primary">
             View Course Reports
             <span class="material-symbols-outlined">arrow_forward</span>
@@ -343,5 +365,25 @@
     </div>
 
 </section>
+
+<script>
+(function () {
+    const bars = document.querySelectorAll(".volume-col-bar");
+
+    const values = Array.from(bars).map(bar =>
+        Number(bar.dataset.barHeight) || 0
+    );
+
+    const maxValue = Math.max(...values, 0);
+
+    bars.forEach((bar, index) => {
+        const percentage = maxValue > 0
+            ? (values[index] / maxValue) * 100
+            : 0;
+
+        bar.style.height = percentage + "%";
+    });
+})();
+</script>
 
 {% endblock %}
