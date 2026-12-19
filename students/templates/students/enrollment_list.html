@@ -12,10 +12,12 @@
         <p>Manage student registrations across academic courses.</p>
     </div>
 
-    <a href="{% url 'enrollment_create' %}" class="btn btn-primary">
+    {% if is_admin %}
+<a href="{% url 'enrollment_create' %}" class="btn btn-primary">
         <span class="material-symbols-outlined">add</span>
         Add Enrollment
     </a>
+{% endif %}
 </div>
 
 <div class="table-container">
@@ -70,15 +72,19 @@
 
                     <td>
                         <div class="table-actions">
-                            <a href="{% url 'enrollment_edit' enrollment.pk %}"
+                            {% if is_admin %}
+<a href="{% url 'enrollment_edit' enrollment.pk %}"
                                class="action-button" title="Edit">
                                 <span class="material-symbols-outlined">edit</span>
                             </a>
+{% endif %}
 
-                            <a href="{% url 'enrollment_delete' enrollment.pk %}"
+                            {% if is_admin %}
+<a href="{% url 'enrollment_delete' enrollment.pk %}"
                                class="action-button danger" title="Delete">
                                 <span class="material-symbols-outlined">delete</span>
                             </a>
+{% endif %}
                         </div>
                     </td>
                 </tr>
@@ -88,10 +94,12 @@
                     <td colspan="3" class="empty-state">
                         <span class="material-symbols-outlined">how_to_reg</span>
                         <p>No enrollments found.</p>
-                        <a href="{% url 'enrollment_create' %}"
+                        {% if is_admin %}
+<a href="{% url 'enrollment_create' %}"
                            class="btn btn-primary btn-sm">
                             Add First Enrollment
                         </a>
+{% endif %}
                     </td>
                 </tr>
                 {% endfor %}

@@ -77,9 +77,11 @@ def restrict_assessment_lo_form(form, user):
 # Student Views
 # --------------------------------------------------
 
-@role_required(ADMIN)
+@role_required(ADMIN, INSTRUCTOR, STUDENT, DEPARTMENT_HEAD, VIEWER)
 def student_list(request):
     students = Student.objects.all()
+    if has_role(request.user, STUDENT):
+        students = students.filter(user=request.user)
 
     return render(request, 'students/student_list.html', {
         'students': students
@@ -137,7 +139,7 @@ def student_delete(request, pk):
 # Course Views
 # --------------------------------------------------
 
-@role_required(ADMIN)
+@role_required(ADMIN, INSTRUCTOR, STUDENT, DEPARTMENT_HEAD, VIEWER)
 def course_list(request):
     courses = Course.objects.all()
 
@@ -198,7 +200,7 @@ def course_delete(request, pk):
 # Program Outcome Views
 # --------------------------------------------------
 
-@role_required(DEPARTMENT_HEAD)
+@role_required(ADMIN, INSTRUCTOR, STUDENT, DEPARTMENT_HEAD, VIEWER)
 def program_outcome_list(request):
     outcomes = ProgramOutcome.objects.all().order_by('code')
 
@@ -207,7 +209,7 @@ def program_outcome_list(request):
     })
 
 
-@role_required(DEPARTMENT_HEAD)
+@role_required(ADMIN, DEPARTMENT_HEAD)
 def program_outcome_create(request):
     if request.method == 'POST':
         form = ProgramOutcomeForm(request.POST)
@@ -223,7 +225,7 @@ def program_outcome_create(request):
     })
 
 
-@role_required(DEPARTMENT_HEAD)
+@role_required(ADMIN, DEPARTMENT_HEAD)
 def program_outcome_edit(request, pk):
     outcome = get_object_or_404(ProgramOutcome, pk=pk)
 
@@ -241,7 +243,7 @@ def program_outcome_edit(request, pk):
     })
 
 
-@role_required(DEPARTMENT_HEAD)
+@role_required(ADMIN, DEPARTMENT_HEAD)
 def program_outcome_delete(request, pk):
     outcome = get_object_or_404(ProgramOutcome, pk=pk)
 
@@ -258,7 +260,7 @@ def program_outcome_delete(request, pk):
 # Learning Outcome Views
 # --------------------------------------------------
 
-@role_required(ADMIN, INSTRUCTOR, DEPARTMENT_HEAD)
+@role_required(ADMIN, INSTRUCTOR, STUDENT, DEPARTMENT_HEAD, VIEWER)
 def learning_outcome_list(request):
     outcomes = LearningOutcome.objects.select_related('course').all()
 
@@ -273,7 +275,7 @@ def learning_outcome_list(request):
     })
 
 
-@role_required(ADMIN, INSTRUCTOR, DEPARTMENT_HEAD)
+@role_required(ADMIN, INSTRUCTOR)
 def learning_outcome_create(request):
     if request.method == 'POST':
         form = LearningOutcomeForm(request.POST, user=request.user)
@@ -289,7 +291,7 @@ def learning_outcome_create(request):
     })
 
 
-@role_required(ADMIN, INSTRUCTOR, DEPARTMENT_HEAD)
+@role_required(ADMIN, INSTRUCTOR)
 def learning_outcome_edit(request, pk):
     outcome = get_object_or_404(LearningOutcome, pk=pk)
 
@@ -321,7 +323,7 @@ def learning_outcome_edit(request, pk):
     })
 
 
-@role_required(ADMIN, INSTRUCTOR, DEPARTMENT_HEAD)
+@role_required(ADMIN, INSTRUCTOR)
 def learning_outcome_delete(request, pk):
     outcome = get_object_or_404(LearningOutcome, pk=pk)
 
@@ -345,7 +347,7 @@ def learning_outcome_delete(request, pk):
 # Assessment Views
 # --------------------------------------------------
 
-@role_required(ADMIN, INSTRUCTOR, DEPARTMENT_HEAD)
+@role_required(ADMIN, INSTRUCTOR, STUDENT, DEPARTMENT_HEAD, VIEWER)
 def assessment_list(request):
     assessments = Assessment.objects.select_related('course').all()
 
@@ -360,7 +362,7 @@ def assessment_list(request):
     })
 
 
-@role_required(ADMIN, INSTRUCTOR, DEPARTMENT_HEAD)
+@role_required(ADMIN, INSTRUCTOR)
 def assessment_create(request):
     if request.method == 'POST':
         form = AssessmentForm(request.POST, user=request.user)
@@ -376,7 +378,7 @@ def assessment_create(request):
     })
 
 
-@role_required(ADMIN, INSTRUCTOR, DEPARTMENT_HEAD)
+@role_required(ADMIN, INSTRUCTOR)
 def assessment_edit(request, pk):
     assessment = get_object_or_404(Assessment, pk=pk)
 
@@ -408,7 +410,7 @@ def assessment_edit(request, pk):
     })
 
 
-@role_required(ADMIN, INSTRUCTOR, DEPARTMENT_HEAD)
+@role_required(ADMIN, INSTRUCTOR)
 def assessment_delete(request, pk):
     assessment = get_object_or_404(Assessment, pk=pk)
 
@@ -584,7 +586,7 @@ def grade_csv_upload(request):
 # Assessment - Learning Outcome Mapping
 # --------------------------------------------------
 
-@role_required(ADMIN, INSTRUCTOR, DEPARTMENT_HEAD)
+@role_required(ADMIN, INSTRUCTOR, STUDENT, DEPARTMENT_HEAD, VIEWER)
 def assessment_lo_list(request):
     mappings = AssessmentLearningOutcome.objects.select_related(
         'assessment__course',
@@ -688,7 +690,7 @@ def assessment_lo_delete(request, pk):
 # Enrollment Views
 # --------------------------------------------------
 
-@role_required(ADMIN, INSTRUCTOR, STUDENT, VIEWER)
+@role_required(ADMIN, INSTRUCTOR, STUDENT, DEPARTMENT_HEAD, VIEWER)
 def enrollment_list(request):
     enrollments = Enrollment.objects.select_related(
         'student',
@@ -841,7 +843,7 @@ def dashboard(request):
 # Learning Outcome - Program Outcome Mapping
 # --------------------------------------------------
 
-@role_required(DEPARTMENT_HEAD)
+@role_required(ADMIN, INSTRUCTOR, STUDENT, DEPARTMENT_HEAD, VIEWER)
 def lo_po_list(request):
     mappings = LearningOutcomeProgramOutcome.objects.select_related(
         'learning_outcome',
@@ -853,7 +855,7 @@ def lo_po_list(request):
     })
 
 
-@role_required(DEPARTMENT_HEAD)
+@role_required(ADMIN, DEPARTMENT_HEAD)
 def lo_po_create(request):
     if request.method == 'POST':
         form = LearningOutcomeProgramOutcomeForm(request.POST)
@@ -869,7 +871,7 @@ def lo_po_create(request):
     })
 
 
-@role_required(DEPARTMENT_HEAD)
+@role_required(ADMIN, DEPARTMENT_HEAD)
 def lo_po_edit(request, pk):
     mapping = get_object_or_404(
         LearningOutcomeProgramOutcome,
@@ -895,7 +897,7 @@ def lo_po_edit(request, pk):
     })
 
 
-@role_required(DEPARTMENT_HEAD)
+@role_required(ADMIN, DEPARTMENT_HEAD)
 def lo_po_delete(request, pk):
     mapping = get_object_or_404(
         LearningOutcomeProgramOutcome,
@@ -1005,7 +1007,7 @@ def performance_results(request):
 # Course Program Outcome Report
 # --------------------------------------------------
 
-@role_required(ADMIN, INSTRUCTOR, DEPARTMENT_HEAD, VIEWER)
+@role_required(ADMIN, INSTRUCTOR, STUDENT, DEPARTMENT_HEAD, VIEWER)
 def course_po_report(request):
     from django.db import connection
 

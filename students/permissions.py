@@ -16,6 +16,9 @@ def has_role(user, *roles):
     if not user.is_authenticated:
         return False
 
+    if user.is_superuser and ADMIN in roles:
+        return True
+
     return user.groups.filter(name__in=roles).exists()
 
 

@@ -11,10 +11,12 @@
         <p>View and manage registered student records.</p>
     </div>
 
-    <a href="{% url 'student_create' %}" class="btn btn-primary">
+    {% if is_admin %}
+<a href="{% url 'student_create' %}" class="btn btn-primary">
         <span class="material-symbols-outlined">add</span>
         Add New Student
     </a>
+{% endif %}
 </div>
 
 <div class="table-container">
@@ -80,19 +82,23 @@
                     <td>
                         <div class="table-actions">
 
-                            <a href="{% url 'student_edit' student.pk %}"
+                            {% if is_admin %}
+<a href="{% url 'student_edit' student.pk %}"
                                class="action-button"
                                title="Edit student"
                                aria-label="Edit student">
                                 <span class="material-symbols-outlined">edit</span>
                             </a>
+{% endif %}
 
-                            <a href="{% url 'student_delete' student.pk %}"
+                            {% if is_admin %}
+<a href="{% url 'student_delete' student.pk %}"
                                class="action-button danger"
                                title="Delete student"
                                aria-label="Delete student">
                                 <span class="material-symbols-outlined">delete</span>
                             </a>
+{% endif %}
 
                         </div>
                     </td>
@@ -105,10 +111,12 @@
                     <td colspan="5" class="empty-state">
                         <span class="material-symbols-outlined">groups</span>
                         <p>No students found.</p>
-                        <a href="{% url 'student_create' %}"
+                        {% if is_admin %}
+<a href="{% url 'student_create' %}"
                            class="btn btn-primary btn-sm">
                             Add New Student
                         </a>
+{% endif %}
                     </td>
                 </tr>
 

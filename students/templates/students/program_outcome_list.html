@@ -12,10 +12,12 @@
         <p>Define and manage the expected competencies of academic programs.</p>
     </div>
 
-    <a href="{% url 'program_outcome_create' %}" class="btn btn-primary">
+    {% if is_admin or is_department_head %}
+<a href="{% url 'program_outcome_create' %}" class="btn btn-primary">
         <span class="material-symbols-outlined">add</span>
         Add Program Outcome
     </a>
+{% endif %}
 </div>
 
 <div class="table-container">
@@ -55,15 +57,19 @@
 
                     <td>
                         <div class="table-actions">
-                            <a href="{% url 'program_outcome_edit' outcome.pk %}"
+                            {% if is_admin or is_department_head %}
+<a href="{% url 'program_outcome_edit' outcome.pk %}"
                                class="action-button" title="Edit">
                                 <span class="material-symbols-outlined">edit</span>
                             </a>
+{% endif %}
 
-                            <a href="{% url 'program_outcome_delete' outcome.pk %}"
+                            {% if is_admin or is_department_head %}
+<a href="{% url 'program_outcome_delete' outcome.pk %}"
                                class="action-button danger" title="Delete">
                                 <span class="material-symbols-outlined">delete</span>
                             </a>
+{% endif %}
                         </div>
                     </td>
                 </tr>
@@ -73,10 +79,12 @@
                     <td colspan="3" class="empty-state">
                         <span class="material-symbols-outlined">flag</span>
                         <p>No program outcomes found.</p>
-                        <a href="{% url 'program_outcome_create' %}"
+                        {% if is_admin or is_department_head %}
+<a href="{% url 'program_outcome_create' %}"
                            class="btn btn-primary btn-sm">
                             Add First Outcome
                         </a>
+{% endif %}
                     </td>
                 </tr>
                 {% endfor %}

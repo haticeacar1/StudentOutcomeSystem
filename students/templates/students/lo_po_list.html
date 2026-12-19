@@ -12,10 +12,12 @@
         <p>Define relationships between course learning outcomes and program outcomes.</p>
     </div>
 
-    <a href="{% url 'lo_po_create' %}" class="btn btn-primary">
+    {% if is_admin or is_department_head %}
+<a href="{% url 'lo_po_create' %}" class="btn btn-primary">
         <span class="material-symbols-outlined">add</span>
         Add New Mapping
     </a>
+{% endif %}
 </div>
 
 <div class="table-container">
@@ -74,15 +76,19 @@
 
                     <td>
                         <div class="table-actions">
-                            <a href="{% url 'lo_po_edit' mapping.pk %}"
+                            {% if is_admin or is_department_head %}
+<a href="{% url 'lo_po_edit' mapping.pk %}"
                                class="action-button" title="Edit">
                                 <span class="material-symbols-outlined">edit</span>
                             </a>
+{% endif %}
 
-                            <a href="{% url 'lo_po_delete' mapping.pk %}"
+                            {% if is_admin or is_department_head %}
+<a href="{% url 'lo_po_delete' mapping.pk %}"
                                class="action-button danger" title="Delete">
                                 <span class="material-symbols-outlined">delete</span>
                             </a>
+{% endif %}
                         </div>
                     </td>
                 </tr>
@@ -92,10 +98,12 @@
                     <td colspan="4" class="empty-state">
                         <span class="material-symbols-outlined">account_tree</span>
                         <p>No LO–PO mappings found.</p>
-                        <a href="{% url 'lo_po_create' %}"
+                        {% if is_admin or is_department_head %}
+<a href="{% url 'lo_po_create' %}"
                            class="btn btn-primary btn-sm">
                             Create First Mapping
                         </a>
+{% endif %}
                     </td>
                 </tr>
                 {% endfor %}

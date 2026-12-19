@@ -12,10 +12,12 @@
         <p>View and manage registered academic courses.</p>
     </div>
 
-    <a href="{% url 'course_create' %}" class="btn btn-primary">
+    {% if is_admin %}
+<a href="{% url 'course_create' %}" class="btn btn-primary">
         <span class="material-symbols-outlined">add</span>
         Add New Course
     </a>
+{% endif %}
 </div>
 
 <div class="table-container">
@@ -59,19 +61,23 @@
                     <td>{{ course.semester }}</td>
                                         <td>
                         <div class="table-actions">
-                            <a href="{% url 'course_edit' course.pk %}"
+                            {% if is_admin %}
+<a href="{% url 'course_edit' course.pk %}"
                                class="action-button"
                                title="Edit course"
                                aria-label="Edit course">
                                 <span class="material-symbols-outlined">edit</span>
                             </a>
+{% endif %}
 
-                            <a href="{% url 'course_delete' course.pk %}"
+                            {% if is_admin %}
+<a href="{% url 'course_delete' course.pk %}"
                                class="action-button danger"
                                title="Delete course"
                                aria-label="Delete course">
                                 <span class="material-symbols-outlined">delete</span>
                             </a>
+{% endif %}
                         </div>
                     </td>
                 </tr>
@@ -80,10 +86,12 @@
                     <td colspan="4" class="empty-state">
                         <span class="material-symbols-outlined">menu_book</span>
                         <p>No courses found.</p>
-                        <a href="{% url 'course_create' %}"
+                        {% if is_admin %}
+<a href="{% url 'course_create' %}"
                            class="btn btn-primary btn-sm">
                             Add New Course
                         </a>
+{% endif %}
                     </td>
                 </tr>
                 {% endfor %}

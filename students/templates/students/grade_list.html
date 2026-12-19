@@ -13,10 +13,12 @@
     </div>
 
     <div class="header-actions">
-        <a href="{% url 'grade_create' %}" class="btn btn-primary">
+        {% if is_admin or is_instructor %}
+<a href="{% url 'grade_create' %}" class="btn btn-primary">
             <span class="material-symbols-outlined">add</span>
             Add Grade
         </a>
+{% endif %}
     </div>
 </div>
 
@@ -42,10 +44,12 @@
             Choose an assessment and upload a file with student_number
             and score columns. If any row has a problem, no grades are saved.
         </p>
-                <a href="{% url 'grade_csv_upload' %}" class="btn btn-primary">
+                {% if is_admin or is_instructor %}
+<a href="{% url 'grade_csv_upload' %}" class="btn btn-primary">
             <span class="material-symbols-outlined">upload</span>
             Import CSV
         </a>
+{% endif %}
                 <small>Supported format: .csv &middot; Columns: student_number, score</small>
     </div>
 </div>
@@ -108,15 +112,19 @@
 
                     <td>
                         <div class="table-actions">
-                            <a href="{% url 'grade_edit' grade.pk %}"
+                            {% if is_admin or is_instructor %}
+<a href="{% url 'grade_edit' grade.pk %}"
                                class="action-button" title="Edit">
                                 <span class="material-symbols-outlined">edit</span>
                             </a>
+{% endif %}
 
-                            <a href="{% url 'grade_delete' grade.pk %}"
+                            {% if is_admin or is_instructor %}
+<a href="{% url 'grade_delete' grade.pk %}"
                                class="action-button danger" title="Delete">
                                 <span class="material-symbols-outlined">delete</span>
                             </a>
+{% endif %}
                         </div>
                     </td>
                 </tr>
@@ -126,10 +134,12 @@
                     <td colspan="5" class="empty-state">
                         <span class="material-symbols-outlined">grade</span>
                         <p>No grades found.</p>
-                        <a href="{% url 'grade_create' %}"
+                        {% if is_admin or is_instructor %}
+<a href="{% url 'grade_create' %}"
                            class="btn btn-primary btn-sm">
                             Add First Grade
                         </a>
+{% endif %}
                     </td>
                 </tr>
                 {% endfor %}

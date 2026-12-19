@@ -11,10 +11,12 @@
         <p>Manage examinations and course assessments.</p>
     </div>
 
-    <a href="{% url 'assessment_create' %}" class="btn btn-primary">
+    {% if is_admin or is_instructor %}
+<a href="{% url 'assessment_create' %}" class="btn btn-primary">
         <span class="material-symbols-outlined">add</span>
         Add New Assessment
     </a>
+{% endif %}
 </div>
 
 <div class="table-container">
@@ -64,15 +66,19 @@
 
                     <td>
                         <div class="table-actions">
-                            <a href="{% url 'assessment_edit' assessment.pk %}"
+                            {% if is_admin or is_instructor %}
+<a href="{% url 'assessment_edit' assessment.pk %}"
                                class="action-button" title="Edit">
                                 <span class="material-symbols-outlined">edit</span>
                             </a>
+{% endif %}
 
-                            <a href="{% url 'assessment_delete' assessment.pk %}"
+                            {% if is_admin or is_instructor %}
+<a href="{% url 'assessment_delete' assessment.pk %}"
                                class="action-button danger" title="Delete">
                                 <span class="material-symbols-outlined">delete</span>
                             </a>
+{% endif %}
                         </div>
                     </td>
                 </tr>
@@ -82,10 +88,12 @@
                     <td colspan="4" class="empty-state">
                         <span class="material-symbols-outlined">assignment</span>
                         <p>No assessments found.</p>
-                        <a href="{% url 'assessment_create' %}"
+                        {% if is_admin or is_instructor %}
+<a href="{% url 'assessment_create' %}"
                            class="btn btn-primary btn-sm">
                             Add First Assessment
                         </a>
+{% endif %}
                     </td>
                 </tr>
                 {% endfor %}
