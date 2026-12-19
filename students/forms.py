@@ -13,10 +13,12 @@ from .models import (
     LearningOutcomeProgramOutcome
 )
 
+
 class StudentForm(forms.ModelForm):
     class Meta:
         model = Student
         fields = [
+            'user',
             'student_number',
             'first_name',
             'last_name',

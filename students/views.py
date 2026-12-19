@@ -143,10 +143,14 @@ def student_delete(request, pk):
 def course_list(request):
     courses = Course.objects.all()
 
+    if has_role(request.user, STUDENT):
+        courses = courses.filter(
+            enrollment__student__user=request.user
+        ).distinct()
+
     return render(request, 'students/course_list.html', {
         'courses': courses
     })
-
 
 @role_required(ADMIN)
 def course_create(request):
