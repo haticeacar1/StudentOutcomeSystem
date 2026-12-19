@@ -1,6 +1,7 @@
 
 from django.shortcuts import render, redirect, get_object_or_404
 from django.db import transaction
+from django.db.models import Sum
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 
@@ -355,18 +356,26 @@ def learning_outcome_delete(request, pk):
 def assessment_list(request):
     assessments = Assessment.objects.select_related('course').all()
 
+    course_totals = Course.objects.annotate(
+        total_weight=Sum('assessment__weight')
+    ).filter(
+        total_weight__isnull=False
+    ).order_by('course_code')
+
     if (
         has_role(request.user, INSTRUCTOR)
         and not has_role(request.user, ADMIN, DEPARTMENT_HEAD)
     ):
         assessments = assessments.filter(course__instructors=request.user)
+        course_totals = course_totals.filter(instructors=request.user)
 
     return render(request, 'students/assessment_list.html', {
-        'assessments': assessments
+        'assessments': assessments,
+        'course_totals': course_totals,
     })
 
 
-@role_required(ADMIN, INSTRUCTOR)
+@role_required(ADMIN, DEPARTMENT_HEAD)
 def assessment_create(request):
     if request.method == 'POST':
         form = AssessmentForm(request.POST, user=request.user)
@@ -382,7 +391,7 @@ def assessment_create(request):
     })
 
 
-@role_required(ADMIN, INSTRUCTOR)
+@role_required(ADMIN, DEPARTMENT_HEAD)
 def assessment_edit(request, pk):
     assessment = get_object_or_404(Assessment, pk=pk)
 
@@ -414,7 +423,7 @@ def assessment_edit(request, pk):
     })
 
 
-@role_required(ADMIN, INSTRUCTOR)
+@role_required(ADMIN, DEPARTMENT_HEAD)
 def assessment_delete(request, pk):
     assessment = get_object_or_404(Assessment, pk=pk)
 
