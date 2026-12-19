@@ -1,3 +1,4 @@
+
 {% extends 'students/base.html' %}
 {% load i18n %}
 
@@ -12,10 +13,12 @@
         <p>{% translate "View and manage registered student records." %}</p>
     </div>
 
-    <a href="{% url 'student_create' %}" class="btn btn-primary">
-        <span class="material-symbols-outlined">add</span>
-        {% translate "Add New Student" %}
-    </a>
+    {% if is_admin %}
+        <a href="{% url 'student_create' %}" class="btn btn-primary">
+            <span class="material-symbols-outlined">add</span>
+            {% translate "Add New Student" %}
+        </a>
+    {% endif %}
 </div>
 
 <div class="table-container">
@@ -85,19 +88,23 @@
                     <td>
                         <div class="table-actions">
 
-                            <a href="{% url 'student_edit' student.pk %}"
-                               class="action-button"
-                               title="{% translate 'Edit student' %}"
-                               aria-label="{% translate 'Edit student' %}">
-                                <span class="material-symbols-outlined">edit</span>
-                            </a>
+                            {% if is_admin %}
+                                <a href="{% url 'student_edit' student.pk %}"
+                                   class="action-button"
+                                   title="{% translate 'Edit student' %}"
+                                   aria-label="{% translate 'Edit student' %}">
+                                    <span class="material-symbols-outlined">edit</span>
+                                </a>
+                            {% endif %}
 
-                            <a href="{% url 'student_delete' student.pk %}"
-                               class="action-button danger"
-                               title="{% translate 'Delete student' %}"
-                               aria-label="{% translate 'Delete student' %}">
-                                <span class="material-symbols-outlined">delete</span>
-                            </a>
+                            {% if is_admin %}
+                                <a href="{% url 'student_delete' student.pk %}"
+                                   class="action-button danger"
+                                   title="{% translate 'Delete student' %}"
+                                   aria-label="{% translate 'Delete student' %}">
+                                    <span class="material-symbols-outlined">delete</span>
+                                </a>
+                            {% endif %}
 
                         </div>
                     </td>
@@ -110,10 +117,13 @@
                     <td colspan="5" class="empty-state">
                         <span class="material-symbols-outlined">groups</span>
                         <p>{% translate "No students found." %}</p>
-                        <a href="{% url 'student_create' %}"
-                           class="btn btn-primary btn-sm">
-                            {% translate "Add New Student" %}
-                        </a>
+
+                        {% if is_admin %}
+                            <a href="{% url 'student_create' %}"
+                               class="btn btn-primary btn-sm">
+                                {% translate "Add New Student" %}
+                            </a>
+                        {% endif %}
                     </td>
                 </tr>
 

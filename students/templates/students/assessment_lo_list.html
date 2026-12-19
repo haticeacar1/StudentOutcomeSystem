@@ -2,25 +2,26 @@
 {% extends 'students/base.html' %}
 {% load i18n %}
 
-{% block title %}{% translate "Assessment–LO Mapping" %}{% endblock %}
-{% block breadcrumb %}{% translate "Assessments & Grades" %} / {% translate "Assessment–LO Mapping" %}{% endblock %}
+{% block title %}{% translate "Assessment-LO Mapping" %}{% endblock %}
+{% block breadcrumb %}{% translate "Assessments & Grades" %} / {% translate "Assessment-LO Mapping" %}{% endblock %}
 
 {% block content %}
 
 <div class="page-header">
     <div>
-        <h1>{% translate "Assessment–LO Mapping" %}</h1>
+        <h1>{% translate "Assessment-LO Mapping" %}</h1>
         <p>{% translate "Connect course assessments with their corresponding learning outcomes." %}</p>
     </div>
 
+    {% if can_manage_mappings %}
     <a href="{% url 'assessment_lo_create' %}" class="btn btn-primary">
         <span class="material-symbols-outlined">add</span>
         {% translate "Add Mapping" %}
     </a>
+    {% endif %}
 </div>
 
 <div class="table-container">
-
     <div class="table-toolbar">
         <div>
             <h2>{% translate "All Mappings" %}</h2>
@@ -49,6 +50,7 @@
                     <th>{% translate "Assessment" %}</th>
                     <th>{% translate "Learning Outcome" %}</th>
                     <th>{% translate "Weight" %}</th>
+                    <th>{% translate "Actions" %}</th>
                 </tr>
             </thead>
 
@@ -80,23 +82,42 @@
                     <td>
                         <strong>{{ mapping.weight|floatformat:2 }}</strong>
                     </td>
+
+                    <td>
+                        {% if can_manage_mappings %}
+                        <a href="{% url 'assessment_lo_edit' mapping.pk %}"
+                           class="btn btn-sm btn-primary">
+                            {% translate "Edit" %}
+                        </a>
+
+                        <a href="{% url 'assessment_lo_delete' mapping.pk %}"
+                           class="btn btn-sm btn-danger">
+                            {% translate "Delete" %}
+                        </a>
+                        {% else %}
+                        -
+                        {% endif %}
+                    </td>
                 </tr>
 
                 {% empty %}
                 <tr>
-                    <td colspan="4" class="empty-state">
+                    <td colspan="5" class="empty-state">
                         <span class="material-symbols-outlined">account_tree</span>
-                        <p>{% translate "No assessment–learning outcome mappings found." %}</p>
+                        <p>{% translate "No assessment-learning outcome mappings found." %}</p>
+
+                        {% if can_manage_mappings %}
                         <a href="{% url 'assessment_lo_create' %}"
                            class="btn btn-primary btn-sm">
                             {% translate "Create First Mapping" %}
                         </a>
+                        {% endif %}
                     </td>
                 </tr>
                 {% endfor %}
 
                 <tr id="noMappingResults" hidden>
-                    <td colspan="4" class="empty-state">
+                    <td colspan="5" class="empty-state">
                         {% translate "No matching mappings found." %}
                     </td>
                 </tr>
@@ -111,7 +132,6 @@
         Showing {{ counter }} mappings
         {% endblocktranslate %}
     </div>
-
 </div>
 
 {% endblock %}

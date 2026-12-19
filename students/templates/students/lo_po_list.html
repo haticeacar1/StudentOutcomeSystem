@@ -2,25 +2,26 @@
 {% extends 'students/base.html' %}
 {% load i18n %}
 
-{% block title %}{% translate "LO–PO Mapping" %}{% endblock %}
-{% block breadcrumb %}{% translate "Outcome Management" %} / {% translate "LO–PO Mapping" %}{% endblock %}
+{% block title %}{% translate "LO-PO Mapping" %}{% endblock %}
+{% block breadcrumb %}{% translate "Outcome Management" %} / {% translate "LO-PO Mapping" %}{% endblock %}
 
 {% block content %}
 
 <div class="page-header">
     <div>
-        <h1>{% translate "Learning Outcome – Program Outcome Mapping" %}</h1>
+        <h1>{% translate "Learning Outcome - Program Outcome Mapping" %}</h1>
         <p>{% translate "Define relationships between course learning outcomes and program outcomes." %}</p>
     </div>
 
+    {% if is_admin or is_department_head %}
     <a href="{% url 'lo_po_create' %}" class="btn btn-primary">
         <span class="material-symbols-outlined">add</span>
         {% translate "Add New Mapping" %}
     </a>
+    {% endif %}
 </div>
 
 <div class="table-container">
-
     <div class="table-toolbar">
         <div>
             <h2>{% translate "All Outcome Mappings" %}</h2>
@@ -79,15 +80,19 @@
 
                     <td>
                         <div class="table-actions">
+                            {% if is_admin or is_department_head %}
                             <a href="{% url 'lo_po_edit' mapping.pk %}"
-                               class="action-button" title="{% translate 'Edit' %}">
+                               class="action-button"
+                               title="{% translate 'Edit' %}">
                                 <span class="material-symbols-outlined">edit</span>
                             </a>
 
                             <a href="{% url 'lo_po_delete' mapping.pk %}"
-                               class="action-button danger" title="{% translate 'Delete' %}">
+                               class="action-button danger"
+                               title="{% translate 'Delete' %}">
                                 <span class="material-symbols-outlined">delete</span>
                             </a>
+                            {% endif %}
                         </div>
                     </td>
                 </tr>
@@ -96,11 +101,14 @@
                 <tr>
                     <td colspan="4" class="empty-state">
                         <span class="material-symbols-outlined">account_tree</span>
-                        <p>{% translate "No LO–PO mappings found." %}</p>
+                        <p>{% translate "No LO-PO mappings found." %}</p>
+
+                        {% if is_admin or is_department_head %}
                         <a href="{% url 'lo_po_create' %}"
                            class="btn btn-primary btn-sm">
                             {% translate "Create First Mapping" %}
                         </a>
+                        {% endif %}
                     </td>
                 </tr>
                 {% endfor %}
@@ -121,7 +129,6 @@
         Showing {{ counter }} mappings
         {% endblocktranslate %}
     </div>
-
 </div>
 
 {% endblock %}

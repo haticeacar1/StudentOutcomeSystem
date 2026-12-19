@@ -1,3 +1,4 @@
+
 {% extends 'students/base.html' %}
 {% load i18n %}
 
@@ -12,14 +13,66 @@
         <p>{% translate "Manage examinations and course assessments." %}</p>
     </div>
 
+    {% if is_admin or is_department_head %}
     <a href="{% url 'assessment_create' %}" class="btn btn-primary">
         <span class="material-symbols-outlined">add</span>
         {% translate "Add New Assessment" %}
     </a>
+    {% endif %}
+</div>
+
+<div class="table-container" style="margin-bottom: 24px;">
+    <div class="table-toolbar">
+        <div>
+            <h2>{% translate "Course Assessment Weight Summary" %}</h2>
+            <span class="table-count">
+                {% translate "Assessment weights should total 100% for each course." %}
+            </span>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>{% translate "Course" %}</th>
+                    <th>{% translate "Total Weight" %}</th>
+                    <th>{% translate "Status" %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for course in course_totals %}
+                <tr>
+                    <td>
+                        <strong>{{ course.course_code }}</strong>
+                        <div class="table-secondary-text">
+                            {{ course.course_name }}
+                        </div>
+                    </td>
+                    <td>{{ course.total_weight|floatformat:2 }}%</td>
+                    <td>
+                        {% if course.total_weight >= 99.99 and course.total_weight <= 100.01 %}
+                            <span class="badge badge-green">{% translate "Complete" %}</span>
+                        {% elif course.total_weight > 100.01 %}
+                            <span class="badge badge-red">{% translate "Over 100%" %}</span>
+                        {% else %}
+                            <span class="badge badge-blue">{% translate "Incomplete" %}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3" class="empty-state">
+                        {% translate "No course assessment weights recorded yet." %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 </div>
 
 <div class="table-container">
-
     <div class="table-toolbar">
         <div>
             <h2>{% translate "All Assessments" %}</h2>
@@ -69,15 +122,19 @@
 
                     <td>
                         <div class="table-actions">
+                            {% if is_admin or is_department_head %}
                             <a href="{% url 'assessment_edit' assessment.pk %}"
-                               class="action-button" title="{% translate 'Edit' %}">
+                               class="action-button"
+                               title="{% translate 'Edit' %}">
                                 <span class="material-symbols-outlined">edit</span>
                             </a>
 
                             <a href="{% url 'assessment_delete' assessment.pk %}"
-                               class="action-button danger" title="{% translate 'Delete' %}">
+                               class="action-button danger"
+                               title="{% translate 'Delete' %}">
                                 <span class="material-symbols-outlined">delete</span>
                             </a>
+                            {% endif %}
                         </div>
                     </td>
                 </tr>
@@ -87,10 +144,13 @@
                     <td colspan="4" class="empty-state">
                         <span class="material-symbols-outlined">assignment</span>
                         <p>{% translate "No assessments found." %}</p>
+
+                        {% if is_admin or is_department_head %}
                         <a href="{% url 'assessment_create' %}"
                            class="btn btn-primary btn-sm">
                             {% translate "Add First Assessment" %}
                         </a>
+                        {% endif %}
                     </td>
                 </tr>
                 {% endfor %}
@@ -111,7 +171,6 @@
         Showing {{ counter }} assessments
         {% endblocktranslate %}
     </div>
-
 </div>
 
 {% endblock %}

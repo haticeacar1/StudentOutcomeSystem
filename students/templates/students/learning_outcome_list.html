@@ -13,14 +13,15 @@
         <p>{% translate "Manage course-specific learning outcomes and objectives." %}</p>
     </div>
 
+    {% if is_admin or is_instructor %}
     <a href="{% url 'learning_outcome_create' %}" class="btn btn-primary">
         <span class="material-symbols-outlined">add</span>
         {% translate "Add Learning Outcome" %}
     </a>
+    {% endif %}
 </div>
 
 <div class="table-container">
-
     <div class="table-toolbar">
         <div>
             <h2>{% translate "All Learning Outcomes" %}</h2>
@@ -72,15 +73,19 @@
 
                     <td>
                         <div class="table-actions">
+                            {% if is_admin or is_instructor %}
                             <a href="{% url 'learning_outcome_edit' outcome.pk %}"
-                               class="action-button" title="{% translate 'Edit' %}">
+                               class="action-button"
+                               title="{% translate 'Edit' %}">
                                 <span class="material-symbols-outlined">edit</span>
                             </a>
 
                             <a href="{% url 'learning_outcome_delete' outcome.pk %}"
-                               class="action-button danger" title="{% translate 'Delete' %}">
+                               class="action-button danger"
+                               title="{% translate 'Delete' %}">
                                 <span class="material-symbols-outlined">delete</span>
                             </a>
+                            {% endif %}
                         </div>
                     </td>
                 </tr>
@@ -90,10 +95,13 @@
                     <td colspan="4" class="empty-state">
                         <span class="material-symbols-outlined">target</span>
                         <p>{% translate "No learning outcomes found." %}</p>
+
+                        {% if is_admin or is_instructor %}
                         <a href="{% url 'learning_outcome_create' %}"
                            class="btn btn-primary btn-sm">
                             {% translate "Add First Outcome" %}
                         </a>
+                        {% endif %}
                     </td>
                 </tr>
                 {% endfor %}
@@ -114,7 +122,6 @@
         Showing {{ counter }} learning outcomes
         {% endblocktranslate %}
     </div>
-
 </div>
 
 {% endblock %}

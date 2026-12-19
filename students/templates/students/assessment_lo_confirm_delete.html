@@ -1,0 +1,36 @@
+{% extends 'students/base.html' %}
+
+{% block title %}Delete Assessment-LO Mapping{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Delete Mapping</h1>
+        <p>Are you sure you want to delete this relationship?</p>
+    </div>
+</div>
+
+<div class="table-container">
+    <p>
+        <strong>Assessment:</strong>
+        {{ mapping.assessment.name }}
+    </p>
+
+    <p>
+        <strong>Learning Outcome:</strong>
+        {{ mapping.learning_outcome.code }}
+    </p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <button type="submit" class="btn btn-danger">
+            Delete
+        </button>
+
+        <a href="{% url 'assessment_lo_list' %}" class="btn">
+            Cancel
+        </a>
+    </form>
+</div>
+{% endblock %}

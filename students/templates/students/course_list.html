@@ -13,14 +13,15 @@
         <p>{% translate "View and manage registered academic courses." %}</p>
     </div>
 
+    {% if is_admin %}
     <a href="{% url 'course_create' %}" class="btn btn-primary">
         <span class="material-symbols-outlined">add</span>
         {% translate "Add New Course" %}
     </a>
+    {% endif %}
 </div>
 
 <div class="table-container">
-
     <div class="table-toolbar">
         <div>
             <h2>{% translate "All Courses" %}</h2>
@@ -62,8 +63,10 @@
                     </td>
                     <td><strong>{{ course.course_name }}</strong></td>
                     <td>{{ course.semester }}</td>
-                                        <td>
+
+                    <td>
                         <div class="table-actions">
+                            {% if is_admin %}
                             <a href="{% url 'course_edit' course.pk %}"
                                class="action-button"
                                title="{% translate 'Edit course' %}"
@@ -77,18 +80,23 @@
                                aria-label="{% translate 'Delete course' %}">
                                 <span class="material-symbols-outlined">delete</span>
                             </a>
+                            {% endif %}
                         </div>
                     </td>
                 </tr>
+
                 {% empty %}
                 <tr>
                     <td colspan="4" class="empty-state">
                         <span class="material-symbols-outlined">menu_book</span>
                         <p>{% translate "No courses found." %}</p>
+
+                        {% if is_admin %}
                         <a href="{% url 'course_create' %}"
                            class="btn btn-primary btn-sm">
                             {% translate "Add New Course" %}
                         </a>
+                        {% endif %}
                     </td>
                 </tr>
                 {% endfor %}
@@ -109,7 +117,6 @@
         Showing {{ counter }} courses
         {% endblocktranslate %}
     </div>
-
 </div>
 
 {% endblock %}

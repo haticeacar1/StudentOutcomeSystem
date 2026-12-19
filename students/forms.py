@@ -15,10 +15,12 @@ from .models import (
     LearningOutcomeProgramOutcome
 )
 
+
 class StudentForm(forms.ModelForm):
     class Meta:
         model = Student
         fields = [
+            'user',
             'student_number',
             'first_name',
             'last_name',
@@ -66,7 +68,6 @@ class LearningOutcomeForm(forms.ModelForm):
             'description'
         ]
 
-
 class AssessmentForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
@@ -86,6 +87,29 @@ class AssessmentForm(forms.ModelForm):
         model = Assessment
         fields = ['course', 'name', 'weight']
 
+    def clean(self):
+        cleaned_data = super().clean()
+
+        course = cleaned_data.get('course')
+        weight = cleaned_data.get('weight')
+
+        if course is not None and weight is not None:
+            existing = Assessment.objects.filter(course=course)
+
+            if self.instance.pk:
+                existing = existing.exclude(pk=self.instance.pk)
+
+            current_total = sum(
+                existing.values_list('weight', flat=True)
+            )
+
+            if current_total + weight > 100.000001:
+                raise ValidationError(
+                    "The total assessment weight for this course "
+                    "cannot exceed 100%."
+                )
+
+        return cleaned_data
 
 
 class GradeForm(forms.ModelForm):

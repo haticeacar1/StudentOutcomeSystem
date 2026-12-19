@@ -14,10 +14,12 @@
     </div>
 
     <div class="header-actions">
+        {% if is_admin or is_instructor %}
         <a href="{% url 'grade_create' %}" class="btn btn-primary">
             <span class="material-symbols-outlined">add</span>
             {% translate "Add Grade" %}
         </a>
+        {% endif %}
     </div>
 </div>
 
@@ -33,7 +35,6 @@
                 {% translate "Import multiple student grades using a CSV file." %}
             </span>
         </div>
-        
     </div>
 
     <div class="csv-upload-area">
@@ -45,16 +46,22 @@
             and score columns. If any row has a problem, no grades are saved.
             {% endblocktranslate %}
         </p>
-                <a href="{% url 'grade_csv_upload' %}" class="btn btn-primary">
+
+        {% if is_admin or is_instructor %}
+        <a href="{% url 'grade_csv_upload' %}" class="btn btn-primary">
             <span class="material-symbols-outlined">upload</span>
             {% translate "Import CSV" %}
         </a>
-                <small>{% translate "Supported format: .csv" %} &middot; {% translate "Columns: student_number, score" %}</small>
+        {% endif %}
+
+        <small>
+            {% translate "Supported format: .csv" %} &middot;
+            {% translate "Columns: student_number, score" %}
+        </small>
     </div>
 </div>
 
 <div class="table-container">
-
     <div class="table-toolbar">
         <div>
             <h2>{% translate "All Grades" %}</h2>
@@ -115,15 +122,19 @@
 
                     <td>
                         <div class="table-actions">
+                            {% if is_admin or is_instructor %}
                             <a href="{% url 'grade_edit' grade.pk %}"
-                               class="action-button" title="{% translate 'Edit' %}">
+                               class="action-button"
+                               title="{% translate 'Edit' %}">
                                 <span class="material-symbols-outlined">edit</span>
                             </a>
 
                             <a href="{% url 'grade_delete' grade.pk %}"
-                               class="action-button danger" title="{% translate 'Delete' %}">
+                               class="action-button danger"
+                               title="{% translate 'Delete' %}">
                                 <span class="material-symbols-outlined">delete</span>
                             </a>
+                            {% endif %}
                         </div>
                     </td>
                 </tr>
@@ -133,10 +144,13 @@
                     <td colspan="5" class="empty-state">
                         <span class="material-symbols-outlined">grade</span>
                         <p>{% translate "No grades found." %}</p>
+
+                        {% if is_admin or is_instructor %}
                         <a href="{% url 'grade_create' %}"
                            class="btn btn-primary btn-sm">
                             {% translate "Add First Grade" %}
                         </a>
+                        {% endif %}
                     </td>
                 </tr>
                 {% endfor %}
@@ -157,7 +171,6 @@
         Showing {{ counter }} grades
         {% endblocktranslate %}
     </div>
-
 </div>
 
 {% endblock %}
