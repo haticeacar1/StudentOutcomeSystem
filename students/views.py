@@ -96,6 +96,7 @@ def student_create(request):
 
         if form.is_valid():
             form.save()
+            messages.success(request, "Student created successfully.")
             return redirect('student_list')
     else:
         form = StudentForm()
@@ -114,6 +115,7 @@ def student_edit(request, pk):
 
         if form.is_valid():
             form.save()
+            messages.success(request, "Student updated successfully.")
             return redirect('student_list')
     else:
         form = StudentForm(instance=student)
@@ -129,6 +131,7 @@ def student_delete(request, pk):
 
     if request.method == 'POST':
         student.delete()
+        messages.success(request, "Student deleted successfully.")
         return redirect('student_list')
 
     return render(request, 'students/student_confirm_delete.html', {
@@ -160,6 +163,7 @@ def course_create(request):
 
         if form.is_valid():
             form.save()
+            messages.success(request, "Course created successfully.")
             return redirect('course_list')
     else:
         form = CourseForm()
@@ -178,6 +182,7 @@ def course_edit(request, pk):
 
         if form.is_valid():
             form.save()
+            messages.success(request, "Course updated successfully.")
             return redirect('course_list')
     else:
         form = CourseForm(instance=course)
@@ -194,6 +199,7 @@ def course_delete(request, pk):
 
     if request.method == 'POST':
         course.delete()
+        messages.success(request, "Course deleted successfully.")
         return redirect('course_list')
 
     return render(request, 'students/course_confirm_delete.html', {
@@ -221,6 +227,7 @@ def program_outcome_create(request):
 
         if form.is_valid():
             form.save()
+            messages.success(request, "Program Outcome created successfully.")
             return redirect('program_outcome_list')
     else:
         form = ProgramOutcomeForm()
@@ -239,6 +246,7 @@ def program_outcome_edit(request, pk):
 
         if form.is_valid():
             form.save()
+            messages.success(request, "Program Outcome updated successfully.")
             return redirect('program_outcome_list')
     else:
         form = ProgramOutcomeForm(instance=outcome)
@@ -254,6 +262,7 @@ def program_outcome_delete(request, pk):
 
     if request.method == 'POST':
         outcome.delete()
+        messages.success(request, "Program Outcome deleted successfully.")
         return redirect('program_outcome_list')
 
     return render(request, 'students/program_outcome_confirm_delete.html', {
@@ -287,6 +296,7 @@ def learning_outcome_create(request):
 
         if form.is_valid():
             form.save()
+            messages.success(request, "Learning Outcome created successfully.")
             return redirect('learning_outcome_list')
     else:
         form = LearningOutcomeForm(user=request.user)
@@ -316,6 +326,7 @@ def learning_outcome_edit(request, pk):
 
         if form.is_valid():
             form.save()
+            messages.success(request, "Learning Outcome updated successfully.")
             return redirect('learning_outcome_list')
     else:
         form = LearningOutcomeForm(
@@ -341,6 +352,7 @@ def learning_outcome_delete(request, pk):
 
     if request.method == 'POST':
         outcome.delete()
+        messages.success(request, "Learning Outcome deleted successfully.")
         return redirect('learning_outcome_list')
 
     return render(request, 'students/learning_outcome_confirm_delete.html', {
@@ -382,6 +394,7 @@ def assessment_create(request):
 
         if form.is_valid():
             form.save()
+            messages.success(request, "Assessment created successfully.")
             return redirect('assessment_list')
     else:
         form = AssessmentForm(user=request.user)
@@ -411,6 +424,7 @@ def assessment_edit(request, pk):
 
         if form.is_valid():
             form.save()
+            messages.success(request, "Assessment updated successfully.")
             return redirect('assessment_list')
     else:
         form = AssessmentForm(
@@ -436,6 +450,7 @@ def assessment_delete(request, pk):
 
     if request.method == 'POST':
         assessment.delete()
+        messages.success(request, "Assessment deleted successfully.")
         return redirect('assessment_list')
 
     return render(request, 'students/assessment_confirm_delete.html', {
@@ -479,6 +494,7 @@ def grade_create(request):
 
         if form.is_valid():
             form.save()
+            messages.success(request, "Grade created successfully.")
             return redirect('grade_list')
     else:
         form = GradeForm(user=request.user)
@@ -515,6 +531,7 @@ def grade_edit(request, pk):
 
             if form.is_valid():
                 form.save()
+                messages.success(request, "Grade updated successfully.")
                 return redirect('grade_list')
     else:
         grade = get_object_or_404(Grade, pk=pk)
@@ -552,6 +569,7 @@ def grade_delete(request, pk):
 
     if request.method == 'POST':
         grade.delete()
+        messages.success(request, "Grade deleted successfully.")
         return redirect('grade_list')
 
     return render(request, 'students/grade_confirm_delete.html', {
@@ -588,6 +606,12 @@ def grade_csv_upload(request):
                 f"{saved_count} grades were saved."
             )
             return redirect('grade_list')
+
+        if errors:
+            messages.error(
+                request,
+                "Some grades could not be imported. Review the errors below."
+            )
 
     return render(request, 'students/grade_csv_upload.html', {
         'form': form,
@@ -633,6 +657,7 @@ def assessment_lo_create(request):
 
     if request.method == 'POST' and form.is_valid():
         form.save()
+        messages.success(request, "Assessment-LO mapping created successfully.")
         return redirect('assessment_lo_list')
 
     return render(request, 'students/assessment_lo_form.html', {
@@ -666,6 +691,7 @@ def assessment_lo_edit(request, pk):
 
     if request.method == 'POST' and form.is_valid():
         form.save()
+        messages.success(request, "Assessment-LO mapping updated successfully.")
         return redirect('assessment_lo_list')
 
     return render(request, 'students/assessment_lo_form.html', {
@@ -691,6 +717,7 @@ def assessment_lo_delete(request, pk):
 
     if request.method == 'POST':
         mapping.delete()
+        messages.success(request, "Assessment-LO mapping deleted successfully.")
         return redirect('assessment_lo_list')
 
     return render(
@@ -734,6 +761,7 @@ def enrollment_create(request):
 
         if form.is_valid():
             form.save()
+            messages.success(request, "Enrollment created successfully.")
             return redirect('enrollment_list')
     else:
         form = EnrollmentForm()
@@ -752,6 +780,7 @@ def enrollment_edit(request, pk):
 
         if form.is_valid():
             form.save()
+            messages.success(request, "Enrollment updated successfully.")
             return redirect('enrollment_list')
     else:
         form = EnrollmentForm(instance=enrollment)
@@ -767,6 +796,7 @@ def enrollment_delete(request, pk):
 
     if request.method == 'POST':
         enrollment.delete()
+        messages.success(request, "Enrollment deleted successfully.")
         return redirect('enrollment_list')
 
     return render(request, 'students/enrollment_confirm_delete.html', {
@@ -875,6 +905,7 @@ def lo_po_create(request):
 
         if form.is_valid():
             form.save()
+            messages.success(request, "LO-PO mapping created successfully.")
             return redirect('lo_po_list')
     else:
         form = LearningOutcomeProgramOutcomeForm()
@@ -899,6 +930,7 @@ def lo_po_edit(request, pk):
 
         if form.is_valid():
             form.save()
+            messages.success(request, "LO-PO mapping updated successfully.")
             return redirect('lo_po_list')
     else:
         form = LearningOutcomeProgramOutcomeForm(
@@ -919,6 +951,7 @@ def lo_po_delete(request, pk):
 
     if request.method == 'POST':
         mapping.delete()
+        messages.success(request, "LO-PO mapping deleted successfully.")
         return redirect('lo_po_list')
 
     return render(request, 'students/lo_po_confirm_delete.html', {
