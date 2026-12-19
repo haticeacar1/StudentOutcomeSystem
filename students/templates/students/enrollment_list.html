@@ -1,40 +1,44 @@
 
 {% extends 'students/base.html' %}
+{% load i18n %}
 
-{% block title %}Enrollment Management{% endblock %}
-{% block breadcrumb %}Academic Records / Enrollments{% endblock %}
+{% block title %}{% translate "Enrollment Management" %}{% endblock %}
+{% block breadcrumb %}{% translate "Academic Records" %} / {% translate "Enrollments" %}{% endblock %}
 
 {% block content %}
 
 <div class="page-header">
     <div>
-        <h1>Enrollment Management</h1>
-        <p>Manage student registrations across academic courses.</p>
+        <h1>{% translate "Enrollment Management" %}</h1>
+        <p>{% translate "Manage student registrations across academic courses." %}</p>
     </div>
 
     {% if is_admin %}
-<a href="{% url 'enrollment_create' %}" class="btn btn-primary">
+    <a href="{% url 'enrollment_create' %}" class="btn btn-primary">
         <span class="material-symbols-outlined">add</span>
-        Add Enrollment
+        {% translate "Add Enrollment" %}
     </a>
-{% endif %}
+    {% endif %}
 </div>
 
 <div class="table-container">
-
     <div class="table-toolbar">
         <div>
-            <h2>All Enrollments</h2>
+            <h2>{% translate "All Enrollments" %}</h2>
             <span class="table-count">
-                {{ enrollments|length }} registered enrollments
+                {% blocktranslate trimmed count counter=enrollments|length %}
+                {{ counter }} registered enrollment
+                {% plural %}
+                {{ counter }} registered enrollments
+                {% endblocktranslate %}
             </span>
         </div>
 
         <div class="search-box">
             <span class="material-symbols-outlined">search</span>
             <input type="search" id="enrollmentSearch"
-                   placeholder="Search students or courses..."
-                   aria-label="Search enrollments">
+                   placeholder="{% translate 'Search students or courses...' %}"
+                   aria-label="{% translate 'Search enrollments' %}">
         </div>
     </div>
 
@@ -42,9 +46,9 @@
         <table class="data-table">
             <thead>
                 <tr>
-                    <th>Student</th>
-                    <th>Course</th>
-                    <th>Actions</th>
+                    <th>{% translate "Student" %}</th>
+                    <th>{% translate "Course" %}</th>
+                    <th>{% translate "Actions" %}</th>
                 </tr>
             </thead>
 
@@ -73,18 +77,18 @@
                     <td>
                         <div class="table-actions">
                             {% if is_admin %}
-<a href="{% url 'enrollment_edit' enrollment.pk %}"
-                               class="action-button" title="Edit">
+                            <a href="{% url 'enrollment_edit' enrollment.pk %}"
+                               class="action-button"
+                               title="{% translate 'Edit' %}">
                                 <span class="material-symbols-outlined">edit</span>
                             </a>
-{% endif %}
 
-                            {% if is_admin %}
-<a href="{% url 'enrollment_delete' enrollment.pk %}"
-                               class="action-button danger" title="Delete">
+                            <a href="{% url 'enrollment_delete' enrollment.pk %}"
+                               class="action-button danger"
+                               title="{% translate 'Delete' %}">
                                 <span class="material-symbols-outlined">delete</span>
                             </a>
-{% endif %}
+                            {% endif %}
                         </div>
                     </td>
                 </tr>
@@ -93,20 +97,21 @@
                 <tr>
                     <td colspan="3" class="empty-state">
                         <span class="material-symbols-outlined">how_to_reg</span>
-                        <p>No enrollments found.</p>
+                        <p>{% translate "No enrollments found." %}</p>
+
                         {% if is_admin %}
-<a href="{% url 'enrollment_create' %}"
+                        <a href="{% url 'enrollment_create' %}"
                            class="btn btn-primary btn-sm">
-                            Add First Enrollment
+                            {% translate "Add First Enrollment" %}
                         </a>
-{% endif %}
+                        {% endif %}
                     </td>
                 </tr>
                 {% endfor %}
 
                 <tr id="noEnrollmentResults" hidden>
                     <td colspan="3" class="empty-state">
-                        No matching enrollments found.
+                        {% translate "No matching enrollments found." %}
                     </td>
                 </tr>
             </tbody>
@@ -114,19 +119,24 @@
     </div>
 
     <div class="table-footer" id="enrollmentCount">
-        Showing {{ enrollments|length }} enrollments
+        {% blocktranslate trimmed count counter=enrollments|length %}
+        Showing {{ counter }} enrollment
+        {% plural %}
+        Showing {{ counter }} enrollments
+        {% endblocktranslate %}
     </div>
-
 </div>
 
 {% endblock %}
 
 {% block extra_js %}
+{% blocktranslate asvar showing_filtered with visible="__VISIBLE__" total="__TOTAL__" %}Showing {{ visible }} of {{ total }} enrollments{% endblocktranslate %}
 <script>
 const enrollmentSearch = document.getElementById("enrollmentSearch");
 const enrollmentRows = document.querySelectorAll(".enrollment-row");
 const enrollmentEmpty = document.getElementById("noEnrollmentResults");
 const enrollmentCount = document.getElementById("enrollmentCount");
+const showingTemplate = "{{ showing_filtered|escapejs }}";
 
 enrollmentSearch.addEventListener("input", function () {
     const query = this.value.toLowerCase().trim();
@@ -139,8 +149,9 @@ enrollmentSearch.addEventListener("input", function () {
     });
 
     enrollmentEmpty.hidden = enrollmentRows.length === 0 || visible > 0;
-    enrollmentCount.textContent =
-        `Showing ${visible} of ${enrollmentRows.length} enrollments`;
+    enrollmentCount.textContent = showingTemplate
+        .replace("__VISIBLE__", visible)
+        .replace("__TOTAL__", enrollmentRows.length);
 });
 </script>
 {% endblock %}

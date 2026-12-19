@@ -1,38 +1,44 @@
 
 {% extends 'students/base.html' %}
+{% load i18n %}
 
-{% block title %}Learning Outcomes{% endblock %}
-{% block breadcrumb %}Outcome Management / Learning Outcomes{% endblock %}
+{% block title %}{% translate "Learning Outcomes" %}{% endblock %}
+{% block breadcrumb %}{% translate "Outcome Management" %} / {% translate "Learning Outcomes" %}{% endblock %}
 
 {% block content %}
 
 <div class="page-header">
     <div>
-        <h1>Learning Outcomes</h1>
-        <p>Manage course-specific learning outcomes and objectives.</p>
+        <h1>{% translate "Learning Outcomes" %}</h1>
+        <p>{% translate "Manage course-specific learning outcomes and objectives." %}</p>
     </div>
 
     {% if is_admin or is_instructor %}
-<a href="{% url 'learning_outcome_create' %}" class="btn btn-primary">
+    <a href="{% url 'learning_outcome_create' %}" class="btn btn-primary">
         <span class="material-symbols-outlined">add</span>
-        Add Learning Outcome
+        {% translate "Add Learning Outcome" %}
     </a>
-{% endif %}
+    {% endif %}
 </div>
 
 <div class="table-container">
-
     <div class="table-toolbar">
         <div>
-            <h2>All Learning Outcomes</h2>
-            <span class="table-count">{{ outcomes|length }} registered outcomes</span>
+            <h2>{% translate "All Learning Outcomes" %}</h2>
+            <span class="table-count">
+                {% blocktranslate trimmed count counter=outcomes|length %}
+                {{ counter }} registered outcome
+                {% plural %}
+                {{ counter }} registered outcomes
+                {% endblocktranslate %}
+            </span>
         </div>
 
         <div class="search-box">
             <span class="material-symbols-outlined">search</span>
             <input type="search" id="loSearch"
-                   placeholder="Search learning outcomes..."
-                   aria-label="Search learning outcomes">
+                   placeholder="{% translate 'Search learning outcomes...' %}"
+                   aria-label="{% translate 'Search learning outcomes' %}">
         </div>
     </div>
 
@@ -40,10 +46,10 @@
         <table class="data-table">
             <thead>
                 <tr>
-                    <th>LO Code</th>
-                    <th>Course</th>
-                    <th>Description</th>
-                    <th>Actions</th>
+                    <th>{% translate "LO Code" %}</th>
+                    <th>{% translate "Course" %}</th>
+                    <th>{% translate "Description" %}</th>
+                    <th>{% translate "Actions" %}</th>
                 </tr>
             </thead>
 
@@ -68,18 +74,18 @@
                     <td>
                         <div class="table-actions">
                             {% if is_admin or is_instructor %}
-<a href="{% url 'learning_outcome_edit' outcome.pk %}"
-                               class="action-button" title="Edit">
+                            <a href="{% url 'learning_outcome_edit' outcome.pk %}"
+                               class="action-button"
+                               title="{% translate 'Edit' %}">
                                 <span class="material-symbols-outlined">edit</span>
                             </a>
-{% endif %}
 
-                            {% if is_admin or is_instructor %}
-<a href="{% url 'learning_outcome_delete' outcome.pk %}"
-                               class="action-button danger" title="Delete">
+                            <a href="{% url 'learning_outcome_delete' outcome.pk %}"
+                               class="action-button danger"
+                               title="{% translate 'Delete' %}">
                                 <span class="material-symbols-outlined">delete</span>
                             </a>
-{% endif %}
+                            {% endif %}
                         </div>
                     </td>
                 </tr>
@@ -88,20 +94,21 @@
                 <tr>
                     <td colspan="4" class="empty-state">
                         <span class="material-symbols-outlined">target</span>
-                        <p>No learning outcomes found.</p>
+                        <p>{% translate "No learning outcomes found." %}</p>
+
                         {% if is_admin or is_instructor %}
-<a href="{% url 'learning_outcome_create' %}"
+                        <a href="{% url 'learning_outcome_create' %}"
                            class="btn btn-primary btn-sm">
-                            Add First Outcome
+                            {% translate "Add First Outcome" %}
                         </a>
-{% endif %}
+                        {% endif %}
                     </td>
                 </tr>
                 {% endfor %}
 
                 <tr id="noLOResults" hidden>
                     <td colspan="4" class="empty-state">
-                        No matching learning outcomes found.
+                        {% translate "No matching learning outcomes found." %}
                     </td>
                 </tr>
             </tbody>
@@ -109,19 +116,24 @@
     </div>
 
     <div class="table-footer" id="loCount">
-        Showing {{ outcomes|length }} learning outcomes
+        {% blocktranslate trimmed count counter=outcomes|length %}
+        Showing {{ counter }} learning outcome
+        {% plural %}
+        Showing {{ counter }} learning outcomes
+        {% endblocktranslate %}
     </div>
-
 </div>
 
 {% endblock %}
 
 {% block extra_js %}
+{% blocktranslate asvar showing_filtered with visible="__VISIBLE__" total="__TOTAL__" %}Showing {{ visible }} of {{ total }} outcomes{% endblocktranslate %}
 <script>
 const loSearch = document.getElementById("loSearch");
 const loRows = document.querySelectorAll(".lo-row");
 const loEmpty = document.getElementById("noLOResults");
 const loCount = document.getElementById("loCount");
+const showingTemplate = "{{ showing_filtered|escapejs }}";
 
 loSearch.addEventListener("input", function () {
     const query = this.value.toLowerCase().trim();
@@ -134,7 +146,9 @@ loSearch.addEventListener("input", function () {
     });
 
     loEmpty.hidden = loRows.length === 0 || visible > 0;
-    loCount.textContent = `Showing ${visible} of ${loRows.length} outcomes`;
+    loCount.textContent = showingTemplate
+        .replace("__VISIBLE__", visible)
+        .replace("__TOTAL__", loRows.length);
 });
 </script>
 {% endblock %}

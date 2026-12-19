@@ -1,15 +1,16 @@
 
 {% extends 'students/base.html' %}
+{% load i18n %}
 
-{% block title %}Delete Grade{% endblock %}
-{% block breadcrumb %}Grade Management / Delete{% endblock %}
+{% block title %}{% translate "Delete Grade" %}{% endblock %}
+{% block breadcrumb %}{% translate "Grade Management" %} / {% translate "Delete" %}{% endblock %}
 
 {% block content %}
 
 <div class="page-header">
     <div>
-        <h1>Delete Grade</h1>
-        <p>Review the grade record before confirming deletion.</p>
+        <h1>{% translate "Delete Grade" %}</h1>
+        <p>{% translate "Review the grade record before confirming deletion." %}</p>
     </div>
 </div>
 
@@ -19,11 +20,13 @@
         <span class="material-symbols-outlined">warning</span>
     </div>
 
-    <h2>Are you sure?</h2>
+    <h2>{% translate "Are you sure?" %}</h2>
 
     <p class="delete-description">
+        {% blocktranslate trimmed %}
         You are about to permanently delete this grade record.
         This action cannot be undone.
+        {% endblocktranslate %}
     </p>
 
     <div class="delete-student-info">
@@ -36,9 +39,9 @@
                 {{ grade.enrollment.student.first_name }}
                 {{ grade.enrollment.student.last_name }}
             </strong>
-            <span>Course: {{ grade.enrollment.course.course_code }}</span>
-            <span>Assessment: {{ grade.assessment.name }}</span>
-            <span>Score: {{ grade.score }}/100</span>
+            <span>{% translate "Course:" %} {{ grade.enrollment.course.course_code }}</span>
+            <span>{% translate "Assessment:" %} {{ grade.assessment.name }}</span>
+            <span>{% translate "Score:" %} {{ grade.score }}/100</span>
         </div>
     </div>
 
@@ -48,11 +51,11 @@
         <div class="form-actions delete-actions">
             <button type="submit" class="btn btn-danger">
                 <span class="material-symbols-outlined">delete</span>
-                Yes, Delete Grade
+                {% translate "Yes, Delete Grade" %}
             </button>
 
             <a href="{% url 'grade_list' %}" class="btn btn-secondary">
-                Cancel
+                {% translate "Cancel" %}
             </a>
         </div>
     </form>

@@ -1,0 +1,24 @@
+{% load i18n %}
+{% get_current_language as CURRENT_LANGUAGE %}
+{% get_available_languages as AVAILABLE_LANGUAGES %}
+<form class="lang-switch{% if extra_class %} {{ extra_class }}{% endif %}"
+      action="{% url 'set_language' %}"
+      method="post"
+      aria-label="{% translate 'Change language' %}">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <span class="material-symbols-outlined lang-switch-icon" aria-hidden="true">language</span>
+    {% for code, name in AVAILABLE_LANGUAGES %}
+        {% get_language_info for code as lang %}
+        <button type="submit"
+                name="language"
+                value="{{ code }}"
+                lang="{{ code }}"
+                class="lang-switch-option{% if code == CURRENT_LANGUAGE %} active{% endif %}"
+                title="{{ lang.name_local|capfirst }}"
+                aria-label="{{ lang.name_local|capfirst }}"
+                aria-pressed="{% if code == CURRENT_LANGUAGE %}true{% else %}false{% endif %}">
+            {{ code|upper }}
+        </button>
+    {% endfor %}
+</form>

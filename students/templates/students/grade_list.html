@@ -1,24 +1,25 @@
 
 {% extends 'students/base.html' %}
+{% load i18n %}
 
-{% block title %}Grade Management{% endblock %}
-{% block breadcrumb %}Assessments & Grades / Grade Management{% endblock %}
+{% block title %}{% translate "Grade Management" %}{% endblock %}
+{% block breadcrumb %}{% translate "Assessments & Grades" %} / {% translate "Grade Management" %}{% endblock %}
 
 {% block content %}
 
 <div class="page-header">
     <div>
-        <h1>Grade Management</h1>
-        <p>Record and manage student assessment scores.</p>
+        <h1>{% translate "Grade Management" %}</h1>
+        <p>{% translate "Record and manage student assessment scores." %}</p>
     </div>
 
     <div class="header-actions">
         {% if is_admin or is_instructor %}
-<a href="{% url 'grade_create' %}" class="btn btn-primary">
+        <a href="{% url 'grade_create' %}" class="btn btn-primary">
             <span class="material-symbols-outlined">add</span>
-            Add Grade
+            {% translate "Add Grade" %}
         </a>
-{% endif %}
+        {% endif %}
     </div>
 </div>
 
@@ -28,47 +29,56 @@
         <div>
             <h2>
                 <span class="material-symbols-outlined">upload_file</span>
-                Bulk Grade Import
+                {% translate "Bulk Grade Import" %}
             </h2>
             <span class="table-count">
-                Import multiple student grades using a CSV file.
+                {% translate "Import multiple student grades using a CSV file." %}
             </span>
         </div>
-        
     </div>
 
     <div class="csv-upload-area">
         <span class="material-symbols-outlined csv-upload-icon">cloud_upload</span>
-        <h3>Upload CSV File</h3>
+        <h3>{% translate "Upload CSV File" %}</h3>
         <p>
+            {% blocktranslate trimmed %}
             Choose an assessment and upload a file with student_number
             and score columns. If any row has a problem, no grades are saved.
+            {% endblocktranslate %}
         </p>
-                {% if is_admin or is_instructor %}
-<a href="{% url 'grade_csv_upload' %}" class="btn btn-primary">
+
+        {% if is_admin or is_instructor %}
+        <a href="{% url 'grade_csv_upload' %}" class="btn btn-primary">
             <span class="material-symbols-outlined">upload</span>
-            Import CSV
+            {% translate "Import CSV" %}
         </a>
-{% endif %}
-                <small>Supported format: .csv &middot; Columns: student_number, score</small>
+        {% endif %}
+
+        <small>
+            {% translate "Supported format: .csv" %} &middot;
+            {% translate "Columns: student_number, score" %}
+        </small>
     </div>
 </div>
 
 <div class="table-container">
-
     <div class="table-toolbar">
         <div>
-            <h2>All Grades</h2>
+            <h2>{% translate "All Grades" %}</h2>
             <span class="table-count">
-                {{ grades|length }} recorded grades
+                {% blocktranslate trimmed count counter=grades|length %}
+                {{ counter }} recorded grade
+                {% plural %}
+                {{ counter }} recorded grades
+                {% endblocktranslate %}
             </span>
         </div>
 
         <div class="search-box">
             <span class="material-symbols-outlined">search</span>
             <input type="search" id="gradeSearch"
-                   placeholder="Search grades..."
-                   aria-label="Search grades">
+                   placeholder="{% translate 'Search grades...' %}"
+                   aria-label="{% translate 'Search grades' %}">
         </div>
     </div>
 
@@ -76,11 +86,11 @@
         <table class="data-table">
             <thead>
                 <tr>
-                    <th>Student</th>
-                    <th>Course</th>
-                    <th>Assessment</th>
-                    <th>Score</th>
-                    <th>Actions</th>
+                    <th>{% translate "Student" %}</th>
+                    <th>{% translate "Course" %}</th>
+                    <th>{% translate "Assessment" %}</th>
+                    <th>{% translate "Score" %}</th>
+                    <th>{% translate "Actions" %}</th>
                 </tr>
             </thead>
 
@@ -113,18 +123,18 @@
                     <td>
                         <div class="table-actions">
                             {% if is_admin or is_instructor %}
-<a href="{% url 'grade_edit' grade.pk %}"
-                               class="action-button" title="Edit">
+                            <a href="{% url 'grade_edit' grade.pk %}"
+                               class="action-button"
+                               title="{% translate 'Edit' %}">
                                 <span class="material-symbols-outlined">edit</span>
                             </a>
-{% endif %}
 
-                            {% if is_admin or is_instructor %}
-<a href="{% url 'grade_delete' grade.pk %}"
-                               class="action-button danger" title="Delete">
+                            <a href="{% url 'grade_delete' grade.pk %}"
+                               class="action-button danger"
+                               title="{% translate 'Delete' %}">
                                 <span class="material-symbols-outlined">delete</span>
                             </a>
-{% endif %}
+                            {% endif %}
                         </div>
                     </td>
                 </tr>
@@ -133,20 +143,21 @@
                 <tr>
                     <td colspan="5" class="empty-state">
                         <span class="material-symbols-outlined">grade</span>
-                        <p>No grades found.</p>
+                        <p>{% translate "No grades found." %}</p>
+
                         {% if is_admin or is_instructor %}
-<a href="{% url 'grade_create' %}"
+                        <a href="{% url 'grade_create' %}"
                            class="btn btn-primary btn-sm">
-                            Add First Grade
+                            {% translate "Add First Grade" %}
                         </a>
-{% endif %}
+                        {% endif %}
                     </td>
                 </tr>
                 {% endfor %}
 
                 <tr id="noGradeResults" hidden>
                     <td colspan="5" class="empty-state">
-                        No matching grades found.
+                        {% translate "No matching grades found." %}
                     </td>
                 </tr>
             </tbody>
@@ -154,19 +165,24 @@
     </div>
 
     <div class="table-footer" id="gradeCount">
-        Showing {{ grades|length }} grades
+        {% blocktranslate trimmed count counter=grades|length %}
+        Showing {{ counter }} grade
+        {% plural %}
+        Showing {{ counter }} grades
+        {% endblocktranslate %}
     </div>
-
 </div>
 
 {% endblock %}
 
 {% block extra_js %}
+{% blocktranslate asvar showing_filtered with visible="__VISIBLE__" total="__TOTAL__" %}Showing {{ visible }} of {{ total }} grades{% endblocktranslate %}
 <script>
 const gradeSearch = document.getElementById("gradeSearch");
 const gradeRows = document.querySelectorAll(".grade-row");
 const gradeEmpty = document.getElementById("noGradeResults");
 const gradeCount = document.getElementById("gradeCount");
+const showingTemplate = "{{ showing_filtered|escapejs }}";
 
 gradeSearch.addEventListener("input", function () {
     const query = this.value.toLowerCase().trim();
@@ -179,8 +195,9 @@ gradeSearch.addEventListener("input", function () {
     });
 
     gradeEmpty.hidden = gradeRows.length === 0 || visible > 0;
-    gradeCount.textContent =
-        `Showing ${visible} of ${gradeRows.length} grades`;
+    gradeCount.textContent = showingTemplate
+        .replace("__VISIBLE__", visible)
+        .replace("__TOTAL__", gradeRows.length);
 });
 </script>
 {% endblock %}

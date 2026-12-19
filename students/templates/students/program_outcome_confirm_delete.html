@@ -1,15 +1,16 @@
 
 {% extends 'students/base.html' %}
+{% load i18n %}
 
-{% block title %}Delete Program Outcome{% endblock %}
-{% block breadcrumb %}Program Outcomes / Delete{% endblock %}
+{% block title %}{% translate "Delete Program Outcome" %}{% endblock %}
+{% block breadcrumb %}{% translate "Program Outcomes" %} / {% translate "Delete" %}{% endblock %}
 
 {% block content %}
 
 <div class="page-header">
     <div>
-        <h1>Delete Program Outcome</h1>
-        <p>Review the outcome before confirming deletion.</p>
+        <h1>{% translate "Delete Program Outcome" %}</h1>
+        <p>{% translate "Review the outcome before confirming deletion." %}</p>
     </div>
 </div>
 
@@ -19,11 +20,13 @@
         <span class="material-symbols-outlined">warning</span>
     </div>
 
-    <h2>Are you sure?</h2>
+    <h2>{% translate "Are you sure?" %}</h2>
 
     <p class="delete-description">
+        {% blocktranslate trimmed %}
         You are about to permanently delete this program outcome.
         This action cannot be undone.
+        {% endblocktranslate %}
     </p>
 
     <div class="delete-student-info">
@@ -41,11 +44,11 @@
         <div class="form-actions delete-actions">
             <button type="submit" class="btn btn-danger">
                 <span class="material-symbols-outlined">delete</span>
-                Yes, Delete Outcome
+                {% translate "Yes, Delete Outcome" %}
             </button>
 
             <a href="{% url 'program_outcome_list' %}" class="btn btn-secondary">
-                Cancel
+                {% translate "Cancel" %}
             </a>
         </div>
     </form>

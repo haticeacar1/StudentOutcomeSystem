@@ -1,29 +1,30 @@
 {% extends 'students/base.html' %}
+{% load i18n l10n %}
 
-{% block title %}Performance Results{% endblock %}
-{% block breadcrumb %}Reports / Student Performance{% endblock %}
+{% block title %}{% translate "Performance Results" %}{% endblock %}
+{% block breadcrumb %}{% translate "Reports" %} / {% translate "Student Performance" %}{% endblock %}
 
 {% block content %}
 
 <div class="page-header">
     <div>
-        <h1>Student Performance</h1>
-        <p>Review learning and program outcome scores for a selected enrollment.</p>
+        <h1>{% translate "Student Performance" %}</h1>
+        <p>{% translate "Review learning and program outcome scores for a selected enrollment." %}</p>
     </div>
 </div>
 
 <div class="card filter-card">
     <div class="card-header">
-        <h2>Select Student Enrollment</h2>
+        <h2>{% translate "Select Student Enrollment" %}</h2>
     </div>
 
     {% if enrollments %}
     <form method="GET" class="filter-form">
         <div class="form-group">
-            <label for="enrollment">Enrollment</label>
+            <label for="enrollment">{% translate "Enrollment" %}</label>
             <select name="enrollment" id="enrollment" class="form-control" required>
                 {% for enrollment in enrollments %}
-                    <option value="{{ enrollment.id }}"
+                    <option value="{{ enrollment.id|unlocalize }}"
                         {% if selected_enrollment and selected_enrollment.id == enrollment.id %}selected{% endif %}>
                         {{ enrollment.student }} - {{ enrollment.course }}
                     </option>
@@ -33,11 +34,11 @@
 
         <button type="submit" class="btn btn-primary">
             <span class="material-symbols-outlined">search</span>
-            View Results
+            {% translate "View Results" %}
         </button>
     </form>
     {% else %}
-        <p class="empty-copy">No student enrollments found.</p>
+        <p class="empty-copy">{% translate "No student enrollments found." %}</p>
     {% endif %}
 </div>
 
@@ -45,25 +46,25 @@
 
 <div class="card">
     <div class="card-header">
-        <h2>Student Information</h2>
+        <h2>{% translate "Student Information" %}</h2>
         <span class="badge badge-blue">{{ selected_enrollment.course.course_code }}</span>
     </div>
 
     <div class="meta-grid">
         <div class="meta-item">
-            <span class="meta-label">Student</span>
+            <span class="meta-label">{% translate "Student" %}</span>
             <strong>{{ selected_enrollment.student }}</strong>
         </div>
         <div class="meta-item">
-            <span class="meta-label">Course</span>
+            <span class="meta-label">{% translate "Course" %}</span>
             <strong>{{ selected_enrollment.course }}</strong>
         </div>
         <div class="meta-item">
-            <span class="meta-label">Learning outcomes</span>
+            <span class="meta-label">{% translate "Learning outcomes" %}</span>
             <strong>{{ lo_results|length }}</strong>
         </div>
         <div class="meta-item">
-            <span class="meta-label">Program outcomes</span>
+            <span class="meta-label">{% translate "Program outcomes" %}</span>
             <strong>{{ po_results|length }}</strong>
         </div>
     </div>
@@ -71,15 +72,15 @@
 
 <div class="card">
     <div class="card-header">
-        <h2>Learning Outcome Results</h2>
+        <h2>{% translate "Learning Outcome Results" %}</h2>
     </div>
 
     <div class="table-responsive">
         <table class="data-table">
             <thead>
                 <tr>
-                    <th>Learning Outcome</th>
-                    <th>Score</th>
+                    <th>{% translate "Learning Outcome" %}</th>
+                    <th>{% translate "Score" %}</th>
                 </tr>
             </thead>
             <tbody>
@@ -96,20 +97,20 @@
                             <div class="score-head">
                                 <span class="score-value">{{ result.score }} / 100</span>
                                 {% if result.score >= 70 %}
-                                    <span class="badge badge-green">Measured</span>
+                                    <span class="badge badge-green">{% translate "Measured" %}</span>
                                 {% elif result.score >= 50 %}
-                                    <span class="badge badge-amber">Measured</span>
+                                    <span class="badge badge-amber">{% translate "Measured" %}</span>
                                 {% else %}
-                                    <span class="badge badge-red">Measured</span>
+                                    <span class="badge badge-red">{% translate "Measured" %}</span>
                                 {% endif %}
                             </div>
                             <div class="progress-track">
                                 <div class="progress-fill"
-                                     data-bar-width="{{ result.score }}"
+                                     data-bar-width="{{ result.score|unlocalize }}"
                                      data-level="{% if result.score >= 70 %}high{% elif result.score >= 50 %}mid{% else %}low{% endif %}"></div>
                             </div>
                         {% else %}
-                            <span class="score-missing">No grade available</span>
+                            <span class="score-missing">{% translate "No grade available" %}</span>
                             <div class="progress-track progress-track-empty"></div>
                         {% endif %}
                     </td>
@@ -118,7 +119,7 @@
                 <tr>
                     <td colspan="2" class="empty-state">
                         <span class="material-symbols-outlined">target</span>
-                        <p>No Learning Outcomes found.</p>
+                        <p>{% translate "No Learning Outcomes found." %}</p>
                     </td>
                 </tr>
                 {% endfor %}
@@ -129,15 +130,15 @@
 
 <div class="card">
     <div class="card-header">
-        <h2>Program Outcome Results</h2>
+        <h2>{% translate "Program Outcome Results" %}</h2>
     </div>
 
     <div class="table-responsive">
         <table class="data-table">
             <thead>
                 <tr>
-                    <th>Program Outcome</th>
-                    <th>Score</th>
+                    <th>{% translate "Program Outcome" %}</th>
+                    <th>{% translate "Score" %}</th>
                 </tr>
             </thead>
             <tbody>
@@ -154,20 +155,20 @@
                             <div class="score-head">
                                 <span class="score-value">{{ result.score }} / 100</span>
                                 {% if result.score >= 70 %}
-                                    <span class="badge badge-green">Measured</span>
+                                    <span class="badge badge-green">{% translate "Measured" %}</span>
                                 {% elif result.score >= 50 %}
-                                    <span class="badge badge-amber">Measured</span>
+                                    <span class="badge badge-amber">{% translate "Measured" %}</span>
                                 {% else %}
-                                    <span class="badge badge-red">Measured</span>
+                                    <span class="badge badge-red">{% translate "Measured" %}</span>
                                 {% endif %}
                             </div>
                             <div class="progress-track">
                                 <div class="progress-fill"
-                                     data-bar-width="{{ result.score }}"
+                                     data-bar-width="{{ result.score|unlocalize }}"
                                      data-level="{% if result.score >= 70 %}high{% elif result.score >= 50 %}mid{% else %}low{% endif %}"></div>
                             </div>
                         {% else %}
-                            <span class="score-missing">No grade available</span>
+                            <span class="score-missing">{% translate "No grade available" %}</span>
                             <div class="progress-track progress-track-empty"></div>
                         {% endif %}
                     </td>
@@ -176,7 +177,7 @@
                 <tr>
                     <td colspan="2" class="empty-state">
                         <span class="material-symbols-outlined">flag</span>
-                        <p>No Program Outcome mappings found.</p>
+                        <p>{% translate "No Program Outcome mappings found." %}</p>
                     </td>
                 </tr>
                 {% endfor %}
@@ -188,12 +189,12 @@
 {% if lo_results or po_results %}
 <div class="card chart-panel">
     <div class="card-header">
-        <h2>Score overview</h2>
-        <span class="table-count">Empty bars indicate missing measurements, not a score of zero</span>
+        <h2>{% translate "Score overview" %}</h2>
+        <span class="table-count">{% translate "Empty bars indicate missing measurements, not a score of zero" %}</span>
     </div>
 
     {% if lo_results %}
-    <h3 class="chart-subtitle">Learning outcomes</h3>
+    <h3 class="chart-subtitle">{% translate "Learning outcomes" %}</h3>
     <div class="report-bars">
         {% for result in lo_results %}
         <div class="report-bar-row">
@@ -201,13 +202,13 @@
             {% if result.score is not None %}
                 <div class="progress-track">
                     <div class="progress-fill"
-                         data-bar-width="{{ result.score }}"
+                         data-bar-width="{{ result.score|unlocalize }}"
                          data-level="{% if result.score >= 70 %}high{% elif result.score >= 50 %}mid{% else %}low{% endif %}"></div>
                 </div>
                 <strong>{{ result.score }}</strong>
             {% else %}
                 <div class="progress-track progress-track-empty"></div>
-                <span class="score-missing">No measurement</span>
+                <span class="score-missing">{% translate "No measurement" %}</span>
             {% endif %}
         </div>
         {% endfor %}
@@ -215,7 +216,7 @@
     {% endif %}
 
     {% if po_results %}
-    <h3 class="chart-subtitle">Program outcomes</h3>
+    <h3 class="chart-subtitle">{% translate "Program outcomes" %}</h3>
     <div class="report-bars">
         {% for result in po_results %}
         <div class="report-bar-row">
@@ -223,13 +224,13 @@
             {% if result.score is not None %}
                 <div class="progress-track">
                     <div class="progress-fill"
-                         data-bar-width="{{ result.score }}"
+                         data-bar-width="{{ result.score|unlocalize }}"
                          data-level="{% if result.score >= 70 %}high{% elif result.score >= 50 %}mid{% else %}low{% endif %}"></div>
                 </div>
                 <strong>{{ result.score }}</strong>
             {% else %}
                 <div class="progress-track progress-track-empty"></div>
-                <span class="score-missing">No measurement</span>
+                <span class="score-missing">{% translate "No measurement" %}</span>
             {% endif %}
         </div>
         {% endfor %}

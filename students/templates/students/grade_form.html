@@ -1,8 +1,9 @@
 
 {% extends 'students/base.html' %}
+{% load i18n %}
 
-{% block title %}Grade Form{% endblock %}
-{% block breadcrumb %}Grade Management / Form{% endblock %}
+{% block title %}{% translate "Grade Form" %}{% endblock %}
+{% block breadcrumb %}{% translate "Grade Management" %} / {% translate "Form" %}{% endblock %}
 
 {% block content %}
 
@@ -10,17 +11,17 @@
     <div>
         <h1>
             {% if form.instance.pk %}
-                Edit Grade
+                {% translate "Edit Grade" %}
             {% else %}
-                Add New Grade
+                {% translate "Add New Grade" %}
             {% endif %}
         </h1>
-        <p>Enter a student's assessment score.</p>
+        <p>{% translate "Enter a student's assessment score." %}</p>
     </div>
 
     <a href="{% url 'grade_list' %}" class="btn btn-secondary">
         <span class="material-symbols-outlined">arrow_back</span>
-        Back to Grades
+        {% translate "Back to Grades" %}
     </a>
 </div>
 
@@ -28,9 +29,9 @@
 
     <div class="card-header">
         <div>
-            <h2>Grade Information</h2>
+            <h2>{% translate "Grade Information" %}</h2>
             <p class="form-description">
-                Select the student enrollment and assessment, then enter the score.
+                {% translate "Select the student enrollment and assessment, then enter the score." %}
             </p>
         </div>
 
@@ -59,7 +60,7 @@
 
                 {% if field.name == 'score' %}
                     <small class="helptext">
-                        Enter a score between 0 and 100.
+                        {% translate "Enter a score between 0 and 100." %}
                     </small>
                 {% endif %}
 
@@ -76,11 +77,11 @@
         <div class="form-actions">
             <button type="submit" class="btn btn-primary">
                 <span class="material-symbols-outlined">save</span>
-                {% if form.instance.pk %}Save Changes{% else %}Save Grade{% endif %}
+                {% if form.instance.pk %}{% translate "Save Changes" %}{% else %}{% translate "Save Grade" %}{% endif %}
             </button>
 
             <a href="{% url 'grade_list' %}" class="btn btn-secondary">
-                Cancel
+                {% translate "Cancel" %}
             </a>
         </div>
     </form>

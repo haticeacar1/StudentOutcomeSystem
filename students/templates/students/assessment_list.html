@@ -1,30 +1,32 @@
-{% extends 'students/base.html' %}
 
-{% block title %}Assessment Management{% endblock %}
-{% block breadcrumb %}Assessments & Grades / Assessments{% endblock %}
+{% extends 'students/base.html' %}
+{% load i18n %}
+
+{% block title %}{% translate "Assessment Management" %}{% endblock %}
+{% block breadcrumb %}{% translate "Assessments & Grades" %} / {% translate "Assessments" %}{% endblock %}
 
 {% block content %}
 
 <div class="page-header">
     <div>
-        <h1>Assessment Management</h1>
-        <p>Manage examinations and course assessments.</p>
+        <h1>{% translate "Assessment Management" %}</h1>
+        <p>{% translate "Manage examinations and course assessments." %}</p>
     </div>
 
     {% if is_admin or is_department_head %}
-<a href="{% url 'assessment_create' %}" class="btn btn-primary">
+    <a href="{% url 'assessment_create' %}" class="btn btn-primary">
         <span class="material-symbols-outlined">add</span>
-        Add New Assessment
+        {% translate "Add New Assessment" %}
     </a>
-{% endif %}
+    {% endif %}
 </div>
 
-    <div class="table-container" style="margin-bottom: 24px;">
+<div class="table-container" style="margin-bottom: 24px;">
     <div class="table-toolbar">
         <div>
-            <h2>Course Assessment Weight Summary</h2>
+            <h2>{% translate "Course Assessment Weight Summary" %}</h2>
             <span class="table-count">
-                Assessment weights should total 100% for each course.
+                {% translate "Assessment weights should total 100% for each course." %}
             </span>
         </div>
     </div>
@@ -33,9 +35,9 @@
         <table class="data-table">
             <thead>
                 <tr>
-                    <th>Course</th>
-                    <th>Total Weight</th>
-                    <th>Status</th>
+                    <th>{% translate "Course" %}</th>
+                    <th>{% translate "Total Weight" %}</th>
+                    <th>{% translate "Status" %}</th>
                 </tr>
             </thead>
             <tbody>
@@ -50,18 +52,18 @@
                     <td>{{ course.total_weight|floatformat:2 }}%</td>
                     <td>
                         {% if course.total_weight >= 99.99 and course.total_weight <= 100.01 %}
-                            <span class="badge badge-green">Complete</span>
+                            <span class="badge badge-green">{% translate "Complete" %}</span>
                         {% elif course.total_weight > 100.01 %}
-                            <span class="badge badge-red">Over 100%</span>
+                            <span class="badge badge-red">{% translate "Over 100%" %}</span>
                         {% else %}
-                            <span class="badge badge-blue">Incomplete</span>
+                            <span class="badge badge-blue">{% translate "Incomplete" %}</span>
                         {% endif %}
                     </td>
                 </tr>
                 {% empty %}
                 <tr>
                     <td colspan="3" class="empty-state">
-                        No course assessment weights recorded yet.
+                        {% translate "No course assessment weights recorded yet." %}
                     </td>
                 </tr>
                 {% endfor %}
@@ -71,20 +73,23 @@
 </div>
 
 <div class="table-container">
-
     <div class="table-toolbar">
         <div>
-            <h2>All Assessments</h2>
+            <h2>{% translate "All Assessments" %}</h2>
             <span class="table-count">
-                {{ assessments|length }} recorded assessments
+                {% blocktranslate trimmed count counter=assessments|length %}
+                {{ counter }} recorded assessment
+                {% plural %}
+                {{ counter }} recorded assessments
+                {% endblocktranslate %}
             </span>
         </div>
 
         <div class="search-box">
             <span class="material-symbols-outlined">search</span>
             <input type="search" id="assessmentSearch"
-                   placeholder="Search assessments..."
-                   aria-label="Search assessments">
+                   placeholder="{% translate 'Search assessments...' %}"
+                   aria-label="{% translate 'Search assessments' %}">
         </div>
     </div>
 
@@ -92,10 +97,10 @@
         <table class="data-table">
             <thead>
                 <tr>
-                    <th>Course</th>
-                    <th>Assessment Name</th>
-                    <th>Weight (%)</th>
-                    <th>Actions</th>
+                    <th>{% translate "Course" %}</th>
+                    <th>{% translate "Assessment Name" %}</th>
+                    <th>{% translate "Weight (%)" %}</th>
+                    <th>{% translate "Actions" %}</th>
                 </tr>
             </thead>
 
@@ -118,18 +123,18 @@
                     <td>
                         <div class="table-actions">
                             {% if is_admin or is_department_head %}
-<a href="{% url 'assessment_edit' assessment.pk %}"
-                               class="action-button" title="Edit">
+                            <a href="{% url 'assessment_edit' assessment.pk %}"
+                               class="action-button"
+                               title="{% translate 'Edit' %}">
                                 <span class="material-symbols-outlined">edit</span>
                             </a>
-{% endif %}
 
-                            {% if is_admin or is_department_head %}
-<a href="{% url 'assessment_delete' assessment.pk %}"
-                               class="action-button danger" title="Delete">
+                            <a href="{% url 'assessment_delete' assessment.pk %}"
+                               class="action-button danger"
+                               title="{% translate 'Delete' %}">
                                 <span class="material-symbols-outlined">delete</span>
                             </a>
-{% endif %}
+                            {% endif %}
                         </div>
                     </td>
                 </tr>
@@ -138,20 +143,21 @@
                 <tr>
                     <td colspan="4" class="empty-state">
                         <span class="material-symbols-outlined">assignment</span>
-                        <p>No assessments found.</p>
+                        <p>{% translate "No assessments found." %}</p>
+
                         {% if is_admin or is_department_head %}
-<a href="{% url 'assessment_create' %}"
+                        <a href="{% url 'assessment_create' %}"
                            class="btn btn-primary btn-sm">
-                            Add First Assessment
+                            {% translate "Add First Assessment" %}
                         </a>
-{% endif %}
+                        {% endif %}
                     </td>
                 </tr>
                 {% endfor %}
 
                 <tr id="noAssessmentResults" hidden>
                     <td colspan="4" class="empty-state">
-                        No matching assessments found.
+                        {% translate "No matching assessments found." %}
                     </td>
                 </tr>
             </tbody>
@@ -159,19 +165,24 @@
     </div>
 
     <div class="table-footer" id="assessmentCount">
-        Showing {{ assessments|length }} assessments
+        {% blocktranslate trimmed count counter=assessments|length %}
+        Showing {{ counter }} assessment
+        {% plural %}
+        Showing {{ counter }} assessments
+        {% endblocktranslate %}
     </div>
-
 </div>
 
 {% endblock %}
 
 {% block extra_js %}
+{% blocktranslate asvar showing_filtered with visible="__VISIBLE__" total="__TOTAL__" %}Showing {{ visible }} of {{ total }} assessments{% endblocktranslate %}
 <script>
 const assessmentSearch = document.getElementById("assessmentSearch");
 const assessmentRows = document.querySelectorAll(".assessment-row");
 const assessmentEmpty = document.getElementById("noAssessmentResults");
 const assessmentCount = document.getElementById("assessmentCount");
+const showingTemplate = "{{ showing_filtered|escapejs }}";
 
 assessmentSearch.addEventListener("input", function () {
     const query = this.value.toLowerCase().trim();
@@ -184,8 +195,9 @@ assessmentSearch.addEventListener("input", function () {
     });
 
     assessmentEmpty.hidden = assessmentRows.length === 0 || visible > 0;
-    assessmentCount.textContent =
-        `Showing ${visible} of ${assessmentRows.length} assessments`;
+    assessmentCount.textContent = showingTemplate
+        .replace("__VISIBLE__", visible)
+        .replace("__TOTAL__", assessmentRows.length);
 });
 </script>
 {% endblock %}
