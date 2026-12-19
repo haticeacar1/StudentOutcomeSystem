@@ -765,6 +765,12 @@ msgid "Course PO Reports"
 msgstr "Ders PÇ Raporları"
 
 #: students/templates/students/base.html:127
+#: students/templates/students/combined_po_profile.html:4
+#: students/templates/students/combined_po_profile.html:5
+msgid "Combined PO Profile"
+msgstr "Birleşik PÇ Profili"
+
+#: students/templates/students/base.html:127
 msgid "Academic Management Platform"
 msgstr "Akademik Yönetim Platformu"
 
@@ -803,6 +809,59 @@ msgstr "Kullanıcı"
 #: students/templates/students/base.html:185
 msgid "Logout"
 msgstr "Çıkış Yap"
+
+#: students/templates/students/combined_po_profile.html:11
+msgid "Combined Student Program Outcome Profile"
+msgstr "Birleşik Öğrenci Program Çıktısı Profili"
+
+#: students/templates/students/combined_po_profile.html:12
+msgid "Review overall program outcome scores across all enrolled courses."
+msgstr "Tüm kayıtlı derslerdeki genel program çıktısı puanlarını inceleyin."
+
+#: students/templates/students/combined_po_profile.html:19
+msgid "Select Student"
+msgstr "Öğrenci Seçin"
+
+#: students/templates/students/combined_po_profile.html:37
+msgid "View Profile"
+msgstr "Profili Görüntüle"
+
+#: students/templates/students/combined_po_profile.html:59
+msgid "Enrolled courses"
+msgstr "Kayıtlı dersler"
+
+#: students/templates/students/combined_po_profile.html:67
+msgid "Measured outcomes"
+msgstr "Ölçülen çıktılar"
+
+#: students/templates/students/combined_po_profile.html:75
+msgid "Combined Program Outcome Scores"
+msgstr "Birleşik Program Çıktısı Puanları"
+
+#: students/templates/students/combined_po_profile.html:84
+msgid "Contributing Courses"
+msgstr "Katkı Sağlayan Dersler"
+
+#: students/templates/students/combined_po_profile.html:85
+msgid "Combined Score"
+msgstr "Birleşik Puan"
+
+#: students/templates/students/combined_po_profile.html:115
+#: students/templates/students/combined_po_profile.html:154
+msgid "Unmeasured"
+msgstr "Ölçülmedi"
+
+#: students/templates/students/combined_po_profile.html:124
+msgid "No Program Outcomes found."
+msgstr "Program çıktısı bulunamadı."
+
+#: students/templates/students/combined_po_profile.html:135
+msgid "Empty bars indicate unmeasured outcomes, not a score of zero"
+msgstr "Boş çubuklar sıfır puanı değil, ölçülmemiş çıktıları gösterir"
+
+#: students/templates/students/combined_po_profile.html:164
+msgid "No student profile is linked to this account."
+msgstr "Bu hesaba bağlı bir öğrenci profili yok."
 
 #: students/templates/students/course_confirm_delete.html:4
 #: students/templates/students/course_confirm_delete.html:11

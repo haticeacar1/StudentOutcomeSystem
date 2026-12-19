@@ -244,6 +244,7 @@ class TranslatedPagesTests(LanguageTestMixin, TestCase):
             reverse("grade_csv_upload"),
             reverse("performance_results"),
             reverse("course_po_report") + f"?course={self.course.pk}",
+            reverse("combined_po_profile") + f"?student={self.student.pk}",
         ]
 
     def test_every_page_renders_in_both_languages(self):
@@ -316,6 +317,18 @@ class TranslatedPagesTests(LanguageTestMixin, TestCase):
 
         self.assertContains(response, "Program Çıktısı Başarısı")
         self.assertContains(response, "Puan özeti")
+
+    def test_combined_po_profile_is_translated(self):
+        self.set_language("tr")
+
+        response = self.client.get(
+            reverse("combined_po_profile") + f"?student={self.student.pk}"
+        )
+
+        self.assertContains(response, "Birleşik Öğrenci Program Çıktısı Profili")
+        self.assertContains(response, "Birleşik PÇ Profili")
+        self.assertContains(response, "72,5 / 100")
+        self.assertContains(response, 'data-bar-width="72.5"')
 
 
 class TranslatedValidationTests(LanguageTestMixin, TestCase):
