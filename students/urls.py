@@ -14,6 +14,16 @@ urlpatterns = [
     path('program-outcomes/', views.program_outcome_list, name='program_outcome_list'),
     path('program-outcomes/add/', views.program_outcome_create, name='program_outcome_create'),
     path('course-po-report/', views.course_po_report, name='course_po_report'),
+    path(
+        'combined-po-profile/',
+        views.combined_po_profile,
+        name='combined_po_profile'
+    ),
+    path(
+        'combined-po-profile/<int:student_id>/',
+        views.combined_po_profile,
+        name='combined_po_profile_student'
+    ),
 
     path(
     'program-outcomes/<int:pk>/edit/',

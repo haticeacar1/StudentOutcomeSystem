@@ -1,0 +1,169 @@
+{% extends 'students/base.html' %}
+{% load i18n l10n %}
+
+{% block title %}{% translate "Combined PO Profile" %}{% endblock %}
+{% block breadcrumb %}{% translate "Reports" %} / {% translate "Combined PO Profile" %}{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>{% translate "Combined Student Program Outcome Profile" %}</h1>
+        <p>{% translate "Review overall program outcome scores across all enrolled courses." %}</p>
+    </div>
+</div>
+
+{% if can_select_student %}
+<div class="card filter-card">
+    <div class="card-header">
+        <h2>{% translate "Select Student" %}</h2>
+    </div>
+
+    {% if students %}
+    <form method="GET" class="filter-form">
+        <div class="form-group">
+            <label for="student">{% translate "Student" %}</label>
+            <select name="student" id="student" class="form-control" required>
+                {% for student in students %}
+                    <option value="{{ student.id|unlocalize }}"
+                        {% if selected_student and selected_student.id == student.id %}selected{% endif %}>
+                        {{ student.student_number }} - {{ student }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            <span class="material-symbols-outlined">search</span>
+            {% translate "View Profile" %}
+        </button>
+    </form>
+    {% else %}
+        <p class="empty-copy">{% translate "No students found." %}</p>
+    {% endif %}
+</div>
+{% endif %}
+
+{% if selected_student %}
+
+<div class="card">
+    <div class="card-header">
+        <h2>{% translate "Student Information" %}</h2>
+        <span class="badge badge-blue">{{ selected_student.student_number }}</span>
+    </div>
+
+    <div class="meta-grid">
+        <div class="meta-item">
+            <span class="meta-label">{% translate "Student" %}</span>
+            <strong>{{ selected_student }}</strong>
+        </div>
+        <div class="meta-item">
+            <span class="meta-label">{% translate "Enrolled courses" %}</span>
+            <strong>{{ enrollment_count }}</strong>
+        </div>
+        <div class="meta-item">
+            <span class="meta-label">{% translate "Program outcomes" %}</span>
+            <strong>{{ po_results|length }}</strong>
+        </div>
+        <div class="meta-item">
+            <span class="meta-label">{% translate "Measured outcomes" %}</span>
+            <strong>{{ measured_count }}</strong>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2>{% translate "Combined Program Outcome Scores" %}</h2>
+    </div>
+
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>{% translate "Program Outcome" %}</th>
+                    <th>{% translate "Contributing Courses" %}</th>
+                    <th>{% translate "Combined Score" %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for result in po_results %}
+                <tr>
+                    <td>
+                        <strong>{{ result.outcome }}</strong>
+                        {% if result.outcome.description %}
+                            <div class="table-secondary-text">{{ result.outcome.description }}</div>
+                        {% endif %}
+                    </td>
+                    <td>{{ result.contributing_course_count }}</td>
+                    <td class="score-cell">
+                        {% if result.score is not None %}
+                            <div class="score-head">
+                                <span class="score-value">{{ result.score }} / 100</span>
+                                {% if result.score >= 70 %}
+                                    <span class="badge badge-green">{% translate "Measured" %}</span>
+                                {% elif result.score >= 50 %}
+                                    <span class="badge badge-amber">{% translate "Measured" %}</span>
+                                {% else %}
+                                    <span class="badge badge-red">{% translate "Measured" %}</span>
+                                {% endif %}
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill"
+                                     data-bar-width="{{ result.score|unlocalize }}"
+                                     data-level="{% if result.score >= 70 %}high{% elif result.score >= 50 %}mid{% else %}low{% endif %}"></div>
+                            </div>
+                        {% else %}
+                            <span class="score-missing">{% translate "Unmeasured" %}</span>
+                            <div class="progress-track progress-track-empty"></div>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3" class="empty-state">
+                        <span class="material-symbols-outlined">flag</span>
+                        <p>{% translate "No Program Outcomes found." %}</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if po_results %}
+<div class="card chart-panel">
+    <div class="card-header">
+        <h2>{% translate "Score overview" %}</h2>
+        <span class="table-count">{% translate "Empty bars indicate unmeasured outcomes, not a score of zero" %}</span>
+    </div>
+
+    <div class="report-bars">
+        {% for result in po_results %}
+        <div class="report-bar-row">
+            <div class="report-bar-label">{{ result.outcome }}</div>
+            {% if result.score is not None %}
+                <div class="progress-track">
+                    <div class="progress-fill"
+                         data-bar-width="{{ result.score|unlocalize }}"
+                         data-level="{% if result.score >= 70 %}high{% elif result.score >= 50 %}mid{% else %}low{% endif %}"></div>
+                </div>
+                <strong>{{ result.score }}</strong>
+            {% else %}
+                <div class="progress-track progress-track-empty"></div>
+                <span class="score-missing">{% translate "Unmeasured" %}</span>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{% elif not can_select_student %}
+<div class="card">
+    <p class="empty-copy">{% translate "No student profile is linked to this account." %}</p>
+</div>
+{% endif %}
+
+{% endblock %}

@@ -31,7 +31,11 @@ from .permissions import (
     is_assigned_instructor,
 )
 
-from .services import calculate_lo_score, calculate_po_score
+from .services import (
+    calculate_lo_score,
+    calculate_po_score,
+    get_combined_po_profile,
+)
 
 from .forms import (
     StudentForm,
@@ -1149,4 +1153,85 @@ def course_po_report(request):
         'courses': courses,
         'selected_course': selected_course,
         'po_results': po_results,
+    })
+
+
+# --------------------------------------------------
+# Combined Student Program Outcome Profile
+# --------------------------------------------------
+
+def _can_select_combined_po_student(user):
+    return has_role(user, ADMIN, DEPARTMENT_HEAD)
+
+
+def _combined_po_profile_denied_for_role(user):
+    """
+    Instructor and Viewer accounts cannot open the combined profile,
+    even if another allowed role is also assigned.
+    """
+    if has_role(user, ADMIN, DEPARTMENT_HEAD):
+        return False
+
+    return has_role(user, INSTRUCTOR, VIEWER)
+
+
+@role_required(ADMIN, STUDENT, DEPARTMENT_HEAD)
+def combined_po_profile(request, student_id=None):
+    if _combined_po_profile_denied_for_role(request.user):
+        raise PermissionDenied
+
+    can_select_student = _can_select_combined_po_student(request.user)
+    students = Student.objects.none()
+    selected_student = None
+    requested_student_id = student_id
+
+    if requested_student_id is None:
+        requested_student_id = request.GET.get("student") or None
+
+    if can_select_student:
+        students = Student.objects.all().order_by(
+            "last_name",
+            "first_name",
+            "student_number"
+        )
+
+        if requested_student_id:
+            selected_student = get_object_or_404(
+                students,
+                pk=requested_student_id
+            )
+        else:
+            selected_student = students.first()
+    else:
+        selected_student = Student.objects.filter(
+            user=request.user
+        ).first()
+
+        if selected_student is None:
+            raise PermissionDenied
+
+        if (
+            requested_student_id is not None
+            and str(selected_student.pk) != str(requested_student_id)
+        ):
+            raise PermissionDenied
+
+    po_results = []
+    enrollment_count = 0
+
+    if selected_student:
+        po_results = get_combined_po_profile(selected_student)
+        enrollment_count = Enrollment.objects.filter(
+            student=selected_student
+        ).count()
+
+    return render(request, "students/combined_po_profile.html", {
+        "students": students,
+        "selected_student": selected_student,
+        "can_select_student": can_select_student,
+        "po_results": po_results,
+        "enrollment_count": enrollment_count,
+        "measured_count": sum(
+            1 for result in po_results if result["score"] is not None
+        ),
     })

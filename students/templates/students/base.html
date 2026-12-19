@@ -119,6 +119,16 @@
                 {% translate "Course PO Reports" %}
             </a>
 
+            {% if is_admin or is_department_head or is_student %}
+                {% if is_admin or is_department_head or not is_instructor and not is_viewer %}
+            <a href="{% url 'combined_po_profile' %}"
+               class="nav-link {% if current == 'combined_po_profile' or current == 'combined_po_profile_student' %}active{% endif %}">
+                <span class="material-symbols-outlined">person_search</span>
+                {% translate "Combined PO Profile" %}
+            </a>
+                {% endif %}
+            {% endif %}
+
         </nav>
 
         {% endwith %}
