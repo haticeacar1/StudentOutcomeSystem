@@ -129,6 +129,14 @@
                 {% endif %}
             {% endif %}
 
+            {% if is_admin or is_department_head %}
+            <a href="{% url 'department_performance_dashboard' %}"
+               class="nav-link {% if current == 'department_performance_dashboard' %}active{% endif %}">
+                <span class="material-symbols-outlined">monitoring</span>
+                {% translate "Department Performance" %}
+            </a>
+            {% endif %}
+
         </nav>
 
         {% endwith %}

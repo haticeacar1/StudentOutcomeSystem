@@ -1,5 +1,9 @@
 
+from django.db import connection
+from django.db.models import Count
+
 from .models import (
+    Course,
     Enrollment,
     LearningOutcome,
     ProgramOutcome,
@@ -274,3 +278,365 @@ def get_combined_po_profile(student):
         )
         for po in program_outcomes
     ]
+
+
+def _average_measured_scores(scores):
+    """
+    Equal-weight average of measured scores.
+
+    Missing values are excluded. A recorded score of zero is kept.
+    Returns (average, contributing_count). The average is None
+    when no measured score is available.
+    """
+    measured = [score for score in scores if score is not None]
+
+    if not measured:
+        return None, 0
+
+    return round(sum(measured) / len(measured), 2), len(measured)
+
+
+def _load_department_lo_scores():
+    """
+    Load every enrollment and measured LO score with a bounded
+    number of queries, using the same weighting rules as the
+    combined student PO profile.
+    """
+    students = list(Student.objects.all().order_by("id"))
+    enrollments = list(
+        Enrollment.objects.select_related("course", "student")
+    )
+
+    enrollments_by_student = {}
+    enrollments_by_course = {}
+
+    for enrollment in enrollments:
+        enrollments_by_student.setdefault(
+            enrollment.student_id, []
+        ).append(enrollment)
+        enrollments_by_course.setdefault(
+            enrollment.course_id, []
+        ).append(enrollment)
+
+    if not enrollments:
+        return students, enrollments_by_student, enrollments_by_course, {}
+
+    course_ids = list(enrollments_by_course.keys())
+    enrollment_ids = [enrollment.id for enrollment in enrollments]
+
+    assessment_mappings = AssessmentLearningOutcome.objects.filter(
+        learning_outcome__course_id__in=course_ids
+    ).select_related("assessment", "learning_outcome")
+
+    mappings_by_lo = {}
+    for mapping in assessment_mappings:
+        mappings_by_lo.setdefault(
+            mapping.learning_outcome_id, []
+        ).append(mapping)
+
+    grade_lookup = {
+        (enrollment_id, assessment_id): score
+        for enrollment_id, assessment_id, score in Grade.objects.filter(
+            enrollment_id__in=enrollment_ids
+        ).values_list("enrollment_id", "assessment_id", "score")
+    }
+
+    lo_scores = {}
+
+    for lo_id, mappings in mappings_by_lo.items():
+        course_id = mappings[0].learning_outcome.course_id
+
+        for enrollment in enrollments_by_course.get(course_id, []):
+            lo_scores[(enrollment.id, lo_id)] = _weighted_lo_score(
+                mappings,
+                grade_lookup,
+                enrollment
+            )
+
+    return (
+        students,
+        enrollments_by_student,
+        enrollments_by_course,
+        lo_scores,
+    )
+
+
+def _course_po_score(enrollment, po, lo_scores, lo_po_mappings):
+    """
+    Calculate one enrollment's course-level PO score with the
+    same weighted LO contribution rules as calculate_po_score.
+    """
+    weighted_sum = 0
+    total_weight = 0
+
+    for mapping in lo_po_mappings:
+        if mapping.program_outcome_id != po.id:
+            continue
+
+        if mapping.learning_outcome.course_id != enrollment.course_id:
+            continue
+
+        lo_score = lo_scores.get(
+            (enrollment.id, mapping.learning_outcome_id)
+        )
+
+        if lo_score is not None:
+            weighted_sum += lo_score * mapping.weight
+            total_weight += mapping.weight
+
+    if total_weight == 0:
+        return None
+
+    return round(weighted_sum / total_weight, 2)
+
+
+def _course_comparison_from_materialized_view(courses, program_outcomes):
+    outcomes_by_id = {po.id: po for po in program_outcomes}
+    rows_by_course = {course.id: [] for course in courses}
+
+    with connection.cursor() as cursor:
+        cursor.execute("""
+            SELECT
+                course_id,
+                program_outcome_id,
+                student_count,
+                average_score
+            FROM course_po_report_mv
+            ORDER BY course_id, program_outcome_id
+        """)
+        rows = cursor.fetchall()
+
+    for course_id, po_id, student_count, average_score in rows:
+        if course_id not in rows_by_course or po_id not in outcomes_by_id:
+            continue
+
+        score = (
+            float(average_score)
+            if average_score is not None
+            else None
+        )
+        rows_by_course[course_id].append({
+            "outcome": outcomes_by_id[po_id],
+            "student_count": student_count,
+            "average_score": score,
+        })
+
+    comparison = []
+
+    for course in courses:
+        po_rows = rows_by_course.get(course.id, [])
+        measured_averages = [
+            row["average_score"]
+            for row in po_rows
+            if row["average_score"] is not None
+        ]
+        course_average, measured_po_count = _average_measured_scores(
+            measured_averages
+        )
+
+        comparison.append({
+            "course": course,
+            "enrollment_count": course.enrollment_count,
+            "po_results": po_rows,
+            "measured_po_count": measured_po_count,
+            "average_score": course_average,
+        })
+
+    return comparison
+
+
+def _course_comparison_from_scores(
+    courses,
+    program_outcomes,
+    enrollments_by_course,
+    lo_scores,
+    lo_po_mappings,
+):
+    comparison = []
+
+    mapped_po_ids_by_course = {}
+    for mapping in lo_po_mappings:
+        mapped_po_ids_by_course.setdefault(
+            mapping.learning_outcome.course_id, set()
+        ).add(mapping.program_outcome_id)
+
+    outcomes_by_id = {po.id: po for po in program_outcomes}
+
+    for course in courses:
+        po_rows = []
+        mapped_ids = mapped_po_ids_by_course.get(course.id, set())
+
+        for po_id in sorted(
+            mapped_ids,
+            key=lambda item: outcomes_by_id[item].code
+            if item in outcomes_by_id else item
+        ):
+            po = outcomes_by_id.get(po_id)
+            if po is None:
+                continue
+
+            scores = []
+            for enrollment in enrollments_by_course.get(course.id, []):
+                score = _course_po_score(
+                    enrollment,
+                    po,
+                    lo_scores,
+                    lo_po_mappings
+                )
+                if score is not None:
+                    scores.append(score)
+
+            average_score, student_count = _average_measured_scores(scores)
+            po_rows.append({
+                "outcome": po,
+                "student_count": student_count,
+                "average_score": average_score,
+            })
+
+        measured_averages = [
+            row["average_score"]
+            for row in po_rows
+            if row["average_score"] is not None
+        ]
+        course_average, measured_po_count = _average_measured_scores(
+            measured_averages
+        )
+
+        comparison.append({
+            "course": course,
+            "enrollment_count": course.enrollment_count,
+            "po_results": po_rows,
+            "measured_po_count": measured_po_count,
+            "average_score": course_average,
+        })
+
+    return comparison
+
+
+def get_department_performance_dashboard():
+    """
+    Build department-wide Program Outcome performance.
+
+    Each student's combined PO score is calculated with the existing
+    combined profile rules. Department-wide PO averages then give
+    every measured student equal weight. Missing scores are omitted
+    and valid zero scores are included. The overall department
+    average is the equal-weight mean of the measured department-wide
+    PO averages.
+    """
+    program_outcomes = list(
+        ProgramOutcome.objects.all().order_by("code")
+    )
+    courses = list(
+        Course.objects.annotate(
+            enrollment_count=Count("enrollment")
+        ).order_by("course_code")
+    )
+
+    (
+        students,
+        enrollments_by_student,
+        enrollments_by_course,
+        lo_scores,
+    ) = _load_department_lo_scores()
+
+    lo_po_mappings = list(
+        LearningOutcomeProgramOutcome.objects.select_related(
+            "learning_outcome",
+            "program_outcome"
+        )
+    )
+
+    scores_by_po = {po.id: [] for po in program_outcomes}
+    students_with_measured_results = 0
+
+    for student in students:
+        student_enrollments = enrollments_by_student.get(student.id, [])
+        student_has_measured_score = False
+
+        for po in program_outcomes:
+            result = _combined_po_result(
+                po,
+                student_enrollments,
+                lo_scores,
+                lo_po_mappings
+            )
+            scores_by_po[po.id].append(result["score"])
+
+            if result["score"] is not None:
+                student_has_measured_score = True
+
+        if student_has_measured_score:
+            students_with_measured_results += 1
+
+    po_results = []
+
+    for po in program_outcomes:
+        average_score, contributing_students = _average_measured_scores(
+            scores_by_po[po.id]
+        )
+        po_results.append({
+            "outcome": po,
+            "average_score": average_score,
+            "contributing_students": contributing_students,
+        })
+
+    measured_po_averages = [
+        result["average_score"]
+        for result in po_results
+        if result["average_score"] is not None
+    ]
+    overall_average, measured_po_count = _average_measured_scores(
+        measured_po_averages
+    )
+
+    measured_results = [
+        result for result in po_results
+        if result["average_score"] is not None
+    ]
+    highest_outcomes = []
+    lowest_outcomes = []
+
+    if measured_results:
+        highest_score = max(
+            result["average_score"] for result in measured_results
+        )
+        lowest_score = min(
+            result["average_score"] for result in measured_results
+        )
+        highest_outcomes = [
+            result for result in measured_results
+            if result["average_score"] == highest_score
+        ]
+        lowest_outcomes = [
+            result for result in measured_results
+            if result["average_score"] == lowest_score
+        ]
+
+    if connection.vendor == "postgresql":
+        course_comparison = _course_comparison_from_materialized_view(
+            courses,
+            program_outcomes
+        )
+    else:
+        course_comparison = _course_comparison_from_scores(
+            courses,
+            program_outcomes,
+            enrollments_by_course,
+            lo_scores,
+            lo_po_mappings
+        )
+
+    return {
+        "student_count": len(students),
+        "course_count": len(courses),
+        "po_count": len(program_outcomes),
+        "students_with_measured_results": students_with_measured_results,
+        "overall_average": overall_average,
+        "measured_po_count": measured_po_count,
+        "po_results": po_results,
+        "highest_outcomes": highest_outcomes,
+        "lowest_outcomes": lowest_outcomes,
+        "course_comparison": course_comparison,
+        "has_measured_results": bool(measured_results),
+    }
