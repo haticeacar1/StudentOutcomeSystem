@@ -1535,6 +1535,20 @@ a:focus-visible {
     text-align: center;
 }
 
+.student-po-chart {
+    margin-bottom: 12px;
+}
+
+.student-po-chart-note {
+    margin-bottom: 16px;
+}
+
+.student-po-chart .report-bar-row strong {
+    min-width: 42px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
 @media (max-width: 1000px) {
     .analytics-grid {
         grid-template-columns: 1fr;
