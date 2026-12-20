@@ -842,6 +842,18 @@ def dashboard(request):
             course__in=courses
         )
 
+        if student:
+            po_results = get_combined_po_profile(student)
+        else:
+            po_results = [
+                {
+                    'outcome': po,
+                    'score': None,
+                    'contributing_course_count': 0,
+                }
+                for po in ProgramOutcome.objects.all().order_by('code')
+            ]
+
         context = {
             'student_count': 1 if student else 0,
             'course_count': courses.count(),
@@ -856,6 +868,9 @@ def dashboard(request):
             'grade_count': Grade.objects.filter(
                 enrollment__in=enrollments
             ).count(),
+            'show_student_po_chart': True,
+            'student_profile': student,
+            'po_results': po_results,
         }
 
     else:

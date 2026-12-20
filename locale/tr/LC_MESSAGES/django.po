@@ -2111,6 +2111,7 @@ msgstr "En az bir ölçülen birleşik PÇ puanı olan öğrenciler"
 msgid "Overall department PO achievement"
 msgstr "Genel bölüm PÇ başarısı"
 
+#: students/templates/students/dashboard.html:130
 #: students/templates/students/department_performance_dashboard.html:86
 #: students/templates/students/department_performance_dashboard.html:123
 #: students/templates/students/department_performance_dashboard.html:150
@@ -2196,3 +2197,28 @@ msgstr "Ders PÇ ortalaması"
 #: students/templates/students/department_performance_dashboard.html:265
 msgid "Report"
 msgstr "Rapor"
+
+#: students/templates/students/dashboard.html:112
+#: students/templates/students/dashboard.html:117
+msgid "My Program Outcome Performance"
+msgstr "Program Çıktısı Performansım"
+
+#: students/templates/students/dashboard.html:113
+msgid "Combined scores across enrolled courses"
+msgstr "Kayıtlı derslerdeki birleşik puanlar"
+
+#: students/templates/students/dashboard.html:117
+msgid "My Program Outcome Performance chart"
+msgstr "Program Çıktısı Performansım grafiği"
+
+#: students/templates/students/dashboard.html:145
+msgid "View Combined PO Profile"
+msgstr "Birleşik PÇ Profilini Görüntüle"
+
+#: students/templates/students/dashboard.html:107
+msgid "Academic Performance"
+msgstr "Akademik Performans"
+
+#: students/templates/students/dashboard.html:226
+msgid "Your combined Program Outcome scores are displayed on this dashboard. Open the reports for detailed LO and PO results."
+msgstr "Birleşik Program Çıktısı puanlarınız bu panelde gösterilir. Ayrıntılı ÖÇ ve PÇ sonuçları için raporları açın."
