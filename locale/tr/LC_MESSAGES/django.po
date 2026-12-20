@@ -770,7 +770,12 @@ msgstr "Ders PÇ Raporları"
 msgid "Combined PO Profile"
 msgstr "Birleşik PÇ Profili"
 
-#: students/templates/students/base.html:127
+#: students/templates/students/base.html:134
+#: students/templates/students/department_performance_dashboard.html:5
+msgid "Department Performance"
+msgstr "Bölüm Performansı"
+
+#: students/templates/students/base.html:137
 msgid "Academic Management Platform"
 msgstr "Akademik Yönetim Platformu"
 
@@ -2072,3 +2077,122 @@ msgid "%(count)d grade was saved."
 msgid_plural "%(count)d grades were saved."
 msgstr[0] "%(count)d not kaydedildi."
 msgstr[1] "%(count)d not kaydedildi."
+
+#: students/templates/students/department_performance_dashboard.html:4
+#: students/templates/students/department_performance_dashboard.html:11
+msgid "Department Performance Dashboard"
+msgstr "Bölüm Performans Paneli"
+
+#: students/templates/students/department_performance_dashboard.html:12
+msgid "Review department-wide program outcome achievement across all students and courses."
+msgstr "Tüm öğrenci ve derslerdeki bölüm genelinde program çıktısı başarısını inceleyin."
+
+#: students/templates/students/department_performance_dashboard.html:18
+msgid "Aggregation methodology"
+msgstr "Toplama yöntemi"
+
+#: students/templates/students/department_performance_dashboard.html:19
+msgid "Equal weight per student"
+msgstr "Öğrenci başına eşit ağırlık"
+
+#: students/templates/students/department_performance_dashboard.html:22
+msgid "Each department-wide Program Outcome average is the equal-weighted mean of students' measured combined PO scores. Missing or unmeasured scores are excluded from averages. Valid zero scores are included. The overall department average is the equal-weighted mean of the measured department-wide PO averages. Course comparison uses the existing course PO report averages."
+msgstr "Her bölüm genelindeki Program Çıktısı ortalaması, öğrencilerin ölçülen birleşik PÇ puanlarının eşit ağırlıklı ortalamasıdır. Eksik veya ölçülmemiş puanlar ortalamalara dahil edilmez. Geçerli sıfır puanlar dahil edilir. Genel bölüm ortalaması, ölçülen bölüm genelindeki PÇ ortalamalarının eşit ağırlıklı ortalamasıdır. Ders karşılaştırması mevcut ders PÇ raporu ortalamalarını kullanır."
+
+#: students/templates/students/department_performance_dashboard.html:68
+msgid "Students with measured PO results"
+msgstr "Ölçülen PÇ sonucu olan öğrenciler"
+
+#: students/templates/students/department_performance_dashboard.html:74
+msgid "Students with at least one measured combined PO score"
+msgstr "En az bir ölçülen birleşik PÇ puanı olan öğrenciler"
+
+#: students/templates/students/department_performance_dashboard.html:79
+msgid "Overall department PO achievement"
+msgstr "Genel bölüm PÇ başarısı"
+
+#: students/templates/students/department_performance_dashboard.html:86
+#: students/templates/students/department_performance_dashboard.html:123
+#: students/templates/students/department_performance_dashboard.html:150
+#: students/templates/students/department_performance_dashboard.html:201
+#: students/templates/students/department_performance_dashboard.html:241
+#: students/templates/students/department_performance_dashboard.html:290
+msgid "N/A"
+msgstr "Yok"
+
+#: students/templates/students/department_performance_dashboard.html:91
+msgid "Average of measured department-wide PO averages"
+msgstr "Ölçülen bölüm genelindeki PÇ ortalamalarının ortalaması"
+
+#: students/templates/students/department_performance_dashboard.html:100
+msgid "Highest performing Program Outcome"
+msgstr "En yüksek performanslı Program Çıktısı"
+
+#: students/templates/students/department_performance_dashboard.html:101
+msgid "Highest"
+msgstr "En yüksek"
+
+#: students/templates/students/department_performance_dashboard.html:112
+#: students/templates/students/department_performance_dashboard.html:139
+#, python-format
+msgid "%(counter)s contributing student"
+msgid_plural "%(counter)s contributing students"
+msgstr[0] "%(counter)s katkı sağlayan öğrenci"
+msgstr[1] "%(counter)s katkı sağlayan öğrenci"
+
+#: students/templates/students/department_performance_dashboard.html:124
+#: students/templates/students/department_performance_dashboard.html:151
+msgid "No measured Program Outcomes are available."
+msgstr "Ölçülen program çıktısı bulunmuyor."
+
+#: students/templates/students/department_performance_dashboard.html:130
+msgid "Lowest performing Program Outcome"
+msgstr "En düşük performanslı Program Çıktısı"
+
+#: students/templates/students/department_performance_dashboard.html:131
+msgid "Lowest"
+msgstr "En düşük"
+
+#: students/templates/students/department_performance_dashboard.html:162
+msgid "Department-wide Program Outcome achievement"
+msgstr "Bölüm genelinde Program Çıktısı başarısı"
+
+#: students/templates/students/department_performance_dashboard.html:163
+msgid "Unmeasured outcomes are shown as N/A, not zero"
+msgstr "Ölçülmemiş çıktılar sıfır olarak değil, Yok olarak gösterilir"
+
+#: students/templates/students/department_performance_dashboard.html:172
+msgid "Contributing students"
+msgstr "Katkı sağlayan öğrenciler"
+
+#: students/templates/students/department_performance_dashboard.html:173
+msgid "Department-wide average"
+msgstr "Bölüm genelindeki ortalama"
+
+#: students/templates/students/department_performance_dashboard.html:227
+msgid "Department-wide PO achievement"
+msgstr "Bölüm genelinde PÇ başarısı"
+
+#: students/templates/students/department_performance_dashboard.html:228
+msgid "Department-wide PO achievement chart"
+msgstr "Bölüm genelinde PÇ başarı grafiği"
+
+#: students/templates/students/department_performance_dashboard.html:253
+msgid "Course-level performance comparison"
+msgstr "Ders düzeyinde performans karşılaştırması"
+
+#: students/templates/students/department_performance_dashboard.html:254
+msgid "Averages come from the existing course PO reports"
+msgstr "Ortalamalar mevcut ders PÇ raporlarından alınır"
+
+#: students/templates/students/department_performance_dashboard.html:263
+msgid "Measured Program Outcomes"
+msgstr "Ölçülen Program Çıktıları"
+
+#: students/templates/students/department_performance_dashboard.html:264
+msgid "Course PO average"
+msgstr "Ders PÇ ortalaması"
+
+#: students/templates/students/department_performance_dashboard.html:265
+msgid "Report"
+msgstr "Rapor"

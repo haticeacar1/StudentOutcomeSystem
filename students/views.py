@@ -35,6 +35,7 @@ from .services import (
     calculate_lo_score,
     calculate_po_score,
     get_combined_po_profile,
+    get_department_performance_dashboard,
 )
 
 from .forms import (
@@ -1235,3 +1236,17 @@ def combined_po_profile(request, student_id=None):
             1 for result in po_results if result["score"] is not None
         ),
     })
+
+
+# --------------------------------------------------
+# Department Performance Dashboard
+# --------------------------------------------------
+
+@role_required(ADMIN, DEPARTMENT_HEAD)
+def department_performance_dashboard(request):
+    context = get_department_performance_dashboard()
+    return render(
+        request,
+        "students/department_performance_dashboard.html",
+        context
+    )

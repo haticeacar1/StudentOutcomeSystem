@@ -24,6 +24,11 @@ urlpatterns = [
         views.combined_po_profile,
         name='combined_po_profile_student'
     ),
+    path(
+        'department-performance/',
+        views.department_performance_dashboard,
+        name='department_performance_dashboard'
+    ),
 
     path(
     'program-outcomes/<int:pk>/edit/',
