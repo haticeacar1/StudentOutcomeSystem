@@ -59,6 +59,12 @@ class RolePermissionTests(TestCase):
         )
         cls.viewer_user.groups.add(cls.groups["Viewer"])
 
+        cls.admin_user = User.objects.create_user(
+            username="admin_test",
+            password="testpass123"
+        )
+        cls.admin_user.groups.add(cls.groups["Admin"])
+
         # Öğrenci kayıtları
         cls.student = Student.objects.create(
             user=cls.student_user,
@@ -249,3 +255,56 @@ class RolePermissionTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
+
+    def test_authorized_users_see_bulk_grade_import_panel(self):
+        for user in (self.admin_user, self.instructor_user):
+            with self.subTest(username=user.username):
+                self.client.force_login(user)
+
+                response = self.client.get(reverse("grade_list"))
+
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(response, "Bulk Grade Import")
+                self.assertContains(response, "Import CSV")
+                self.assertContains(response, 'class="table-container csv-import-card"')
+
+    def test_unauthorized_users_do_not_see_bulk_grade_import_panel(self):
+        for user in (
+            self.student_user,
+            self.department_head_user,
+            self.viewer_user,
+        ):
+            with self.subTest(username=user.username):
+                self.client.force_login(user)
+
+                response = self.client.get(reverse("grade_list"))
+
+                self.assertEqual(response.status_code, 200)
+                self.assertNotContains(response, "Bulk Grade Import")
+                self.assertNotContains(response, "Import CSV")
+                self.assertNotContains(response, "csv-import-card")
+                self.assertNotContains(response, reverse("grade_csv_upload"))
+
+    def test_authorized_users_can_open_csv_upload_endpoint(self):
+        for user in (self.admin_user, self.instructor_user):
+            with self.subTest(username=user.username):
+                self.client.force_login(user)
+
+                response = self.client.get(reverse("grade_csv_upload"))
+
+                self.assertEqual(response.status_code, 200)
+
+    def test_unauthorized_users_cannot_access_csv_upload_endpoint(self):
+        for user in (
+            self.student_user,
+            self.department_head_user,
+            self.viewer_user,
+        ):
+            with self.subTest(username=user.username):
+                self.client.force_login(user)
+
+                get_response = self.client.get(reverse("grade_csv_upload"))
+                post_response = self.client.post(reverse("grade_csv_upload"), {})
+
+                self.assertEqual(get_response.status_code, 403)
+                self.assertEqual(post_response.status_code, 403)

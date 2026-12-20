@@ -23,6 +23,7 @@
     </div>
 </div>
 
+{% if is_admin or is_instructor %}
 <!-- CSV IMPORT -->
 <div class="table-container csv-import-card">
     <div class="table-toolbar">
@@ -60,6 +61,7 @@
         </small>
     </div>
 </div>
+{% endif %}
 
 <div class="table-container">
     <div class="table-toolbar">
