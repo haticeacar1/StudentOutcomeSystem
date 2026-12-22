@@ -14,11 +14,28 @@
     </div>
 
     {% if is_admin or is_department_head %}
-    <a href="{% url 'program_outcome_create' %}" class="btn btn-primary">
-        <span class="material-symbols-outlined">add</span>
+
+<div class="header-actions">
+
+    <a href="{% url 'program_outcome_pdf_upload' %}"
+       class="btn btn-secondary">
+        <span class="material-symbols-outlined">
+            upload_file
+        </span>
+        {% translate "Upload PDF" %}
+    </a>
+
+    <a href="{% url 'program_outcome_create' %}"
+       class="btn btn-primary">
+        <span class="material-symbols-outlined">
+            add
+        </span>
         {% translate "Add Program Outcome" %}
     </a>
-    {% endif %}
+
+</div>
+
+{% endif %}
 </div>
 
 <div class="table-container">
