@@ -2222,3 +2222,67 @@ msgstr "Akademik Performans"
 #: students/templates/students/dashboard.html:226
 msgid "Your combined Program Outcome scores are displayed on this dashboard. Open the reports for detailed LO and PO results."
 msgstr "Birleşik Program Çıktısı puanlarınız bu panelde gösterilir. Ayrıntılı ÖÇ ve PÇ sonuçları için raporları açın."
+
+msgid "Upload PDF"
+msgstr "PDF Yükle"
+
+msgid "Upload Program Outcomes"
+msgstr "Program Çıktılarını Yükle"
+
+msgid "Upload Program Outcomes from PDF"
+msgstr "PDF'den Program Çıktısı Yükle"
+
+msgid "Import multiple program outcomes at once."
+msgstr "Birden fazla program çıktısını aynı anda aktarın."
+
+msgid "PDF Upload"
+msgstr "PDF Yükleme"
+
+msgid "Upload a text-based PDF containing program outcomes."
+msgstr "Program çıktılarını içeren metin tabanlı bir PDF yükleyin."
+
+msgid "Example format"
+msgstr "Örnek format"
+
+msgid "Import Program Outcomes"
+msgstr "Program Çıktılarını Aktar"
+
+msgid "PDF file"
+msgstr "PDF dosyası"
+
+msgid "Select a PDF file (maximum 5 MB)."
+msgstr "Bir PDF dosyası seçin (en fazla 5 MB)."
+
+msgid "Please upload a .pdf file."
+msgstr "Lütfen .pdf uzantılı bir dosya yükleyin."
+
+msgid "The PDF must be no larger than 5 MB."
+msgstr "PDF dosyası en fazla 5 MB olmalıdır."
+
+msgid "The PDF must contain at most 30 pages."
+msgstr "PDF en fazla 30 sayfa içermelidir."
+
+msgid "Password-protected PDFs are not supported."
+msgstr "Şifre korumalı PDF dosyaları desteklenmiyor."
+
+msgid "The PDF could not be read."
+msgstr "PDF dosyası okunamadı."
+
+msgid "No program outcomes found in the PDF."
+msgstr "PDF içerisinde program çıktısı bulunamadı."
+
+msgid "Invalid program outcome code."
+msgstr "Geçersiz program çıktısı kodu."
+
+msgid "Program outcome description is missing."
+msgstr "Program çıktısının açıklaması eksik."
+
+msgid "Duplicate program outcome code in the PDF."
+msgstr "PDF içerisinde tekrarlanan program çıktısı kodu var."
+
+msgid "A program outcome already exists with a different description."
+msgstr "Program çıktısı farklı bir açıklamayla zaten kayıtlı."
+
+#, python-format
+msgid "PDF import complete: %(created)d added, %(skipped)d already existed."
+msgstr "PDF aktarımı tamamlandı: %(created)d eklendi, %(skipped)d zaten kayıtlı."

@@ -3,8 +3,9 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.db import transaction
 from django.db.models import Sum
 from django.contrib import messages
-from django.utils.translation import ngettext
-from django.core.exceptions import PermissionDenied
+from django.utils.translation import gettext as _, ngettext
+from django.core.exceptions import PermissionDenied, ValidationError
+from .pdf_import import import_program_outcomes_from_pdf
 
 from .csv_import import import_grades_from_csv
 
@@ -48,7 +49,9 @@ from .forms import (
     AssessmentLearningOutcomeForm,
     EnrollmentForm,
     LearningOutcomeProgramOutcomeForm,
-    GradeCSVUploadForm
+    GradeCSVUploadForm,
+    ProgramOutcomePDFUploadForm
+
 )
 
 
@@ -241,6 +244,44 @@ def program_outcome_create(request):
     return render(request, 'students/program_outcome_form.html', {
         'form': form
     })
+
+@role_required(ADMIN, DEPARTMENT_HEAD)
+def program_outcome_pdf_upload(request):
+
+    if request.method == "POST":
+
+        form = ProgramOutcomePDFUploadForm(
+            request.POST,
+            request.FILES
+        )
+
+        if form.is_valid():
+
+            try:
+                created, skipped = import_program_outcomes_from_pdf(
+                    form.cleaned_data["pdf_file"]
+                )
+
+            except ValidationError as error:
+                form.add_error("pdf_file", error)
+
+            else:
+                messages.success(
+                    request,
+                    _("PDF import complete: %(created)d added, %(skipped)d already existed.")
+                    % {"created": created, "skipped": skipped}
+                )
+
+                return redirect("program_outcome_list")
+
+    else:
+        form = ProgramOutcomePDFUploadForm()
+
+    return render(
+        request,
+        "students/program_outcome_pdf_upload.html",
+        {"form": form}
+    )
 
 
 @role_required(ADMIN, DEPARTMENT_HEAD)
