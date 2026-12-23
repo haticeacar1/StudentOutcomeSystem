@@ -102,11 +102,59 @@
 
 </section>
 
-<h2 class="section-title">{% translate "System volume" %}</h2>
+<h2 class="section-title">
+    {% if show_student_po_chart %}
+        {% translate "Academic Performance" %}
+    {% else %}
+        {% translate "System volume" %}
+    {% endif %}
+</h2>
 
 <section class="module-grid analytics-grid">
 
     <div class="card chart-panel">
+        {% if show_student_po_chart %}
+        <div class="card-header">
+            <h2>{% translate "My Program Outcome Performance" %}</h2>
+            <span class="table-count">{% translate "Combined scores across enrolled courses" %}</span>
+        </div>
+
+        {% if po_results %}
+        <div class="report-bars student-po-chart" aria-label="{% translate 'My Program Outcome Performance chart' %}">
+            {% for result in po_results %}
+            <div class="report-bar-row">
+                <div class="report-bar-label">{{ result.outcome }}</div>
+                {% if result.score is not None %}
+                    <div class="progress-track">
+                        <div class="progress-fill"
+                             data-bar-width="{{ result.score|unlocalize }}"
+                             data-level="{% if result.score >= 70 %}high{% elif result.score >= 50 %}mid{% else %}low{% endif %}"></div>
+                    </div>
+                    <strong>{{ result.score }}</strong>
+                {% else %}
+                    <div class="progress-track progress-track-empty"></div>
+                    <span class="score-missing">{% translate "N/A" %}</span>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        <p class="empty-copy student-po-chart-note">
+            {% translate "Empty bars indicate unmeasured outcomes, not a score of zero" %}
+        </p>
+        {% else %}
+            <p class="empty-copy">{% translate "No Program Outcomes found." %}</p>
+        {% endif %}
+
+        {% if student_profile %}
+        <div class="header-actions">
+            <a href="{% url 'combined_po_profile' %}" class="btn btn-secondary btn-sm">
+                {% translate "View Combined PO Profile" %}
+                <span class="material-symbols-outlined">arrow_forward</span>
+            </a>
+        </div>
+        {% endif %}
+
+        {% else %}
         <div class="card-header">
             <h2>{% translate "Recorded activity" %}</h2>
             <span class="table-count">{% translate "Counts from the current database" %}</span>
@@ -169,6 +217,7 @@
                 <small>{% translate "POs" %}</small>
             </div>
         </div>
+        {% endif %}
     </div>
 
     <div class="card chart-panel">
@@ -178,10 +227,17 @@
         </div>
 
         <p class="empty-copy">
-            {% blocktranslate trimmed %}
-            Outcome scores are calculated on the report pages.
-            This dashboard only shows recorded record counts.
-            {% endblocktranslate %}
+            {% if show_student_po_chart %}
+                {% blocktranslate trimmed %}
+                Your combined Program Outcome scores are displayed on this dashboard.
+                Open the reports for detailed LO and PO results.
+                {% endblocktranslate %}
+            {% else %}
+                {% blocktranslate trimmed %}
+                Outcome scores are calculated on the report pages.
+                This dashboard only shows recorded record counts.
+                {% endblocktranslate %}
+            {% endif %}
         </p>
 
         <div class="future-chart-space">

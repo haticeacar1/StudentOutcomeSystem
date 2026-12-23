@@ -1,12 +1,17 @@
+import argparse
 import os
 import time
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--course", required=True)
+args = parser.parse_args()
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
 
 import django
 django.setup()
 
-from django.db import connection
+from django.db import connection, reset_queries
 from django.test.utils import CaptureQueriesContext
 
 from students.models import (
@@ -21,7 +26,23 @@ from students.services import calculate_po_score
 if connection.vendor != "postgresql":
     raise RuntimeError("PostgreSQL required")
 
-course = Course.objects.get(course_code="TEST321")
+
+def get_course(course_code):
+    try:
+        return Course.objects.get(course_code=course_code)
+    except Course.DoesNotExist:
+        compact_code = course_code.replace(" ", "")
+        matches = [
+            course
+            for course in Course.objects.all()
+            if course.course_code.replace(" ", "") == compact_code
+        ]
+        if len(matches) == 1:
+            return matches[0]
+        raise
+
+
+course = get_course(args.course)
 
 
 def old_method():
@@ -89,6 +110,8 @@ def benchmark(method, repetitions=100):
         method()
 
     elapsed = time.perf_counter() - start
+
+    reset_queries()
 
     with CaptureQueriesContext(connection) as queries:
         method()

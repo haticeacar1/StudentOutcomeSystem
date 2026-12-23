@@ -1,0 +1,112 @@
+{% extends 'students/base.html' %}
+{% load i18n %}
+
+{% block title %}
+    {% translate "Upload Program Outcomes" %}
+{% endblock %}
+
+{% block breadcrumb %}
+    {% translate "Outcome Management" %} /
+    {% translate "Upload PDF" %}
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>{% translate "Upload Program Outcomes from PDF" %}</h1>
+        <p>
+            {% translate "Import multiple program outcomes at once." %}
+        </p>
+    </div>
+
+    <a href="{% url 'program_outcome_list' %}"
+       class="btn btn-secondary">
+        <span class="material-symbols-outlined">
+            arrow_back
+        </span>
+        {% translate "Program Outcomes" %}
+    </a>
+</div>
+
+<div class="form-card">
+
+    <div class="card-header">
+        <div>
+            <h2>{% translate "PDF Upload" %}</h2>
+
+            <p class="form-description">
+                {% translate "Upload a text-based PDF containing program outcomes." %}
+            </p>
+        </div>
+
+        <div class="stat-icon">
+            <span class="material-symbols-outlined">
+                upload_file
+            </span>
+        </div>
+    </div>
+
+    <p><strong>{% translate "Example format" %}</strong></p>
+
+    <pre>PO1: Apply engineering knowledge.
+PO2: Analyze and solve engineering problems.</pre>
+
+    <form method="POST" enctype="multipart/form-data">
+
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="alert error">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        {% for field in form %}
+
+            <div class="form-group">
+
+                <label for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                    <span class="required-mark">*</span>
+                </label>
+
+                {{ field }}
+
+                {% if field.help_text %}
+                    <small class="helptext">
+                        {{ field.help_text }}
+                    </small>
+                {% endif %}
+
+                {% for error in field.errors %}
+                    <div class="field-error">
+                        {{ error }}
+                    </div>
+                {% endfor %}
+
+            </div>
+
+        {% endfor %}
+
+        <div class="form-actions">
+
+            <button type="submit" class="btn btn-primary">
+                <span class="material-symbols-outlined">
+                    upload
+                </span>
+                {% translate "Import Program Outcomes" %}
+            </button>
+
+            <a href="{% url 'program_outcome_list' %}"
+               class="btn btn-secondary">
+                {% translate "Cancel" %}
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

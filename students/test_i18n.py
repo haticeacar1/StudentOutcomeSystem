@@ -245,6 +245,7 @@ class TranslatedPagesTests(LanguageTestMixin, TestCase):
             reverse("performance_results"),
             reverse("course_po_report") + f"?course={self.course.pk}",
             reverse("combined_po_profile") + f"?student={self.student.pk}",
+            reverse("department_performance_dashboard"),
         ]
 
     def test_every_page_renders_in_both_languages(self):
@@ -329,6 +330,55 @@ class TranslatedPagesTests(LanguageTestMixin, TestCase):
         self.assertContains(response, "Birleşik PÇ Profili")
         self.assertContains(response, "72,5 / 100")
         self.assertContains(response, 'data-bar-width="72.5"')
+
+    def test_department_performance_dashboard_is_translated(self):
+        self.set_language("tr")
+
+        response = self.client.get(
+            reverse("department_performance_dashboard")
+        )
+
+        self.assertContains(response, "Bölüm Performans Paneli")
+        self.assertContains(response, "Bölüm Performansı")
+        self.assertContains(response, "Toplama yöntemi")
+        self.assertContains(response, "72,5")
+        self.assertContains(response, 'data-bar-width="72.5"')
+
+    def test_student_dashboard_chart_is_translated(self):
+        student_user = User.objects.create_user(
+            username="i18n_student_dashboard",
+            password="TestPassword123!"
+        )
+        self.grant_roles(student_user, "Student")
+        self.student.user = student_user
+        self.student.save(update_fields=["user"])
+
+        self.client.force_login(student_user)
+        self.set_language("tr")
+
+        response = self.client.get(reverse("dashboard"))
+
+        self.assertContains(response, "Program Çıktısı Performansım")
+        self.assertContains(response, "Kayıtlı derslerdeki birleşik puanlar")
+        self.assertContains(response, "Birleşik PÇ Profilini Görüntüle")
+        self.assertContains(response, "Akademik Performans")
+        self.assertContains(
+            response,
+            "Birleşik Program Çıktısı puanlarınız bu panelde gösterilir."
+        )
+        self.assertContains(
+            response,
+            "Ayrıntılı ÖÇ ve PÇ sonuçları için raporları açın."
+        )
+        self.assertContains(response, "72,5")
+        self.assertContains(response, 'data-bar-width="72.5"')
+        self.assertNotContains(response, "Recorded activity")
+        self.assertNotContains(response, "Kayıtlı veriler")
+        self.assertNotContains(response, "Sistem hacmi")
+        self.assertNotContains(
+            response,
+            "Bu panel yalnızca kayıt sayılarını gösterir."
+        )
 
 
 class TranslatedValidationTests(LanguageTestMixin, TestCase):

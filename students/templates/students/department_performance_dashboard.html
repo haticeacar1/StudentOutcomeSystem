@@ -1,0 +1,313 @@
+{% extends 'students/base.html' %}
+{% load i18n l10n %}
+
+{% block title %}{% translate "Department Performance Dashboard" %}{% endblock %}
+{% block breadcrumb %}{% translate "Reports" %} / {% translate "Department Performance" %}{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>{% translate "Department Performance Dashboard" %}</h1>
+        <p>{% translate "Review department-wide program outcome achievement across all students and courses." %}</p>
+    </div>
+</div>
+
+<div class="card methodology-card">
+    <div class="card-header">
+        <h2>{% translate "Aggregation methodology" %}</h2>
+        <span class="badge badge-blue">{% translate "Equal weight per student" %}</span>
+    </div>
+    <p class="empty-copy">
+        {% blocktranslate trimmed %}
+        Each department-wide Program Outcome average is the equal-weighted mean of students' measured combined PO scores.
+        Missing or unmeasured scores are excluded from averages. Valid zero scores are included.
+        The overall department average is the equal-weighted mean of the measured department-wide PO averages.
+        Course comparison uses the existing course PO report averages.
+        {% endblocktranslate %}
+    </p>
+</div>
+
+<section class="stats-grid department-stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <span class="stat-label">{% translate "Total Students" %}</span>
+            <div class="stat-icon">
+                <span class="material-symbols-outlined">groups</span>
+            </div>
+        </div>
+        <div class="stat-value">{{ student_count }}</div>
+        <div class="stat-caption">{% translate "Registered students" %}</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <span class="stat-label">{% translate "Total Courses" %}</span>
+            <div class="stat-icon">
+                <span class="material-symbols-outlined">menu_book</span>
+            </div>
+        </div>
+        <div class="stat-value">{{ course_count }}</div>
+        <div class="stat-caption">{% translate "Registered academic courses" %}</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <span class="stat-label">{% translate "Program Outcomes" %}</span>
+            <div class="stat-icon">
+                <span class="material-symbols-outlined">flag</span>
+            </div>
+        </div>
+        <div class="stat-value">{{ po_count }}</div>
+        <div class="stat-caption">{% translate "Defined program outcomes" %}</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <span class="stat-label">{% translate "Students with measured PO results" %}</span>
+            <div class="stat-icon">
+                <span class="material-symbols-outlined">how_to_reg</span>
+            </div>
+        </div>
+        <div class="stat-value">{{ students_with_measured_results }}</div>
+        <div class="stat-caption">{% translate "Students with at least one measured combined PO score" %}</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <span class="stat-label">{% translate "Overall department PO achievement" %}</span>
+            <div class="stat-icon">
+                <span class="material-symbols-outlined">analytics</span>
+            </div>
+        </div>
+        <div class="stat-value">
+            {% if overall_average is not None %}
+                {{ overall_average }}
+            {% else %}
+                {% translate "N/A" %}
+            {% endif %}
+        </div>
+        <div class="stat-caption">{% translate "Average of measured department-wide PO averages" %}</div>
+    </div>
+
+</section>
+
+<section class="module-grid highlight-grid">
+
+    <div class="card highlight-card">
+        <div class="card-header">
+            <h2>{% translate "Highest performing Program Outcome" %}</h2>
+            <span class="badge badge-green">{% translate "Highest" %}</span>
+        </div>
+        {% if highest_outcomes %}
+            {% for result in highest_outcomes %}
+            <div class="highlight-outcome">
+                <strong>{{ result.outcome }}</strong>
+                {% if result.outcome.description %}
+                    <div class="table-secondary-text">{{ result.outcome.description }}</div>
+                {% endif %}
+                <div class="score-head">
+                    <span class="score-value">{{ result.average_score }} / 100</span>
+                    <span class="table-count">
+                        {% blocktranslate count counter=result.contributing_students trimmed %}
+                        {{ counter }} contributing student
+                        {% plural %}
+                        {{ counter }} contributing students
+                        {% endblocktranslate %}
+                    </span>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p class="score-missing">{% translate "N/A" %}</p>
+            <p class="empty-copy">{% translate "No measured Program Outcomes are available." %}</p>
+        {% endif %}
+    </div>
+
+    <div class="card highlight-card">
+        <div class="card-header">
+            <h2>{% translate "Lowest performing Program Outcome" %}</h2>
+            <span class="badge badge-amber">{% translate "Lowest" %}</span>
+        </div>
+        {% if lowest_outcomes %}
+            {% for result in lowest_outcomes %}
+            <div class="highlight-outcome">
+                <strong>{{ result.outcome }}</strong>
+                {% if result.outcome.description %}
+                    <div class="table-secondary-text">{{ result.outcome.description }}</div>
+                {% endif %}
+                <div class="score-head">
+                    <span class="score-value">{{ result.average_score }} / 100</span>
+                    <span class="table-count">
+                        {% blocktranslate count counter=result.contributing_students trimmed %}
+                        {{ counter }} contributing student
+                        {% plural %}
+                        {{ counter }} contributing students
+                        {% endblocktranslate %}
+                    </span>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p class="score-missing">{% translate "N/A" %}</p>
+            <p class="empty-copy">{% translate "No measured Program Outcomes are available." %}</p>
+        {% endif %}
+    </div>
+
+</section>
+
+<div class="card">
+    <div class="card-header">
+        <h2>{% translate "Department-wide Program Outcome achievement" %}</h2>
+        <span class="table-count">{% translate "Unmeasured outcomes are shown as N/A, not zero" %}</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>{% translate "Program Outcome" %}</th>
+                    <th>{% translate "Contributing students" %}</th>
+                    <th>{% translate "Department-wide average" %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for result in po_results %}
+                <tr>
+                    <td>
+                        <strong>{{ result.outcome }}</strong>
+                        {% if result.outcome.description %}
+                            <div class="table-secondary-text">{{ result.outcome.description }}</div>
+                        {% endif %}
+                    </td>
+                    <td>{{ result.contributing_students }}</td>
+                    <td class="score-cell">
+                        {% if result.average_score is not None %}
+                            <div class="score-head">
+                                <span class="score-value">{{ result.average_score }} / 100</span>
+                                {% if result.average_score >= 70 %}
+                                    <span class="badge badge-green">{% translate "Measured" %}</span>
+                                {% elif result.average_score >= 50 %}
+                                    <span class="badge badge-amber">{% translate "Measured" %}</span>
+                                {% else %}
+                                    <span class="badge badge-red">{% translate "Measured" %}</span>
+                                {% endif %}
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill"
+                                     data-bar-width="{{ result.average_score|unlocalize }}"
+                                     data-level="{% if result.average_score >= 70 %}high{% elif result.average_score >= 50 %}mid{% else %}low{% endif %}"></div>
+                            </div>
+                        {% else %}
+                            <span class="score-missing">{% translate "N/A" %}</span>
+                            <div class="progress-track progress-track-empty"></div>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3" class="empty-state">
+                        <span class="material-symbols-outlined">flag</span>
+                        <p>{% translate "No Program Outcomes found." %}</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card chart-panel">
+    <div class="card-header">
+        <h2>{% translate "Department-wide PO achievement" %}</h2>
+        <span class="table-count">{% translate "Empty bars indicate unmeasured outcomes, not a score of zero" %}</span>
+    </div>
+
+    {% if po_results %}
+    <div class="report-bars" aria-label="{% translate 'Department-wide PO achievement chart' %}">
+        {% for result in po_results %}
+        <div class="report-bar-row">
+            <div class="report-bar-label">{{ result.outcome }}</div>
+            {% if result.average_score is not None %}
+                <div class="progress-track">
+                    <div class="progress-fill"
+                         data-bar-width="{{ result.average_score|unlocalize }}"
+                         data-level="{% if result.average_score >= 70 %}high{% elif result.average_score >= 50 %}mid{% else %}low{% endif %}"></div>
+                </div>
+                <strong>{{ result.average_score }}</strong>
+            {% else %}
+                <div class="progress-track progress-track-empty"></div>
+                <span class="score-missing">{% translate "N/A" %}</span>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+        <p class="empty-copy">{% translate "No Program Outcomes found." %}</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2>{% translate "Course-level performance comparison" %}</h2>
+        <span class="table-count">{% translate "Averages come from the existing course PO reports" %}</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>{% translate "Course" %}</th>
+                    <th>{% translate "Semester" %}</th>
+                    <th>{% translate "Enrollments" %}</th>
+                    <th>{% translate "Measured Program Outcomes" %}</th>
+                    <th>{% translate "Course PO average" %}</th>
+                    <th>{% translate "Report" %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in course_comparison %}
+                <tr>
+                    <td>
+                        <strong>{{ row.course.course_code }}</strong>
+                        <div class="table-secondary-text">{{ row.course.course_name }}</div>
+                    </td>
+                    <td>{{ row.course.semester }}</td>
+                    <td>{{ row.enrollment_count }}</td>
+                    <td>{{ row.measured_po_count }}</td>
+                    <td class="score-cell">
+                        {% if row.average_score is not None %}
+                            <div class="score-head">
+                                <span class="score-value">{{ row.average_score }} / 100</span>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill"
+                                     data-bar-width="{{ row.average_score|unlocalize }}"
+                                     data-level="{% if row.average_score >= 70 %}high{% elif row.average_score >= 50 %}mid{% else %}low{% endif %}"></div>
+                            </div>
+                        {% else %}
+                            <span class="score-missing">{% translate "N/A" %}</span>
+                            <div class="progress-track progress-track-empty"></div>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'course_po_report' %}?course={{ row.course.id|unlocalize }}" class="btn btn-secondary btn-sm">
+                            {% translate "View Course Reports" %}
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="empty-state">
+                        <span class="material-symbols-outlined">menu_book</span>
+                        <p>{% translate "No courses found." %}</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

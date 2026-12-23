@@ -1535,6 +1535,20 @@ a:focus-visible {
     text-align: center;
 }
 
+.student-po-chart {
+    margin-bottom: 12px;
+}
+
+.student-po-chart-note {
+    margin-bottom: 16px;
+}
+
+.student-po-chart .report-bar-row strong {
+    min-width: 42px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
 @media (max-width: 1000px) {
     .analytics-grid {
         grid-template-columns: 1fr;
@@ -1548,5 +1562,56 @@ a:focus-visible {
 
     .report-bar-label {
         grid-column: 1 / -1;
+    }
+}
+
+/* DEPARTMENT PERFORMANCE DASHBOARD */
+
+.department-stats-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    margin-bottom: 18px;
+}
+
+.methodology-card .empty-copy {
+    margin-bottom: 0;
+}
+
+.highlight-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 18px 0;
+}
+
+.highlight-card {
+    margin-top: 0;
+}
+
+.highlight-outcome + .highlight-outcome {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+}
+
+.highlight-outcome .score-head {
+    margin-top: 10px;
+    margin-bottom: 0;
+}
+
+@media (max-width: 1200px) {
+    .department-stats-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 1000px) {
+    .department-stats-grid,
+    .highlight-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .department-stats-grid,
+    .highlight-grid {
+        grid-template-columns: 1fr;
     }
 }

@@ -1,6 +1,7 @@
 from django import forms
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
+from .pdf_import import MAX_PDF_SIZE
 
 from .permissions import ADMIN, INSTRUCTOR, DEPARTMENT_HEAD, has_role
 from .models import (
@@ -240,3 +241,31 @@ class GradeCSVUploadForm(forms.Form):
             raise ValidationError(_("Please upload a .csv file."))
 
         return csv_file
+    
+class ProgramOutcomePDFUploadForm(forms.Form):
+
+    pdf_file = forms.FileField(
+        label=_("PDF file"),
+        help_text=_("Select a PDF file (maximum 5 MB)."),
+        widget=forms.ClearableFileInput(
+            attrs={"accept": ".pdf,application/pdf"}
+        )
+    )
+
+    def clean_pdf_file(self):
+
+        pdf_file = self.cleaned_data["pdf_file"]
+
+        if not pdf_file.name.lower().endswith(".pdf"):
+            raise ValidationError(
+                _("Please upload a .pdf file.")
+            )
+
+        if pdf_file.size > MAX_PDF_SIZE:
+            raise ValidationError(
+                _("The PDF must be no larger than 5 MB.")
+            )
+
+        return pdf_file
+    
+    

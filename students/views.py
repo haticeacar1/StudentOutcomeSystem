@@ -3,8 +3,9 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.db import transaction
 from django.db.models import Sum
 from django.contrib import messages
-from django.utils.translation import ngettext
-from django.core.exceptions import PermissionDenied
+from django.utils.translation import gettext as _, ngettext
+from django.core.exceptions import PermissionDenied, ValidationError
+from .pdf_import import import_program_outcomes_from_pdf
 
 from .csv_import import import_grades_from_csv
 
@@ -35,6 +36,7 @@ from .services import (
     calculate_lo_score,
     calculate_po_score,
     get_combined_po_profile,
+    get_department_performance_dashboard,
 )
 
 from .forms import (
@@ -47,7 +49,9 @@ from .forms import (
     AssessmentLearningOutcomeForm,
     EnrollmentForm,
     LearningOutcomeProgramOutcomeForm,
-    GradeCSVUploadForm
+    GradeCSVUploadForm,
+    ProgramOutcomePDFUploadForm
+
 )
 
 
@@ -240,6 +244,44 @@ def program_outcome_create(request):
     return render(request, 'students/program_outcome_form.html', {
         'form': form
     })
+
+@role_required(ADMIN, DEPARTMENT_HEAD)
+def program_outcome_pdf_upload(request):
+
+    if request.method == "POST":
+
+        form = ProgramOutcomePDFUploadForm(
+            request.POST,
+            request.FILES
+        )
+
+        if form.is_valid():
+
+            try:
+                created, skipped = import_program_outcomes_from_pdf(
+                    form.cleaned_data["pdf_file"]
+                )
+
+            except ValidationError as error:
+                form.add_error("pdf_file", error)
+
+            else:
+                messages.success(
+                    request,
+                    _("PDF import complete: %(created)d added, %(skipped)d already existed.")
+                    % {"created": created, "skipped": skipped}
+                )
+
+                return redirect("program_outcome_list")
+
+    else:
+        form = ProgramOutcomePDFUploadForm()
+
+    return render(
+        request,
+        "students/program_outcome_pdf_upload.html",
+        {"form": form}
+    )
 
 
 @role_required(ADMIN, DEPARTMENT_HEAD)
@@ -841,6 +883,18 @@ def dashboard(request):
             course__in=courses
         )
 
+        if student:
+            po_results = get_combined_po_profile(student)
+        else:
+            po_results = [
+                {
+                    'outcome': po,
+                    'score': None,
+                    'contributing_course_count': 0,
+                }
+                for po in ProgramOutcome.objects.all().order_by('code')
+            ]
+
         context = {
             'student_count': 1 if student else 0,
             'course_count': courses.count(),
@@ -855,6 +909,9 @@ def dashboard(request):
             'grade_count': Grade.objects.filter(
                 enrollment__in=enrollments
             ).count(),
+            'show_student_po_chart': True,
+            'student_profile': student,
+            'po_results': po_results,
         }
 
     else:
@@ -1235,3 +1292,17 @@ def combined_po_profile(request, student_id=None):
             1 for result in po_results if result["score"] is not None
         ),
     })
+
+
+# --------------------------------------------------
+# Department Performance Dashboard
+# --------------------------------------------------
+
+@role_required(ADMIN, DEPARTMENT_HEAD)
+def department_performance_dashboard(request):
+    context = get_department_performance_dashboard()
+    return render(
+        request,
+        "students/department_performance_dashboard.html",
+        context
+    )
