@@ -2286,3 +2286,135 @@ msgstr "Program çıktısı farklı bir açıklamayla zaten kayıtlı."
 #, python-format
 msgid "PDF import complete: %(created)d added, %(skipped)d already existed."
 msgstr "PDF aktarımı tamamlandı: %(created)d eklendi, %(skipped)d zaten kayıtlı."
+
+msgid "My Grades vs Class Average"
+msgstr "Notlarım ve Sınıf Ortalaması"
+
+msgid "Compare your assessment scores with aggregated class averages for an enrolled course."
+msgstr "Kayıtlı olduğunuz bir ders için değerlendirme puanlarınızı toplu sınıf ortalamalarıyla karşılaştırın."
+
+msgid "Calculation rules"
+msgstr "Hesaplama kuralları"
+
+msgid "Assessment weights"
+msgstr "Değerlendirme ağırlıkları"
+
+msgid "Each assessment row shows your score, the class average of recorded scores, the assessment weight, and the difference from the class average. Missing grades are excluded from averages. A recorded score of zero is included. Your weighted course average uses Assessment.weight for the assessments you have completed. The class course average is the equal-weight mean of enrolled students' weighted course averages. Incomplete grades or assessment weights that do not total 100 percent are labeled provisional."
+msgstr "Her değerlendirme satırı puanınızı, kaydedilmiş puanların sınıf ortalamasını, değerlendirme ağırlığını ve sınıf ortalamasından farkı gösterir. Eksik notlar ortalamalara dahil edilmez. Kaydedilmiş sıfır puanı dahil edilir. Ağırlıklı ders ortalamanız, tamamladığınız değerlendirmeler için Assessment.weight değerini kullanır. Sınıf ders ortalaması, kayıtlı öğrencilerin ağırlıklı ders ortalamalarının eşit ağırlıklı ortalamasıdır. Eksik notlar veya toplamı yüzde 100 olmayan değerlendirme ağırlıkları geçici olarak etiketlenir."
+
+msgid "View Comparison"
+msgstr "Karşılaştırmayı Görüntüle"
+
+msgid "You are not enrolled in any courses."
+msgstr "Herhangi bir derse kayıtlı değilsiniz."
+
+msgid "Course comparison"
+msgstr "Ders karşılaştırması"
+
+msgid "Enrolled students"
+msgstr "Kayıtlı öğrenciler"
+
+msgid "Your weighted average"
+msgstr "Ağırlıklı ortalamanız"
+
+msgid "Complete weighted average"
+msgstr "Tam ağırlıklı ortalama"
+
+msgid "No recorded grades for this course"
+msgstr "Bu ders için kayıtlı not yok"
+
+msgid "Class weighted average"
+msgstr "Sınıf ağırlıklı ortalaması"
+
+msgid "Mean of student weighted averages"
+msgstr "Öğrenci ağırlıklı ortalamalarının ortalaması"
+
+msgid "No measured class course average"
+msgstr "Ölçülmüş sınıf ders ortalaması yok"
+
+msgid "Difference from class average"
+msgstr "Sınıf ortalamasından fark"
+
+msgid "Above average"
+msgstr "Ortalamanın üstünde"
+
+msgid "Below average"
+msgstr "Ortalamanın altında"
+
+msgid "At class average"
+msgstr "Sınıf ortalamasında"
+
+msgid "Comparison unavailable"
+msgstr "Karşılaştırma yapılamıyor"
+
+msgid "Assessment results"
+msgstr "Değerlendirme sonuçları"
+
+msgid "Assessment weights do not total 100 percent"
+msgstr "Değerlendirme ağırlıklarının toplamı yüzde 100 değil"
+
+msgid "Your score"
+msgstr "Puanınız"
+
+msgid "Class average"
+msgstr "Sınıf ortalaması"
+
+msgid "Difference"
+msgstr "Fark"
+
+msgid "Status"
+msgstr "Durum"
+
+msgid "Provisional"
+msgstr "Geçici"
+
+msgid "No assessments are configured for this course."
+msgstr "Bu ders için yapılandırılmış değerlendirme yok."
+
+msgid "Score comparison chart"
+msgstr "Puan karşılaştırma grafiği"
+
+msgid "Grouped bars compare your scores with class averages"
+msgstr "Gruplanmış çubuklar puanlarınızı sınıf ortalamalarıyla karşılaştırır"
+
+msgid "My grades versus class average chart"
+msgstr "Notlarım ve sınıf ortalaması grafiği"
+
+msgid "Empty bars indicate unmeasured results, not a score of zero"
+msgstr "Boş çubuklar sıfır puanı değil, ölçülmemiş sonuçları gösterir"
+
+msgid "Compare your assessment scores with aggregated class averages."
+msgstr "Değerlendirme puanlarınızı toplu sınıf ortalamalarıyla karşılaştırın."
+
+msgid "View Class Comparison"
+msgstr "Sınıf Karşılaştırmasını Görüntüle"
+
+msgid "Student vs Class Average"
+msgstr "Öğrenci ve Sınıf Ortalaması"
+
+msgid "Compare a selected student's assessment scores with aggregated class averages."
+msgstr "Seçilen öğrencinin değerlendirme puanlarını toplu sınıf ortalamalarıyla karşılaştırın."
+
+msgid "Each assessment row shows the selected student's score, the class average of recorded scores, the assessment weight, and the difference from the class average. Missing grades are excluded from averages. A recorded score of zero is included. The student's weighted course average uses Assessment.weight for the assessments the student has completed. The class course average is the equal-weight mean of enrolled students' weighted course averages. Incomplete grades or assessment weights that do not total 100 percent are labeled provisional."
+msgstr "Her değerlendirme satırı seçilen öğrencinin puanını, kaydedilmiş puanların sınıf ortalamasını, değerlendirme ağırlığını ve sınıf ortalamasından farkı gösterir. Eksik notlar ortalamalara dahil edilmez. Kaydedilmiş sıfır puanı dahil edilir. Öğrencinin ağırlıklı ders ortalaması, öğrencinin tamamladığı değerlendirmeler için Assessment.weight değerini kullanır. Sınıf ders ortalaması, kayıtlı öğrencilerin ağırlıklı ders ortalamalarının eşit ağırlıklı ortalamasıdır. Eksik notlar veya toplamı yüzde 100 olmayan değerlendirme ağırlıkları geçici olarak etiketlenir."
+
+msgid "Select Course and Student"
+msgstr "Ders ve Öğrenci Seçin"
+
+msgid "No students are enrolled in this course."
+msgstr "Bu derse kayıtlı öğrenci yok."
+
+msgid "Student weighted average"
+msgstr "Öğrenci ağırlıklı ortalaması"
+
+msgid "Student score"
+msgstr "Öğrenci puanı"
+
+msgid "Grouped bars compare the selected student's scores with class averages"
+msgstr "Gruplanmış çubuklar seçilen öğrencinin puanlarını sınıf ortalamalarıyla karşılaştırır"
+
+msgid "Student versus class average chart"
+msgstr "Öğrenci ve sınıf ortalaması grafiği"
+
+msgid "Compare a student's assessment scores with aggregated class averages."
+msgstr "Bir öğrencinin değerlendirme puanlarını toplu sınıf ortalamalarıyla karşılaştırın."

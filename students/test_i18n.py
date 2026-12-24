@@ -246,6 +246,7 @@ class TranslatedPagesTests(LanguageTestMixin, TestCase):
             reverse("course_po_report") + f"?course={self.course.pk}",
             reverse("combined_po_profile") + f"?student={self.student.pk}",
             reverse("department_performance_dashboard"),
+            reverse("my_grades_class_average") + f"?course={self.course.pk}&student={self.student.pk}",
         ]
 
     def test_every_page_renders_in_both_languages(self):
@@ -379,6 +380,52 @@ class TranslatedPagesTests(LanguageTestMixin, TestCase):
             response,
             "Bu panel yalnızca kayıt sayılarını gösterir."
         )
+
+    def test_my_grades_class_average_page_is_translated(self):
+        student_user = User.objects.create_user(
+            username="i18n_my_grades_class_average",
+            password="TestPassword123!"
+        )
+        self.grant_roles(student_user, "Student")
+        self.student.user = student_user
+        self.student.save(update_fields=["user"])
+
+        self.client.force_login(student_user)
+        self.set_language("tr")
+
+        response = self.client.get(
+            reverse("my_grades_class_average") + f"?course={self.course.pk}"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Notlarım ve Sınıf Ortalaması")
+        self.assertContains(response, "Ders Seçin")
+        self.assertContains(response, "Sınıf ortalaması")
+        self.assertContains(response, "Ağırlık")
+        self.assertContains(
+            response,
+            "Her değerlendirme satırı puanınızı, kaydedilmiş puanların sınıf ortalamasını"
+        )
+        self.assertContains(response, "72,5")
+        self.assertContains(response, 'data-score-height="72.5"')
+        self.assertNotContains(response, "Öğrenci ve Sınıf Ortalaması")
+
+    def test_staff_class_average_page_is_translated(self):
+        self.set_language("tr")
+
+        response = self.client.get(
+            reverse("my_grades_class_average")
+            + f"?course={self.course.pk}&student={self.student.pk}"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Öğrenci ve Sınıf Ortalaması")
+        self.assertContains(response, "Ders ve Öğrenci Seçin")
+        self.assertContains(response, "Öğrenci puanı")
+        self.assertContains(response, "Sınıf ortalaması")
+        self.assertContains(response, "72,5")
+        self.assertContains(response, 'data-score-height="72.5"')
+        self.assertNotContains(response, "Notlarım ve Sınıf Ortalaması")
 
 
 class TranslatedValidationTests(LanguageTestMixin, TestCase):

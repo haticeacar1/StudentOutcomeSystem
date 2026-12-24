@@ -1615,3 +1615,121 @@ a:focus-visible {
         grid-template-columns: 1fr;
     }
 }
+
+/* STUDENT GRADES VS CLASS AVERAGE */
+
+.class-average-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: 8px;
+}
+
+.score-above {
+    color: var(--success);
+    font-weight: 700;
+}
+
+.score-below {
+    color: var(--danger);
+    font-weight: 700;
+}
+
+.chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.chart-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.chart-swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+}
+
+.chart-swatch-student {
+    background: var(--primary);
+}
+
+.chart-swatch-class {
+    background: #94a3b8;
+}
+
+.grouped-bar-chart {
+    display: flex;
+    align-items: stretch;
+    flex-wrap: wrap;
+    gap: 16px;
+    min-height: 220px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+}
+
+.grouped-bar-group {
+    flex: 1;
+    min-width: 88px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.grouped-bar-pair {
+    width: 100%;
+    max-width: 72px;
+    height: 160px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 6px;
+    background: #f8fafc;
+    border-radius: 8px;
+    padding: 8px 8px 0;
+}
+
+.grouped-bar {
+    width: 22px;
+    min-height: 3px;
+    border-radius: 6px 6px 0 0;
+}
+
+.grouped-bar-student {
+    background: var(--primary);
+}
+
+.grouped-bar-class {
+    background: #94a3b8;
+}
+
+.grouped-bar-empty {
+    height: 100%;
+    background: #f1f5f9;
+    border: 1px dashed var(--border);
+    border-radius: 6px 6px 0 0;
+}
+
+.grouped-bar-group strong {
+    font-size: 12px;
+    text-align: center;
+}
+
+.grouped-bar-group small {
+    color: var(--muted);
+    font-size: 11px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 1000px) {
+    .class-average-stats {
+        grid-template-columns: 1fr;
+    }
+}

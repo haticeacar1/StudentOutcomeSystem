@@ -3,6 +3,7 @@ from django.db import connection
 from django.db.models import Count
 
 from .models import (
+    Assessment,
     Course,
     Enrollment,
     LearningOutcome,
@@ -12,6 +13,8 @@ from .models import (
     LearningOutcomeProgramOutcome,
     Student,
 )
+
+WEIGHT_TOTAL_TOLERANCE = 0.01
 
 
 def calculate_lo_score(enrollment_id, lo_id):
@@ -639,4 +642,215 @@ def get_department_performance_dashboard():
         "lowest_outcomes": lowest_outcomes,
         "course_comparison": course_comparison,
         "has_measured_results": bool(measured_results),
+    }
+
+
+def _assessment_weights_complete(assessments):
+    if not assessments:
+        return False
+
+    total_weight = sum(assessment.weight or 0 for assessment in assessments)
+    return abs(total_weight - 100) <= WEIGHT_TOTAL_TOLERANCE
+
+
+def _comparison_status(difference):
+    if difference is None:
+        return None
+    if difference > 0:
+        return "above"
+    if difference < 0:
+        return "below"
+    return "equal"
+
+
+def _score_difference(student_score, class_average):
+    if student_score is None or class_average is None:
+        return None
+    return round(student_score - class_average, 2)
+
+
+def calculate_weighted_course_average(assessments, scores_by_assessment_id):
+    """
+    Weighted course average from Assessment.weight.
+
+    Missing grades are excluded from both the numerator and the
+    denominator. A recorded score of zero is included. Assessments
+    with a weight of zero are displayed separately and do not
+    contribute to the weighted average.
+
+    Returns (average, measured_weight, measured_assessment_count).
+    The average is None when no positively weighted measured
+    assessment is available.
+    """
+    weighted_sum = 0.0
+    total_weight = 0.0
+    measured_count = 0
+
+    for assessment in assessments:
+        score = scores_by_assessment_id.get(assessment.id)
+        if score is None:
+            continue
+
+        measured_count += 1
+        weight = assessment.weight or 0
+        if weight > 0:
+            weighted_sum += score * weight
+            total_weight += weight
+
+    if total_weight == 0:
+        return None, 0.0, measured_count
+
+    return round(weighted_sum / total_weight, 2), total_weight, measured_count
+
+
+def get_student_class_average_report(student, course):
+    """
+    Compare one student's grades with aggregated class averages
+    for a single enrolled course.
+
+    Class assessment averages use recorded scores only. The class
+    course average is the equal-weight mean of enrolled students'
+    weighted course averages. Other students' identities and
+    individual grades are never included in the returned report.
+    """
+    enrollment = Enrollment.objects.filter(
+        student=student,
+        course=course
+    ).first()
+
+    if enrollment is None:
+        raise ValueError("Student is not enrolled in this course.")
+
+    assessments = list(
+        Assessment.objects.filter(course=course).order_by("id")
+    )
+    enrollment_ids = list(
+        Enrollment.objects.filter(course=course).values_list("id", flat=True)
+    )
+    enrollment_count = len(enrollment_ids)
+    weights_complete = _assessment_weights_complete(assessments)
+
+    scores_by_enrollment = {
+        enrollment_id: {}
+        for enrollment_id in enrollment_ids
+    }
+
+    if assessments and enrollment_ids:
+        grade_rows = Grade.objects.filter(
+            enrollment_id__in=enrollment_ids,
+            assessment_id__in=[assessment.id for assessment in assessments]
+        ).values_list("enrollment_id", "assessment_id", "score")
+
+        for enrollment_id, assessment_id, score in grade_rows:
+            if enrollment_id in scores_by_enrollment:
+                scores_by_enrollment[enrollment_id][assessment_id] = score
+
+    student_scores = scores_by_enrollment.get(enrollment.id, {})
+    assessment_rows = []
+
+    for assessment in assessments:
+        student_score = student_scores.get(assessment.id)
+        class_scores = [
+            scores.get(assessment.id)
+            for scores in scores_by_enrollment.values()
+            if scores.get(assessment.id) is not None
+        ]
+        class_average, contributing_count = _average_measured_scores(
+            class_scores
+        )
+        difference = _score_difference(student_score, class_average)
+        student_unmeasured = student_score is None
+        class_unmeasured = class_average is None
+        class_provisional = (
+            class_average is not None
+            and contributing_count < enrollment_count
+        )
+
+        assessment_rows.append({
+            "assessment": assessment,
+            "weight": assessment.weight,
+            "student_score": student_score,
+            "class_average": class_average,
+            "difference": difference,
+            "comparison": _comparison_status(difference),
+            "contributing_count": contributing_count,
+            "student_unmeasured": student_unmeasured,
+            "class_unmeasured": class_unmeasured,
+            "class_provisional": class_provisional,
+        })
+
+    (
+        student_average,
+        student_measured_weight,
+        student_measured_count,
+    ) = calculate_weighted_course_average(assessments, student_scores)
+
+    student_average_provisional = (
+        student_average is not None
+        and (
+            student_measured_count < len(assessments)
+            or not weights_complete
+        )
+    )
+
+    student_course_averages = []
+    provisional_student_average_count = 0
+
+    for enrollment_id in enrollment_ids:
+        average, _measured_weight, measured_count = (
+            calculate_weighted_course_average(
+                assessments,
+                scores_by_enrollment.get(enrollment_id, {})
+            )
+        )
+        if average is None:
+            continue
+
+        student_course_averages.append(average)
+        if measured_count < len(assessments) or not weights_complete:
+            provisional_student_average_count += 1
+
+    class_course_average, class_contributing_count = (
+        _average_measured_scores(student_course_averages)
+    )
+    class_course_average_provisional = (
+        class_course_average is not None
+        and (
+            class_contributing_count < enrollment_count
+            or provisional_student_average_count > 0
+            or not weights_complete
+        )
+    )
+    course_difference = _score_difference(
+        student_average,
+        class_course_average
+    )
+
+    return {
+        "course": course,
+        "enrollment_count": enrollment_count,
+        "assessment_count": len(assessments),
+        "weights_complete": weights_complete,
+        "assessment_rows": assessment_rows,
+        "student_average": student_average,
+        "student_average_unmeasured": student_average is None,
+        "student_average_provisional": student_average_provisional,
+        "student_measured_weight": student_measured_weight,
+        "student_measured_count": student_measured_count,
+        "class_course_average": class_course_average,
+        "class_course_average_unmeasured": class_course_average is None,
+        "class_course_average_provisional": class_course_average_provisional,
+        "class_contributing_count": class_contributing_count,
+        "course_difference": course_difference,
+        "course_comparison": _comparison_status(course_difference),
+        "has_assessments": bool(assessments),
+        "has_measured_results": (
+            student_average is not None
+            or class_course_average is not None
+            or any(
+                row["student_score"] is not None
+                or row["class_average"] is not None
+                for row in assessment_rows
+            )
+        ),
     }
