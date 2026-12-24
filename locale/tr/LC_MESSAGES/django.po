@@ -2418,3 +2418,33 @@ msgstr "Öğrenci ve sınıf ortalaması grafiği"
 
 msgid "Compare a student's assessment scores with aggregated class averages."
 msgstr "Bir öğrencinin değerlendirme puanlarını toplu sınıf ortalamalarıyla karşılaştırın."
+
+msgid "View your assessment scores grouped by enrolled course."
+msgstr "Değerlendirme puanlarınızı kayıtlı olduğunuz derslere göre gruplanmış olarak görüntüleyin."
+
+msgid "Review student grades grouped by course."
+msgstr "Öğrenci notlarını derslere göre gruplanmış olarak inceleyin."
+
+msgid "Filter courses and students"
+msgstr "Dersleri ve öğrencileri filtreleyin"
+
+msgid "Filter courses"
+msgstr "Dersleri filtreleyin"
+
+msgid "All courses"
+msgstr "Tüm dersler"
+
+msgid "All students"
+msgstr "Tüm öğrenciler"
+
+msgid "Apply filters"
+msgstr "Filtreleri uygula"
+
+msgid "Clear filters"
+msgstr "Filtreleri temizle"
+
+msgid "Weighted course average"
+msgstr "Ağırlıklı ders ortalaması"
+
+msgid "No matching course grades found."
+msgstr "Eşleşen ders notu bulunamadı."

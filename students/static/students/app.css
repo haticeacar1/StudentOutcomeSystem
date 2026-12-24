@@ -1733,3 +1733,104 @@ a:focus-visible {
         grid-template-columns: 1fr;
     }
 }
+
+/* GROUPED COURSE GRADES */
+
+.course-grade-card {
+    padding: 0;
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+
+.course-grade-card + .course-grade-card {
+    margin-top: 0;
+}
+
+.course-grade-summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 24px;
+}
+
+.course-grade-summary::-webkit-details-marker {
+    display: none;
+}
+
+.course-grade-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.course-grade-heading h2 {
+    margin: 0;
+    font-size: 16px;
+}
+
+.course-grade-heading small {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.course-grade-toggle {
+    color: var(--muted);
+    transition: transform 0.15s ease;
+}
+
+.course-grade-card[open] .course-grade-toggle {
+    transform: rotate(180deg);
+}
+
+.course-grade-body {
+    padding: 0 24px 24px;
+}
+
+.course-grade-average {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-weight: 600;
+}
+
+.course-grade-average span:first-child {
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.grade-cell-actions {
+    margin-top: 8px;
+}
+
+.class-average-row td {
+    background: #f8fafc;
+    font-weight: 600;
+}
+
+.course-grade-table th .table-secondary-text {
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+@media (max-width: 760px) {
+    .course-grade-summary,
+    .course-grade-body {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .course-grade-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 8px;
+    }
+}

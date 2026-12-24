@@ -39,6 +39,7 @@ from .services import (
     get_combined_po_profile,
     get_department_performance_dashboard,
     get_student_class_average_report,
+    get_grouped_course_grade_cards,
 )
 
 from .forms import (
@@ -511,6 +512,36 @@ def assessment_delete(request, pk):
 # Grade Views
 # --------------------------------------------------
 
+def _accessible_grade_courses(user):
+    if has_role(user, STUDENT):
+        return Course.objects.filter(
+            enrollment__student__user=user
+        ).distinct().order_by("course_code")
+
+    if (
+        has_role(user, INSTRUCTOR)
+        and not has_role(user, ADMIN, DEPARTMENT_HEAD)
+    ):
+        return Course.objects.filter(
+            instructors=user
+        ).order_by("course_code")
+
+    return Course.objects.all().order_by("course_code")
+
+
+def _accessible_grade_students(courses, selected_course=None):
+    enrollments = Enrollment.objects.filter(course__in=courses)
+    if selected_course is not None:
+        enrollments = enrollments.filter(course=selected_course)
+
+    student_ids = enrollments.values_list("student_id", flat=True)
+    return Student.objects.filter(id__in=student_ids).order_by(
+        "last_name",
+        "first_name",
+        "student_number",
+    )
+
+
 @role_required(ADMIN, INSTRUCTOR, DEPARTMENT_HEAD, STUDENT, VIEWER)
 def grade_list(request):
     grades = Grade.objects.select_related(
@@ -519,10 +550,28 @@ def grade_list(request):
         'assessment'
     )
 
-    if has_role(request.user, STUDENT):
+    student_view = has_role(request.user, STUDENT)
+    selected_student = None
+    selected_course = None
+    requested_course_id = _parse_optional_pk(request.GET.get("course"))
+    requested_student_id = _parse_optional_pk(request.GET.get("student"))
+
+    if student_view:
         grades = grades.filter(
             enrollment__student__user=request.user
         )
+        selected_student = Student.objects.filter(
+            user=request.user
+        ).first()
+
+        if (
+            requested_student_id is not None
+            and (
+                selected_student is None
+                or requested_student_id != selected_student.pk
+            )
+        ):
+            raise PermissionDenied
     elif (
         has_role(request.user, INSTRUCTOR)
         and not has_role(request.user, ADMIN, DEPARTMENT_HEAD)
@@ -531,8 +580,53 @@ def grade_list(request):
             enrollment__course__instructors=request.user
         )
 
+    accessible_courses = _accessible_grade_courses(request.user)
+    filter_courses = list(accessible_courses)
+
+    if requested_course_id:
+        selected_course = get_object_or_404(
+            accessible_courses,
+            pk=requested_course_id
+        )
+        accessible_courses = accessible_courses.filter(
+            pk=selected_course.pk
+        )
+
+    filter_students = []
+    if not student_view:
+        filter_students = list(
+            _accessible_grade_students(
+                filter_courses,
+                selected_course=selected_course
+            )
+        )
+
+        if requested_student_id:
+            selected_student = get_object_or_404(
+                Student.objects.filter(
+                    id__in=[student.id for student in filter_students]
+                ),
+                pk=requested_student_id
+            )
+            accessible_courses = accessible_courses.filter(
+                enrollment__student=selected_student
+            ).distinct()
+
+    course_cards = get_grouped_course_grade_cards(
+        accessible_courses.order_by("course_code"),
+        student=selected_student,
+        student_view=student_view,
+    )
+
     return render(request, 'students/grade_list.html', {
-        'grades': grades
+        'grades': grades,
+        'course_cards': course_cards,
+        'filter_courses': filter_courses,
+        'filter_students': filter_students,
+        'selected_course': selected_course,
+        'selected_student': selected_student,
+        'student_view': student_view,
+        'can_filter_students': not student_view,
     })
 
 
