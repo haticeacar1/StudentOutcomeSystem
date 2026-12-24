@@ -1,0 +1,199 @@
+/* ========================================
+   ROLE-BASED LOGIN
+   Loaded after app.css on the login page.
+======================================== */
+
+.login-form-wrapper {
+    max-width: 520px;
+}
+
+.login-role-selector {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 14px;
+    margin-bottom: 28px;
+}
+
+.login-form-wrapper .login-role-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    min-width: 0;
+    min-height: 156px;
+    margin: 0;
+    padding: 22px 12px 18px;
+    border: 1px solid #dbe3ee;
+    border-radius: 18px;
+    background: #ffffff;
+    color: #475569;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    transition:
+        border-color 0.2s ease,
+        background-color 0.2s ease,
+        box-shadow 0.2s ease,
+        color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.login-form-wrapper .login-role-card:hover {
+    border-color: #93c5fd;
+    background: #f8fbff;
+    color: #1e3a8a;
+    transform: translateY(-1px);
+}
+
+.login-form-wrapper .login-role-card.selected,
+.login-form-wrapper .login-role-card:has(input:checked) {
+    border-color: #2563eb;
+    background: #eff6ff;
+    color: #1d4ed8;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.login-form-wrapper .login-role-card:focus-within {
+    outline: 3px solid #93c5fd;
+    outline-offset: 2px;
+}
+
+.login-role-card input,
+.login-admin-link input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.login-role-icon {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: #f1f5f9;
+    color: #64748b;
+    transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.login-role-icon .material-symbols-outlined {
+    font-size: 34px;
+}
+
+.login-role-card:hover .login-role-icon {
+    background: #dbeafe;
+    color: #2563eb;
+}
+
+.login-role-card.selected .login-role-icon,
+.login-role-card:has(input:checked) .login-role-icon {
+    background: #dbeafe;
+    color: #2563eb;
+    box-shadow: inset 0 0 0 1px #bfdbfe;
+}
+
+.login-role-label {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+}
+
+.login-secondary {
+    margin-top: 16px;
+    text-align: center;
+}
+
+.login-form-wrapper .login-admin-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 4px 2px;
+    border: 0;
+    background: transparent;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.login-form-wrapper .login-admin-link:hover,
+.login-form-wrapper .login-admin-link.selected,
+.login-form-wrapper .login-admin-link:has(input:checked) {
+    color: #2563eb;
+}
+
+.login-form-wrapper .login-admin-link:focus-within {
+    outline: 3px solid #93c5fd;
+    outline-offset: 3px;
+    border-radius: 4px;
+}
+
+@media (max-width: 900px) {
+    .login-form-wrapper {
+        max-width: 100%;
+    }
+
+    .login-role-selector {
+        gap: 10px;
+    }
+
+    .login-form-wrapper .login-role-card {
+        min-height: 142px;
+        padding: 16px 8px 14px;
+        border-radius: 16px;
+    }
+
+    .login-role-icon {
+        width: 60px;
+        height: 60px;
+    }
+
+    .login-role-icon .material-symbols-outlined {
+        font-size: 28px;
+    }
+
+    .login-role-label {
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 420px) {
+    .login-role-selector {
+        gap: 8px;
+    }
+
+    .login-form-wrapper .login-role-card {
+        min-height: 132px;
+        padding: 14px 6px 12px;
+    }
+
+    .login-role-icon {
+        width: 52px;
+        height: 52px;
+    }
+
+    .login-role-label {
+        font-size: 11px;
+    }
+}

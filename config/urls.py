@@ -4,6 +4,7 @@ from django.contrib.auth.decorators import login_not_required
 from django.urls import path, include
 from django.views.i18n import set_language
 from students import views
+from students.views import RoleLoginView
 
 urlpatterns = [
     path('', views.dashboard, name='dashboard'),
@@ -18,9 +19,7 @@ urlpatterns = [
 
     path(
         'login/',
-        auth_views.LoginView.as_view(
-            template_name='registration/login.html'
-        ),
+        RoleLoginView.as_view(),
         name='login'
     ),
 

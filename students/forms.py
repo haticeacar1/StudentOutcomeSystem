@@ -1,9 +1,17 @@
 from django import forms
+from django.contrib.auth.forms import AuthenticationForm
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 from .pdf_import import MAX_PDF_SIZE
 
-from .permissions import ADMIN, INSTRUCTOR, DEPARTMENT_HEAD, has_role
+from .permissions import (
+    ADMIN,
+    INSTRUCTOR,
+    STUDENT,
+    DEPARTMENT_HEAD,
+    VIEWER,
+    has_role,
+)
 from .models import (
     Student,
     Course,
@@ -15,6 +23,68 @@ from .models import (
     Enrollment,
     LearningOutcomeProgramOutcome
 )
+
+
+LOGIN_ROLE_STUDENT = "student"
+LOGIN_ROLE_INSTRUCTOR = "instructor"
+LOGIN_ROLE_DEPARTMENT_HEAD = "department_head"
+LOGIN_ROLE_ADMIN = "admin"
+
+LOGIN_ROLE_CHOICES = (
+    (LOGIN_ROLE_STUDENT, _("Student")),
+    (LOGIN_ROLE_INSTRUCTOR, _("Instructor")),
+    (LOGIN_ROLE_DEPARTMENT_HEAD, _("Department Head")),
+    (LOGIN_ROLE_ADMIN, _("Admin or Viewer")),
+)
+
+
+def login_role_authorized(user, login_role):
+    """Return whether the authenticated user may use the selected login role."""
+    if login_role == LOGIN_ROLE_STUDENT:
+        return has_role(user, STUDENT)
+    if login_role == LOGIN_ROLE_INSTRUCTOR:
+        return has_role(user, INSTRUCTOR)
+    if login_role == LOGIN_ROLE_DEPARTMENT_HEAD:
+        return has_role(user, DEPARTMENT_HEAD)
+    if login_role == LOGIN_ROLE_ADMIN:
+        return has_role(user, ADMIN, VIEWER)
+    return False
+
+
+class RoleLoginForm(AuthenticationForm):
+    login_role = forms.ChoiceField(
+        choices=LOGIN_ROLE_CHOICES,
+        required=False,
+        widget=forms.RadioSelect,
+    )
+
+    error_messages = {
+        **AuthenticationForm.error_messages,
+        "invalid_login": _(
+            "Invalid username or password. Please try again."
+        ),
+        "role_required": _("Please select a login role."),
+        "role_mismatch": _(
+            "Your account is not authorized for the selected login role. "
+            "Please select the correct role."
+        ),
+    }
+
+    def confirm_login_allowed(self, user):
+        super().confirm_login_allowed(user)
+
+        login_role = self.cleaned_data.get("login_role")
+        if not login_role:
+            raise ValidationError(
+                self.error_messages["role_required"],
+                code="role_required",
+            )
+
+        if not login_role_authorized(user, login_role):
+            raise ValidationError(
+                self.error_messages["role_mismatch"],
+                code="role_mismatch",
+            )
 
 
 class StudentForm(forms.ModelForm):

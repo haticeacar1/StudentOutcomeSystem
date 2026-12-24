@@ -19,7 +19,8 @@ class AuthenticationTests(TestCase):
             reverse("login"),
             {
                 "username": "auth_test_user",
-                "password": "TestPassword123!"
+                "password": "TestPassword123!",
+                "login_role": "admin",
             }
         )
 
