@@ -122,5 +122,10 @@ path('lo-po/<int:pk>/delete/', views.lo_po_delete, name='lo_po_delete'),
         views.performance_results,
         name='performance_results'
     ),
+    path(
+        'my-grades-vs-class-average/',
+        views.student_class_average,
+        name='my_grades_class_average'
+    ),
 
 ]

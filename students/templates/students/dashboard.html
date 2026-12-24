@@ -151,6 +151,10 @@
                 {% translate "View Combined PO Profile" %}
                 <span class="material-symbols-outlined">arrow_forward</span>
             </a>
+            <a href="{% url 'my_grades_class_average' %}" class="btn btn-secondary btn-sm">
+                {% translate "My Grades vs Class Average" %}
+                <span class="material-symbols-outlined">arrow_forward</span>
+            </a>
         </div>
         {% endif %}
 
@@ -445,6 +449,34 @@
             <span class="material-symbols-outlined">arrow_forward</span>
         </a>
     </div>
+
+    {% if is_admin or is_instructor or is_department_head %}
+    <div class="module-card">
+        <div class="stat-icon">
+            <span class="material-symbols-outlined">leaderboard</span>
+        </div>
+        <h3>{% translate "Student vs Class Average" %}</h3>
+        <p>{% translate "Compare a student's assessment scores with aggregated class averages." %}</p>
+
+        <a href="{% url 'my_grades_class_average' %}" class="btn btn-primary">
+            {% translate "View Class Comparison" %}
+            <span class="material-symbols-outlined">arrow_forward</span>
+        </a>
+    </div>
+    {% elif is_student %}
+    <div class="module-card">
+        <div class="stat-icon">
+            <span class="material-symbols-outlined">leaderboard</span>
+        </div>
+        <h3>{% translate "My Grades vs Class Average" %}</h3>
+        <p>{% translate "Compare your assessment scores with aggregated class averages." %}</p>
+
+        <a href="{% url 'my_grades_class_average' %}" class="btn btn-primary">
+            {% translate "View Class Comparison" %}
+            <span class="material-symbols-outlined">arrow_forward</span>
+        </a>
+    </div>
+    {% endif %}
 
     <div class="module-card">
         <div class="stat-icon">

@@ -1,0 +1,360 @@
+{% extends 'students/base.html' %}
+{% load i18n l10n %}
+
+{% block title %}{% if can_select_student %}{% translate "Student vs Class Average" %}{% else %}{% translate "My Grades vs Class Average" %}{% endif %}{% endblock %}
+{% block breadcrumb %}{% translate "Reports" %} / {% if can_select_student %}{% translate "Student vs Class Average" %}{% else %}{% translate "My Grades vs Class Average" %}{% endif %}{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        {% if can_select_student %}
+            <h1>{% translate "Student vs Class Average" %}</h1>
+            <p>{% translate "Compare a selected student's assessment scores with aggregated class averages." %}</p>
+        {% else %}
+            <h1>{% translate "My Grades vs Class Average" %}</h1>
+            <p>{% translate "Compare your assessment scores with aggregated class averages for an enrolled course." %}</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card methodology-card">
+    <div class="card-header">
+        <h2>{% translate "Calculation rules" %}</h2>
+        <span class="badge badge-blue">{% translate "Assessment weights" %}</span>
+    </div>
+    <p class="empty-copy">
+        {% if can_select_student %}
+            {% blocktranslate trimmed %}
+            Each assessment row shows the selected student's score, the class average of recorded scores, the assessment weight, and the difference from the class average.
+            Missing grades are excluded from averages. A recorded score of zero is included.
+            The student's weighted course average uses Assessment.weight for the assessments the student has completed.
+            The class course average is the equal-weight mean of enrolled students' weighted course averages.
+            Incomplete grades or assessment weights that do not total 100 percent are labeled provisional.
+            {% endblocktranslate %}
+        {% else %}
+            {% blocktranslate trimmed %}
+            Each assessment row shows your score, the class average of recorded scores, the assessment weight, and the difference from the class average.
+            Missing grades are excluded from averages. A recorded score of zero is included.
+            Your weighted course average uses Assessment.weight for the assessments you have completed.
+            The class course average is the equal-weight mean of enrolled students' weighted course averages.
+            Incomplete grades or assessment weights that do not total 100 percent are labeled provisional.
+            {% endblocktranslate %}
+        {% endif %}
+    </p>
+</div>
+
+<div class="card filter-card">
+    <div class="card-header">
+        {% if can_select_student %}
+            <h2>{% translate "Select Course and Student" %}</h2>
+        {% else %}
+            <h2>{% translate "Select Course" %}</h2>
+        {% endif %}
+    </div>
+
+    {% if courses %}
+    <form method="GET" class="filter-form">
+        <div class="form-group">
+            <label for="course">{% translate "Course" %}</label>
+            <select name="course" id="course" class="form-control" required
+                    {% if can_select_student %}onchange="this.form.student && (this.form.student.value=''); this.form.submit();"{% endif %}>
+                {% for course in courses %}
+                    <option value="{{ course.id|unlocalize }}"
+                        {% if selected_course and selected_course.id == course.id %}selected{% endif %}>
+                        {{ course }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        {% if can_select_student %}
+        <div class="form-group">
+            <label for="student">{% translate "Student" %}</label>
+            <select name="student" id="student" class="form-control" {% if students %}required{% endif %}>
+                {% for enrolled_student in students %}
+                    <option value="{{ enrolled_student.id|unlocalize }}"
+                        {% if student and student.id == enrolled_student.id %}selected{% endif %}>
+                        {{ enrolled_student.student_number }} - {{ enrolled_student }}
+                    </option>
+                {% empty %}
+                    <option value="">{% translate "No students are enrolled in this course." %}</option>
+                {% endfor %}
+            </select>
+        </div>
+        {% endif %}
+
+        <button type="submit" class="btn btn-primary">
+            <span class="material-symbols-outlined">search</span>
+            {% translate "View Comparison" %}
+        </button>
+    </form>
+
+    <div class="course-select-grid">
+        {% for course in courses %}
+            <a href="?course={{ course.id|unlocalize }}"
+               class="course-select-card{% if selected_course and selected_course.id == course.id %} selected{% endif %}">
+                <span class="badge badge-blue">{{ course.course_code }}</span>
+                <strong>{{ course.course_name }}</strong>
+                <small>{{ course.semester }}</small>
+            </a>
+        {% endfor %}
+    </div>
+    {% elif can_select_student %}
+        <p class="empty-copy">{% translate "No courses found." %}</p>
+    {% else %}
+        <p class="empty-copy">{% translate "You are not enrolled in any courses." %}</p>
+    {% endif %}
+</div>
+
+{% if can_select_student and selected_course and not students %}
+<div class="card">
+    <p class="empty-copy">{% translate "No students are enrolled in this course." %}</p>
+</div>
+{% endif %}
+
+{% if selected_course and report %}
+
+<div class="card">
+    <div class="card-header">
+        <h2>{% translate "Course comparison" %}</h2>
+        <span class="badge badge-blue">{{ selected_course.course_code }}</span>
+    </div>
+
+    <div class="meta-grid">
+        {% if can_select_student and student %}
+        <div class="meta-item">
+            <span class="meta-label">{% translate "Student" %}</span>
+            <strong>{{ student.student_number }} - {{ student }}</strong>
+        </div>
+        {% endif %}
+        <div class="meta-item">
+            <span class="meta-label">{% translate "Course" %}</span>
+            <strong>{{ selected_course.course_name }}</strong>
+        </div>
+        <div class="meta-item">
+            <span class="meta-label">{% translate "Semester" %}</span>
+            <strong>{{ selected_course.semester }}</strong>
+        </div>
+        <div class="meta-item">
+            <span class="meta-label">{% translate "Assessments" %}</span>
+            <strong>{{ report.assessment_count }}</strong>
+        </div>
+        <div class="meta-item">
+            <span class="meta-label">{% translate "Enrolled students" %}</span>
+            <strong>{{ report.enrollment_count }}</strong>
+        </div>
+    </div>
+
+    <section class="stats-grid class-average-stats">
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-label">{% if can_select_student %}{% translate "Student weighted average" %}{% else %}{% translate "Your weighted average" %}{% endif %}</span>
+            </div>
+            {% if report.student_average is not None %}
+                <div class="stat-value">{{ report.student_average }}</div>
+                {% if report.student_average_provisional %}
+                    <div class="stat-caption">
+                        <span class="badge badge-amber">{% translate "Provisional" %}</span>
+                    </div>
+                {% else %}
+                    <div class="stat-caption">{% translate "Complete weighted average" %}</div>
+                {% endif %}
+            {% else %}
+                <div class="stat-value score-missing">{% translate "Unmeasured" %}</div>
+                <div class="stat-caption">{% translate "No recorded grades for this course" %}</div>
+            {% endif %}
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-label">{% translate "Class weighted average" %}</span>
+            </div>
+            {% if report.class_course_average is not None %}
+                <div class="stat-value">{{ report.class_course_average }}</div>
+                {% if report.class_course_average_provisional %}
+                    <div class="stat-caption">
+                        <span class="badge badge-amber">{% translate "Provisional" %}</span>
+                    </div>
+                {% else %}
+                    <div class="stat-caption">{% translate "Mean of student weighted averages" %}</div>
+                {% endif %}
+            {% else %}
+                <div class="stat-value score-missing">{% translate "Unmeasured" %}</div>
+                <div class="stat-caption">{% translate "No measured class course average" %}</div>
+            {% endif %}
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-label">{% translate "Difference from class average" %}</span>
+            </div>
+            {% if report.course_difference is not None %}
+                <div class="stat-value {% if report.course_comparison == 'above' %}score-above{% elif report.course_comparison == 'below' %}score-below{% endif %}">
+                    {% if report.course_difference > 0 %}+{% endif %}{{ report.course_difference }}
+                </div>
+                <div class="stat-caption">
+                    {% if report.course_comparison == "above" %}
+                        <span class="badge badge-green">{% translate "Above average" %}</span>
+                    {% elif report.course_comparison == "below" %}
+                        <span class="badge badge-red">{% translate "Below average" %}</span>
+                    {% else %}
+                        <span class="badge badge-blue">{% translate "At class average" %}</span>
+                    {% endif %}
+                </div>
+            {% else %}
+                <div class="stat-value score-missing">{% translate "Unmeasured" %}</div>
+                <div class="stat-caption">{% translate "Comparison unavailable" %}</div>
+            {% endif %}
+        </div>
+    </section>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2>{% translate "Assessment results" %}</h2>
+        {% if not report.weights_complete and report.has_assessments %}
+            <span class="badge badge-amber">{% translate "Assessment weights do not total 100 percent" %}</span>
+        {% endif %}
+    </div>
+
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>{% translate "Assessment" %}</th>
+                    <th>{% translate "Weight" %}</th>
+                    <th>{% if can_select_student %}{% translate "Student score" %}{% else %}{% translate "Your score" %}{% endif %}</th>
+                    <th>{% translate "Class average" %}</th>
+                    <th>{% translate "Difference" %}</th>
+                    <th>{% translate "Status" %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in report.assessment_rows %}
+                <tr>
+                    <td><strong>{{ row.assessment.name }}</strong></td>
+                    <td>{{ row.weight }}%</td>
+                    <td>
+                        {% if row.student_score is not None %}
+                            {{ row.student_score }}
+                        {% else %}
+                            <span class="score-missing">{% translate "Unmeasured" %}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if row.class_average is not None %}
+                            {{ row.class_average }}
+                            {% if row.class_provisional %}
+                                <div class="table-secondary-text">{% translate "Provisional" %}</div>
+                            {% endif %}
+                        {% else %}
+                            <span class="score-missing">{% translate "Unmeasured" %}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if row.difference is not None %}
+                            <span class="{% if row.comparison == 'above' %}score-above{% elif row.comparison == 'below' %}score-below{% endif %}">
+                                {% if row.difference > 0 %}+{% endif %}{{ row.difference }}
+                            </span>
+                        {% else %}
+                            <span class="score-missing">{% translate "Unmeasured" %}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if row.comparison == "above" %}
+                            <span class="badge badge-green">{% translate "Above average" %}</span>
+                        {% elif row.comparison == "below" %}
+                            <span class="badge badge-red">{% translate "Below average" %}</span>
+                        {% elif row.comparison == "equal" %}
+                            <span class="badge badge-blue">{% translate "At class average" %}</span>
+                        {% elif row.student_unmeasured or row.class_unmeasured %}
+                            <span class="badge badge-amber">{% translate "Unmeasured" %}</span>
+                        {% else %}
+                            <span class="score-missing">{% translate "Unmeasured" %}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="empty-state">
+                        <span class="material-symbols-outlined">assignment</span>
+                        <p>{% translate "No assessments are configured for this course." %}</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if report.has_assessments %}
+<div class="card chart-panel">
+    <div class="card-header">
+        <h2>{% translate "Score comparison chart" %}</h2>
+        <span class="table-count">{% if can_select_student %}{% translate "Grouped bars compare the selected student's scores with class averages" %}{% else %}{% translate "Grouped bars compare your scores with class averages" %}{% endif %}</span>
+    </div>
+
+    <div class="chart-legend">
+        <span class="chart-legend-item">
+            <span class="chart-swatch chart-swatch-student"></span>
+            {% if can_select_student %}{% translate "Student score" %}{% else %}{% translate "Your score" %}{% endif %}
+        </span>
+        <span class="chart-legend-item">
+            <span class="chart-swatch chart-swatch-class"></span>
+            {% translate "Class average" %}
+        </span>
+    </div>
+
+    <div class="grouped-bar-chart" aria-label="{% if can_select_student %}{% translate 'Student versus class average chart' %}{% else %}{% translate 'My grades versus class average chart' %}{% endif %}">
+        {% for row in report.assessment_rows %}
+        <div class="grouped-bar-group">
+            <div class="grouped-bar-pair">
+                {% if row.student_score is not None %}
+                    <div class="grouped-bar grouped-bar-student"
+                         data-score-height="{{ row.student_score|unlocalize }}"
+                         title="{% if can_select_student %}{% translate 'Student score' %}{% else %}{% translate 'Your score' %}{% endif %}: {{ row.student_score }}"></div>
+                {% else %}
+                    <div class="grouped-bar grouped-bar-empty"
+                         title="{% translate 'Unmeasured' %}"></div>
+                {% endif %}
+
+                {% if row.class_average is not None %}
+                    <div class="grouped-bar grouped-bar-class"
+                         data-score-height="{{ row.class_average|unlocalize }}"
+                         title="{% translate 'Class average' %}: {{ row.class_average }}"></div>
+                {% else %}
+                    <div class="grouped-bar grouped-bar-empty"
+                         title="{% translate 'Unmeasured' %}"></div>
+                {% endif %}
+            </div>
+            <strong>{{ row.assessment.name }}</strong>
+            <small>
+                {% if row.student_score is not None %}{{ row.student_score }}{% else %}{% translate "N/A" %}{% endif %}
+                /
+                {% if row.class_average is not None %}{{ row.class_average }}{% else %}{% translate "N/A" %}{% endif %}
+            </small>
+        </div>
+        {% endfor %}
+    </div>
+
+    <p class="empty-copy student-po-chart-note">
+        {% translate "Empty bars indicate unmeasured results, not a score of zero" %}
+    </p>
+</div>
+{% endif %}
+
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.querySelectorAll("[data-score-height]").forEach(function (el) {
+    var value = parseFloat(el.getAttribute("data-score-height"));
+    if (!isNaN(value)) {
+        el.style.height = Math.max(0, Math.min(100, value)) + "%";
+    }
+});
+</script>
+{% endblock %}

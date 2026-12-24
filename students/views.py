@@ -1,4 +1,5 @@
 
+from django.http import Http404
 from django.shortcuts import render, redirect, get_object_or_404
 from django.db import transaction
 from django.db.models import Sum
@@ -37,6 +38,7 @@ from .services import (
     calculate_po_score,
     get_combined_po_profile,
     get_department_performance_dashboard,
+    get_student_class_average_report,
 )
 
 from .forms import (
@@ -1291,6 +1293,129 @@ def combined_po_profile(request, student_id=None):
         "measured_count": sum(
             1 for result in po_results if result["score"] is not None
         ),
+    })
+
+
+# --------------------------------------------------
+# Student Grades vs Class Average
+# --------------------------------------------------
+
+def _parse_optional_pk(value):
+    if not value:
+        return None
+
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        raise Http404
+
+
+def _staff_class_average_courses(user):
+    if has_role(user, ADMIN, DEPARTMENT_HEAD):
+        return Course.objects.all().order_by("course_code")
+
+    if has_role(user, INSTRUCTOR):
+        return Course.objects.filter(instructors=user).order_by(
+            "course_code"
+        )
+
+    return Course.objects.none()
+
+
+def _can_select_class_average_student(user):
+    return has_role(user, ADMIN, DEPARTMENT_HEAD, INSTRUCTOR)
+
+
+@role_required(ADMIN, INSTRUCTOR, STUDENT, DEPARTMENT_HEAD)
+def student_class_average(request):
+    can_select_student = _can_select_class_average_student(request.user)
+    requested_course_id = _parse_optional_pk(request.GET.get("course"))
+    requested_student_id = _parse_optional_pk(request.GET.get("student"))
+    selected_course = None
+    selected_student = None
+    students = []
+    report = None
+
+    if can_select_student:
+        allowed_courses = _staff_class_average_courses(request.user)
+        courses = list(allowed_courses)
+
+        if requested_course_id:
+            selected_course = get_object_or_404(
+                allowed_courses,
+                pk=requested_course_id
+            )
+        elif courses:
+            selected_course = courses[0]
+
+        if selected_course:
+            course_enrollments = list(
+                Enrollment.objects.filter(course=selected_course)
+                .select_related("student")
+                .order_by(
+                    "student__last_name",
+                    "student__first_name",
+                    "student__student_number"
+                )
+            )
+            students = [
+                enrollment.student for enrollment in course_enrollments
+            ]
+
+            if requested_student_id:
+                selected_enrollment = get_object_or_404(
+                    Enrollment.objects.filter(course=selected_course),
+                    student_id=requested_student_id
+                )
+                selected_student = selected_enrollment.student
+            elif students:
+                selected_student = students[0]
+    else:
+        selected_student = Student.objects.filter(
+            user=request.user
+        ).first()
+
+        if selected_student is None:
+            raise PermissionDenied
+
+        if (
+            requested_student_id is not None
+            and requested_student_id != selected_student.pk
+        ):
+            raise PermissionDenied
+
+        enrollments = list(
+            Enrollment.objects.filter(student=selected_student)
+            .select_related("course")
+            .order_by("course__course_code")
+        )
+        courses = [enrollment.course for enrollment in enrollments]
+
+        if enrollments:
+            if requested_course_id:
+                selected_enrollment = get_object_or_404(
+                    Enrollment.objects.filter(
+                        student=selected_student
+                    ).select_related("course"),
+                    course_id=requested_course_id
+                )
+                selected_course = selected_enrollment.course
+            else:
+                selected_course = enrollments[0].course
+
+    if selected_course and selected_student:
+        report = get_student_class_average_report(
+            selected_student,
+            selected_course
+        )
+
+    return render(request, "students/student_class_average.html", {
+        "student": selected_student,
+        "students": students,
+        "courses": courses,
+        "selected_course": selected_course,
+        "report": report,
+        "can_select_student": can_select_student,
     })
 
 

@@ -113,6 +113,20 @@
                 {% translate "Student Performance" %}
             </a>
 
+            {% if is_admin or is_instructor or is_department_head %}
+            <a href="{% url 'my_grades_class_average' %}"
+               class="nav-link {% if current == 'my_grades_class_average' %}active{% endif %}">
+                <span class="material-symbols-outlined">leaderboard</span>
+                {% translate "Student vs Class Average" %}
+            </a>
+            {% elif is_student %}
+            <a href="{% url 'my_grades_class_average' %}"
+               class="nav-link {% if current == 'my_grades_class_average' %}active{% endif %}">
+                <span class="material-symbols-outlined">leaderboard</span>
+                {% translate "My Grades vs Class Average" %}
+            </a>
+            {% endif %}
+
             <a href="{% url 'course_po_report' %}"
                class="nav-link {% if current == 'course_po_report' %}active{% endif %}">
                 <span class="material-symbols-outlined">bar_chart</span>
