@@ -8,7 +8,9 @@
 
     <title>{% block title %}{% translate "Dashboard" %}{% endblock %} | SOS</title>
 
-    <link rel="stylesheet" href="{% static 'students/app.css' %}">
+    {% include 'students/includes/theme_boot.html' %}
+
+    <link rel="stylesheet" href="{% static 'students/app.css' %}?v=theme">
 
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
@@ -186,6 +188,7 @@
 
             <div class="topbar-right">
 
+                {% include 'students/includes/theme_toggle.html' %}
                 {% include 'students/includes/language_switcher.html' %}
 
                 {% if user.is_authenticated %}
@@ -249,6 +252,8 @@
     </div>
 
 </div>
+
+{% include 'students/includes/theme_script.html' %}
 
 {% block extra_js %}{% endblock %}
 

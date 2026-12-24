@@ -1612,6 +1612,12 @@ msgstr "%(total)s nottan %(visible)s tanesi gösteriliyor"
 msgid "Change language"
 msgstr "Dili değiştir"
 
+msgid "Switch to dark mode"
+msgstr "Koyu moda geç"
+
+msgid "Switch to light mode"
+msgstr "Açık moda geç"
+
 #: students/templates/students/learning_outcome_confirm_delete.html:5
 #: students/templates/students/learning_outcome_confirm_delete.html:12
 msgid "Delete Learning Outcome"

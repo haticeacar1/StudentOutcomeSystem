@@ -1,0 +1,36 @@
+<script>
+(function () {
+    var storageKey = "sos-theme";
+
+    function currentTheme() {
+        return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+    }
+
+    function syncToggle(button, theme) {
+        var nextTheme = theme === "dark" ? "light" : "dark";
+        var label = button.getAttribute(nextTheme === "dark" ? "data-label-dark" : "data-label-light");
+        button.setAttribute("aria-pressed", theme === "dark" ? "true" : "false");
+        if (label) {
+            button.setAttribute("aria-label", label);
+            button.setAttribute("title", label);
+        }
+    }
+
+    function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        try {
+            localStorage.setItem(storageKey, theme);
+        } catch (error) {}
+        document.querySelectorAll("[data-theme-toggle]").forEach(function (button) {
+            syncToggle(button, theme);
+        });
+    }
+
+    document.querySelectorAll("[data-theme-toggle]").forEach(function (button) {
+        syncToggle(button, currentTheme());
+        button.addEventListener("click", function () {
+            applyTheme(currentTheme() === "dark" ? "light" : "dark");
+        });
+    });
+})();
+</script>
