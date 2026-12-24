@@ -923,7 +923,7 @@ a:focus-visible {
 
 .login-form-wrapper {
     width: 100%;
-    max-width: 390px;
+    max-width: 520px;
 }
 
 .login-form-heading {
@@ -942,7 +942,7 @@ a:focus-visible {
     margin: 0;
 }
 
-.login-form-wrapper label {
+.login-form-wrapper .form-group label {
     display: block;
     font-size: 13px;
     font-weight: 600;

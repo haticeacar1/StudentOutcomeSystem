@@ -2448,3 +2448,36 @@ msgstr "Ağırlıklı ders ortalaması"
 
 msgid "No matching course grades found."
 msgstr "Eşleşen ders notu bulunamadı."
+
+msgid "Select login role"
+msgstr "Giriş rolünü seçin"
+
+msgid "Student Login"
+msgstr "Öğrenci Girişi"
+
+msgid "Instructor Login"
+msgstr "Öğretim Elemanı Girişi"
+
+msgid "Department Head Login"
+msgstr "Bölüm Başkanı Girişi"
+
+msgid "Admin or Viewer Login"
+msgstr "Yönetici veya İzleyici Girişi"
+
+msgid "Admin or Viewer"
+msgstr "Yönetici veya İzleyici"
+
+msgid "Admin or Viewer sign in"
+msgstr "Yönetici veya İzleyici girişi"
+
+msgid "Select your role, then sign in to access your academic workspace."
+msgstr "Rolünüzü seçin, ardından akademik çalışma alanınıza erişmek için giriş yapın."
+
+msgid "Sign in with the account authorized for the selected role."
+msgstr "Seçilen rol için yetkili hesapla giriş yapın."
+
+msgid "Please select a login role."
+msgstr "Lütfen bir giriş rolü seçin."
+
+msgid "Your account is not authorized for the selected login role. Please select the correct role."
+msgstr "Hesabınız seçilen giriş rolü için yetkili değil. Lütfen doğru rolü seçin."

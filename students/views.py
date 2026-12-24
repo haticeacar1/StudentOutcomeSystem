@@ -1,4 +1,5 @@
 
+from django.contrib.auth.views import LoginView
 from django.http import Http404
 from django.shortcuts import render, redirect, get_object_or_404
 from django.db import transaction
@@ -43,6 +44,7 @@ from .services import (
 )
 
 from .forms import (
+    RoleLoginForm,
     StudentForm,
     CourseForm,
     ProgramOutcomeForm,
@@ -56,6 +58,24 @@ from .forms import (
     ProgramOutcomePDFUploadForm
 
 )
+
+
+class RoleLoginView(LoginView):
+    template_name = "registration/login.html"
+    authentication_form = RoleLoginForm
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        form = context.get("form")
+        selected_role = ""
+        if form is not None:
+            selected_role = (
+                form.data.get("login_role")
+                or form.initial.get("login_role")
+                or ""
+            )
+        context["selected_login_role"] = selected_role
+        return context
 
 
 # --------------------------------------------------

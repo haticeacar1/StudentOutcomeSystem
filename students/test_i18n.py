@@ -103,6 +103,7 @@ class LanguageSelectionTests(LanguageTestMixin, TestCase):
         response = self.client.post(reverse("login"), {
             "username": "i18n_user",
             "password": "TestPassword123!",
+            "login_role": "admin",
         })
         self.assertRedirects(response, reverse("dashboard"), fetch_redirect_response=False)
 

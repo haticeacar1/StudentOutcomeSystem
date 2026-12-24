@@ -8,7 +8,8 @@
 
     <title>{% translate "Sign In" %} | {% translate "Student Outcome System" %}</title>
 
-    <link rel="stylesheet" href="{% static 'students/app.css' %}">
+    <link rel="stylesheet" href="{% static 'students/app.css' %}?v=role-cards">
+    <link rel="stylesheet" href="{% static 'students/login.css' %}?v=role-cards">
 
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
@@ -77,9 +78,56 @@
 
         <div class="login-form-wrapper">
 
+            <div class="login-role-selector" role="radiogroup" aria-label="{% translate 'Select login role' %}">
+                <label class="login-role-card{% if selected_login_role == 'student' %} selected{% endif %}">
+                    <input type="radio" name="login_role" value="student" form="login-form"
+                           {% if selected_login_role == 'student' %}checked{% endif %}>
+                    <span class="login-role-icon" aria-hidden="true">
+                        <span class="material-symbols-outlined">school</span>
+                    </span>
+                    <span class="login-role-label">{% translate "Student" %}</span>
+                </label>
+
+                <label class="login-role-card{% if selected_login_role == 'instructor' %} selected{% endif %}">
+                    <input type="radio" name="login_role" value="instructor" form="login-form"
+                           {% if selected_login_role == 'instructor' %}checked{% endif %}>
+                    <span class="login-role-icon" aria-hidden="true">
+                        <span class="material-symbols-outlined">co_present</span>
+                    </span>
+                    <span class="login-role-label">{% translate "Instructor" %}</span>
+                </label>
+
+                <label class="login-role-card{% if selected_login_role == 'department_head' %} selected{% endif %}">
+                    <input type="radio" name="login_role" value="department_head" form="login-form"
+                           {% if selected_login_role == 'department_head' %}checked{% endif %}>
+                    <span class="login-role-icon" aria-hidden="true">
+                        <span class="material-symbols-outlined">apartment</span>
+                    </span>
+                    <span class="login-role-label">{% translate "Department Head" %}</span>
+                </label>
+            </div>
+
             <div class="login-form-heading">
-                <h2>{% translate "Welcome back" %}</h2>
-                <p>{% translate "Sign in to access your academic workspace." %}</p>
+                <h2 id="loginHeading">
+                    {% if selected_login_role == "student" %}
+                        {% translate "Student Login" %}
+                    {% elif selected_login_role == "instructor" %}
+                        {% translate "Instructor Login" %}
+                    {% elif selected_login_role == "department_head" %}
+                        {% translate "Department Head Login" %}
+                    {% elif selected_login_role == "admin" %}
+                        {% translate "Admin or Viewer Login" %}
+                    {% else %}
+                        {% translate "Welcome back" %}
+                    {% endif %}
+                </h2>
+                <p id="loginSubtitle">
+                    {% if selected_login_role %}
+                        {% translate "Sign in with the account authorized for the selected role." %}
+                    {% else %}
+                        {% translate "Select your role, then sign in to access your academic workspace." %}
+                    {% endif %}
+                </p>
             </div>
 
             {% if messages %}
@@ -90,13 +138,17 @@
                 {% endfor %}
             {% endif %}
 
-            {% if form.errors %}
+            {% if form.non_field_errors %}
+                <div class="alert error" role="alert">
+                    {{ form.non_field_errors.0 }}
+                </div>
+            {% elif form.errors %}
                 <div class="alert error" role="alert">
                     {% translate "Invalid username or password. Please try again." %}
                 </div>
             {% endif %}
 
-            <form method="post">
+            <form method="post" id="login-form">
 
                 {% csrf_token %}
 
@@ -139,6 +191,14 @@
 
             </form>
 
+            <div class="login-secondary">
+                <label class="login-admin-link{% if selected_login_role == 'admin' %} selected{% endif %}">
+                    <input type="radio" name="login_role" value="admin" form="login-form"
+                           {% if selected_login_role == 'admin' %}checked{% endif %}>
+                    <span>{% translate "Admin or Viewer sign in" %}</span>
+                </label>
+            </div>
+
             <div class="login-security">
                 <span class="material-symbols-outlined">lock</span>
                 {% translate "Authorized users only" %}
@@ -149,6 +209,50 @@
     </main>
 
 </div>
+
+<script>
+const loginHeading = document.getElementById("loginHeading");
+const loginSubtitle = document.getElementById("loginSubtitle");
+const roleInputs = document.querySelectorAll('input[name="login_role"]');
+const roleCopy = {
+    student: {
+        title: "{% translate 'Student Login'|escapejs %}",
+        subtitle: "{% translate 'Sign in with the account authorized for the selected role.'|escapejs %}"
+    },
+    instructor: {
+        title: "{% translate 'Instructor Login'|escapejs %}",
+        subtitle: "{% translate 'Sign in with the account authorized for the selected role.'|escapejs %}"
+    },
+    department_head: {
+        title: "{% translate 'Department Head Login'|escapejs %}",
+        subtitle: "{% translate 'Sign in with the account authorized for the selected role.'|escapejs %}"
+    },
+    admin: {
+        title: "{% translate 'Admin or Viewer Login'|escapejs %}",
+        subtitle: "{% translate 'Sign in with the account authorized for the selected role.'|escapejs %}"
+    }
+};
+
+function syncLoginRole() {
+    const selected = document.querySelector('input[name="login_role"]:checked');
+    document.querySelectorAll(".login-role-card, .login-admin-link").forEach(function (option) {
+        const input = option.querySelector("input");
+        option.classList.toggle("selected", Boolean(input && input.checked));
+    });
+
+    if (!selected || !roleCopy[selected.value]) {
+        return;
+    }
+
+    loginHeading.textContent = roleCopy[selected.value].title;
+    loginSubtitle.textContent = roleCopy[selected.value].subtitle;
+}
+
+roleInputs.forEach(function (input) {
+    input.addEventListener("change", syncLoginRole);
+});
+syncLoginRole();
+</script>
 
 </body>
 </html>
