@@ -45,3 +45,11 @@ def is_assigned_instructor(user, course):
         has_role(user, INSTRUCTOR)
         and course.instructors.filter(pk=user.pk).exists()
     )
+
+
+def is_course_scoped_instructor(user):
+    """Instructors without a broader staff or viewer role see assigned courses only."""
+    return (
+        has_role(user, INSTRUCTOR)
+        and not has_role(user, ADMIN, DEPARTMENT_HEAD, VIEWER)
+    )
