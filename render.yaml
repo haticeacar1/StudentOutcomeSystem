@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=https://render.com/schema/render.yaml.json
+#
+# Free plans are specified explicitly so a Blueprint cannot silently create
+# paid compute. Free Render Postgres expires after 30 days. Upgrade only
+# after explicit approval.
+
+databases:
+  - name: student-outcome-db
+    databaseName: student_outcome_db
+    plan: free
+    region: frankfurt
+    postgresMajorVersion: "17"
+
+services:
+  - type: web
+    name: student-outcome-system
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: ./build.sh
+    startCommand: gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 120
+    healthCheckPath: /login/
+    envVars:
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: student-outcome-db
+          property: connectionString
+      - key: WEB_CONCURRENCY
+        value: "2"
