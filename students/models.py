@@ -1,8 +1,25 @@
 
+import math
+
 from django.db import models
+from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.utils.translation import gettext_lazy as _
 from django.conf import settings
+
+
+def validate_finite_score(value):
+    try:
+        numeric_value = float(value)
+    except (TypeError, ValueError) as exc:
+        raise ValidationError(
+            _("Score must be a finite number between 0 and 100.")
+        ) from exc
+
+    if not math.isfinite(numeric_value):
+        raise ValidationError(
+            _("Score must be a finite number between 0 and 100.")
+        )
 
 # STUDENT
 class Student(models.Model):
@@ -186,7 +203,11 @@ class Grade(models.Model):
     )
     score = models.FloatField(
         _("score"),
-        validators=[MinValueValidator(0), MaxValueValidator(100)]
+        validators=[
+            MinValueValidator(0),
+            MaxValueValidator(100),
+            validate_finite_score,
+        ]
     )
 
     class Meta:

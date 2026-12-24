@@ -85,6 +85,85 @@ class ProgramOutcomePDFImportTests(TestCase):
 
         self.assertEqual(ProgramOutcome.objects.count(), 0)
 
+    @patch("students.pdf_import.PdfReader")
+    def test_obs_numbered_program_learning_outcomes_are_imported(self, mock_reader):
+        reader = mock_reader.return_value
+        reader.is_encrypted = False
+        reader.pages = [reader]
+        reader.extract_text.return_value = (
+            "Program Learning Outcomes\n"
+            "No\n"
+            "Program Learning Outcomes: With the successful completion of this program, students will be able to\n"
+            "1\n"
+            "Gain adequate knowledge in mathematics, science and related engineering discipline subjects.\n"
+            "2\n"
+            "Gain ability to identify, formulate and solve complex engineering problems."
+        )
+
+        created, skipped = import_program_outcomes_from_pdf(
+            SimpleUploadedFile("outcomes.pdf", b"test")
+        )
+
+        self.assertEqual(created, 2)
+        self.assertEqual(skipped, 0)
+        self.assertEqual(
+            list(ProgramOutcome.objects.values_list("code", flat=True)),
+            [1, 2]
+        )
+
+    @patch("students.pdf_import.PdfReader")
+    def test_turkish_obs_numbered_outcomes_are_imported(self, mock_reader):
+        reader = mock_reader.return_value
+        reader.is_encrypted = False
+        reader.pages = [reader]
+        reader.extract_text.return_value = (
+            "Program Yeterlikleri\n"
+            "No Program Öğrenme Çıktıları: Bu programın başarılı bir şekilde tamamlanmasıyla öğrenciler şunları yapabileceklerdir:\n"
+            "1 Matematik, fen bilimleri ve ilgili mühendislik disiplinine özgü konularda yeterli bilgi birikimi.\n"
+            "2 Karmaşık mühendislik problemlerini saptama, tanımlama, formüle etme ve çözme becerisi."
+        )
+
+        created, skipped = import_program_outcomes_from_pdf(
+            SimpleUploadedFile("outcomes.pdf", b"test")
+        )
+
+        self.assertEqual(created, 2)
+        self.assertEqual(ProgramOutcome.objects.get(code=1).description[:10], "Matematik,")
+
+    @patch("students.pdf_import.PdfReader")
+    def test_program_outcome_prefix_is_imported(self, mock_reader):
+        reader = mock_reader.return_value
+        reader.is_encrypted = False
+        reader.pages = [reader]
+        reader.extract_text.return_value = (
+            "Program Outcome 1: Engineering knowledge\n"
+            "Program Çıktısı 2: Problem çözme"
+        )
+
+        created, skipped = import_program_outcomes_from_pdf(
+            SimpleUploadedFile("outcomes.pdf", b"test")
+        )
+
+        self.assertEqual(created, 2)
+        self.assertEqual(skipped, 0)
+
+    @patch("students.pdf_import.PdfReader")
+    def test_numbered_list_without_obs_header_is_rejected(self, mock_reader):
+        reader = mock_reader.return_value
+        reader.is_encrypted = False
+        reader.pages = [reader]
+        reader.extract_text.return_value = (
+            "1. Engineering knowledge\n"
+            "2. Problem solving"
+        )
+
+        with self.assertRaises(ValidationError):
+            import_program_outcomes_from_pdf(
+                SimpleUploadedFile("outcomes.pdf", b"test")
+            )
+
+        self.assertEqual(ProgramOutcome.objects.count(), 0)
+
 
 class ProgramOutcomePDFPermissionTests(TestCase):
 

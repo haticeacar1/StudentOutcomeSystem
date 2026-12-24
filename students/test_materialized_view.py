@@ -1,8 +1,11 @@
 from unittest import skipUnless
 
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import connection
-from django.test import TestCase
+from django.test import TestCase, TransactionTestCase
+from django.test.utils import CaptureQueriesContext
 
+from .csv_import import import_grades_from_csv
 from .models import (
     Student,
     Course,
@@ -151,3 +154,85 @@ class MaterializedViewTest(TestCase):
         self.assertEqual(count, 2)
         self.assertEqual(float(average), expected_average)
         self.assertEqual(float(average), 78.0)
+
+
+def _refresh_query_count(captured_queries):
+    return sum(
+        1
+        for query in captured_queries
+        if "REFRESH MATERIALIZED VIEW" in query["sql"].upper()
+    )
+
+
+@skipUnless(
+    connection.vendor == "postgresql",
+    "PostgreSQL required",
+)
+class BulkGradeImportMaterializedViewTests(TransactionTestCase):
+
+    def setUp(self):
+        self.course = Course.objects.create(
+            course_code="MVCSV",
+            course_name="CSV Course",
+            semester="Fall",
+        )
+        self.assessment = Assessment.objects.create(
+            course=self.course,
+            name="Midterm",
+            weight=100,
+        )
+        self.enrollments = []
+        for index in range(50):
+            student = Student.objects.create(
+                student_number=f"MVC{index}",
+                first_name="Csv",
+                last_name=f"Student{index}",
+                email=f"mvcsv{index}@example.com",
+            )
+            self.enrollments.append(
+                Enrollment.objects.create(student=student, course=self.course)
+            )
+
+    def test_bulk_csv_import_refreshes_materialized_view_once(self):
+        rows = ["student_number,score"]
+        rows.extend(f"MVC{index},{70 + (index % 20)}" for index in range(50))
+        csv_file = SimpleUploadedFile(
+            "grades.csv",
+            ("\n".join(rows) + "\n").encode(),
+            content_type="text/csv",
+        )
+
+        with CaptureQueriesContext(connection) as captured:
+            saved_count, errors = import_grades_from_csv(
+                csv_file,
+                self.assessment
+            )
+
+        self.assertEqual(saved_count, 50)
+        self.assertEqual(errors, [])
+        self.assertEqual(Grade.objects.count(), 50)
+        self.assertEqual(_refresh_query_count(captured.captured_queries), 1)
+
+    def test_failed_csv_import_does_not_refresh_or_change_grades(self):
+        Grade.objects.create(
+            enrollment=self.enrollments[0],
+            assessment=self.assessment,
+            score=55,
+        )
+        csv_file = SimpleUploadedFile(
+            "grades.csv",
+            b"student_number,score\nMVC0,90\nMVC1,nan\n",
+            content_type="text/csv",
+        )
+
+        with CaptureQueriesContext(connection) as captured:
+            saved_count, errors = import_grades_from_csv(
+                csv_file,
+                self.assessment
+            )
+
+        self.assertEqual(saved_count, 0)
+        self.assertTrue(errors)
+        self.assertEqual(Grade.objects.count(), 1)
+        self.assertEqual(Grade.objects.get().score, 55)
+        self.assertEqual(_refresh_query_count(captured.captured_queries), 0)

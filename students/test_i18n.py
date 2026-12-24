@@ -440,6 +440,87 @@ class TranslatedPagesTests(LanguageTestMixin, TestCase):
         self.assertContains(response, "Ağırlıklı ders ortalaması")
         self.assertContains(response, "Sınıf ortalaması")
 
+    def test_instructor_dashboard_view_labels_are_translated(self):
+        instructor = User.objects.create_user(
+            username="i18n_instructor_dashboard",
+            password="TestPassword123!"
+        )
+        self.grant_roles(instructor, "Instructor")
+        self.course.instructors.add(instructor)
+        self.client.force_login(instructor)
+        self.set_language("tr")
+
+        response = self.client.get(reverse("dashboard"))
+
+        self.assertContains(response, "Öğrencileri Görüntüle")
+        self.assertContains(response, "Dersleri Görüntüle")
+        self.assertContains(response, "Ders Kayıtlarını Görüntüle")
+        self.assertContains(response, "PÇ'leri Görüntüle")
+        self.assertContains(response, "ÖÇ'leri Yönet")
+        self.assertContains(response, "ÖÇ-PÇ Eşleştirmesi")
+        self.assertContains(response, "Eşleştirmeleri Görüntüle")
+        self.assertContains(response, "Değerlendirmeleri Görüntüle")
+        self.assertContains(response, "Değerlendirme-ÖÇ Eşleştirmesi")
+        self.assertContains(response, "Eşleştirmeleri Yönet")
+        self.assertNotContains(response, "View Students")
+        self.assertNotContains(response, "View Courses")
+        self.assertNotContains(response, "LO-PO Mapping")
+        self.assertNotContains(response, "Assessment-LO Mapping")
+
+    def test_student_dashboard_view_labels_are_translated(self):
+        student_user = User.objects.create_user(
+            username="i18n_student_view_labels",
+            password="TestPassword123!"
+        )
+        self.grant_roles(student_user, "Student")
+        self.student.user = student_user
+        self.student.save(update_fields=["user"])
+        self.client.force_login(student_user)
+        self.set_language("tr")
+
+        response = self.client.get(reverse("dashboard"))
+
+        self.assertContains(response, "ÖÇ'leri Görüntüle")
+        self.assertContains(response, "Notları Görüntüle")
+        self.assertContains(response, "Eşleştirmeleri Görüntüle")
+        self.assertNotContains(response, "View LOs")
+        self.assertNotContains(response, "View Grades")
+        self.assertNotContains(response, "View Mappings")
+
+    def test_assessment_and_mapping_pages_are_translated(self):
+        self.set_language("tr")
+
+        assessments = self.client.get(reverse("assessment_list"))
+        self.assertContains(assessments, "Ders Değerlendirme Ağırlığı Özeti")
+        self.assertContains(assessments, "Toplam Ağırlık")
+        self.assertContains(assessments, "Ağırlık (%)")
+        self.assertNotContains(assessments, "Course Assessment Weight Summary")
+
+        lo_po = self.client.get(reverse("lo_po_list"))
+        self.assertContains(lo_po, "ÖÇ-PÇ Eşleştirmesi")
+        self.assertContains(lo_po, "Öğrenme Çıktısı - Program Çıktısı Eşleştirmesi")
+        self.assertNotContains(lo_po, "LO-PO Mapping")
+
+        assessment_lo = self.client.get(reverse("assessment_lo_list"))
+        self.assertContains(assessment_lo, "Değerlendirme-ÖÇ Eşleştirmesi")
+        self.assertNotContains(assessment_lo, "Assessment-LO Mapping")
+
+    def test_assessment_lo_delete_page_is_translated(self):
+        mapping = AssessmentLearningOutcome.objects.get(
+            assessment=self.assessment,
+            learning_outcome=self.lo
+        )
+        self.set_language("tr")
+
+        response = self.client.get(
+            reverse("assessment_lo_delete", args=[mapping.pk])
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Bu ilişkiyi silmek istediğinizden emin misiniz?")
+        self.assertContains(response, "Evet, Eşleştirmeyi Sil")
+        self.assertNotContains(response, "Are you sure you want to delete this relationship?")
+
 
 class TranslatedValidationTests(LanguageTestMixin, TestCase):
 
@@ -571,3 +652,33 @@ class TranslatedValidationTests(LanguageTestMixin, TestCase):
         })
 
         self.assertContains(response, "Lütfen .csv uzantılı bir dosya yükleyin.")
+
+    def test_success_message_is_translated(self):
+        self.set_language("tr")
+
+        response = self.client.post(reverse("student_create"), {
+            "student_number": "2099",
+            "first_name": "Deniz",
+            "last_name": "Kaya",
+            "email": "deniz.kaya@example.com",
+        }, follow=True)
+
+        self.assertContains(response, "Öğrenci başarıyla oluşturuldu.")
+        self.assertNotContains(response, "Student created successfully.")
+
+    def test_csv_import_error_banner_is_translated(self):
+        self.set_language("tr")
+
+        response = self.client.post(reverse("grade_csv_upload"), {
+            "assessment": self.assessment.pk,
+            "csv_file": SimpleUploadedFile(
+                "grades.csv",
+                b"student_number,score\n3001,150\n",
+                content_type="text/csv"
+            ),
+        })
+
+        self.assertContains(
+            response,
+            "Bazı notlar içe aktarılamadı. Aşağıdaki hataları inceleyin."
+        )

@@ -70,3 +70,14 @@ class GradeEditTransactionTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.grade.refresh_from_db()
         self.assertEqual(self.grade.score, 90)
+
+    def test_non_finite_score_is_rejected(self):
+        response = self.client.post(self.url, {
+            "enrollment": self.enrollment.pk,
+            "assessment": self.assessment.pk,
+            "score": "nan",
+        })
+
+        self.assertEqual(response.status_code, 200)
+        self.grade.refresh_from_db()
+        self.assertEqual(self.grade.score, 90)

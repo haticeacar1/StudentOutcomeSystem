@@ -1,3 +1,5 @@
+import math
+
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm
 from django.core.exceptions import ValidationError
@@ -139,6 +141,43 @@ class LearningOutcomeForm(forms.ModelForm):
             'description'
         ]
 
+    def clean(self):
+        cleaned_data = super().clean()
+        course = cleaned_data.get("course")
+        code = cleaned_data.get("code")
+
+        if (
+            self.instance.pk
+            and course is not None
+            and course.pk != self.instance.course_id
+        ):
+            if AssessmentLearningOutcome.objects.filter(
+                learning_outcome=self.instance
+            ).exists():
+                raise ValidationError(
+                    _(
+                        "This learning outcome cannot be moved to another "
+                        "course while assessment mappings exist."
+                    )
+                )
+
+        if course is not None and code:
+            duplicate = LearningOutcome.objects.filter(
+                course=course,
+                code=code,
+            )
+            if self.instance.pk:
+                duplicate = duplicate.exclude(pk=self.instance.pk)
+            if duplicate.exists():
+                raise ValidationError(
+                    _(
+                        "This course already has a learning outcome "
+                        "with that code."
+                    )
+                )
+
+        return cleaned_data
+
 class AssessmentForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
@@ -176,8 +215,32 @@ class AssessmentForm(forms.ModelForm):
 
             if current_total + weight > 100.000001:
                 raise ValidationError(
-                    "The total assessment weight for this course "
-                    "cannot exceed 100%."
+                    _(
+                        "The total assessment weight for this course "
+                        "cannot exceed 100%."
+                    )
+                )
+
+        if (
+            self.instance.pk
+            and course is not None
+            and course.pk != self.instance.course_id
+        ):
+            if Grade.objects.filter(assessment=self.instance).exists():
+                raise ValidationError(
+                    _(
+                        "This assessment cannot be moved to another "
+                        "course while grades exist."
+                    )
+                )
+            if AssessmentLearningOutcome.objects.filter(
+                assessment=self.instance
+            ).exists():
+                raise ValidationError(
+                    _(
+                        "This assessment cannot be moved to another "
+                        "course while learning outcome mappings exist."
+                    )
                 )
 
         return cleaned_data
@@ -223,6 +286,14 @@ class GradeForm(forms.ModelForm):
                 )
 
         return cleaned_data
+
+    def clean_score(self):
+        score = self.cleaned_data.get("score")
+        if score is not None and not math.isfinite(score):
+            raise ValidationError(
+                _("Score must be a finite number between 0 and 100.")
+            )
+        return score
 
 
 class AssessmentLearningOutcomeForm(forms.ModelForm):
@@ -280,6 +351,20 @@ class EnrollmentForm(forms.ModelForm):
                     _("This student is already enrolled in this course.")
                 )
 
+        if self.instance.pk and student and course:
+            student_changed = student.pk != self.instance.student_id
+            course_changed = course.pk != self.instance.course_id
+            if (
+                (student_changed or course_changed)
+                and Grade.objects.filter(enrollment=self.instance).exists()
+            ):
+                raise ValidationError(
+                    _(
+                        "This enrollment cannot be reassigned while "
+                        "grades exist."
+                    )
+                )
+
         return cleaned_data
 
 class LearningOutcomeProgramOutcomeForm(forms.ModelForm):
@@ -291,6 +376,9 @@ class LearningOutcomeProgramOutcomeForm(forms.ModelForm):
             'weight'
         ]
 
+
+
+MAX_CSV_SIZE = 2 * 1024 * 1024
 
 
 class GradeCSVUploadForm(forms.Form):
@@ -309,6 +397,11 @@ class GradeCSVUploadForm(forms.Form):
 
         if not csv_file.name.lower().endswith('.csv'):
             raise ValidationError(_("Please upload a .csv file."))
+
+        if csv_file.size > MAX_CSV_SIZE:
+            raise ValidationError(
+                _("The CSV file must be no larger than 2 MB.")
+            )
 
         return csv_file
     
