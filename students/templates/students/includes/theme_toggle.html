@@ -1,0 +1,12 @@
+{% load i18n %}
+<button type="button"
+        class="theme-toggle"
+        data-theme-toggle
+        data-label-light="{% translate 'Switch to light mode' %}"
+        data-label-dark="{% translate 'Switch to dark mode' %}"
+        aria-label="{% translate 'Switch to dark mode' %}"
+        aria-pressed="false"
+        title="{% translate 'Switch to dark mode' %}">
+    <span class="material-symbols-outlined theme-icon-light" aria-hidden="true">dark_mode</span>
+    <span class="material-symbols-outlined theme-icon-dark" aria-hidden="true">light_mode</span>
+</button>

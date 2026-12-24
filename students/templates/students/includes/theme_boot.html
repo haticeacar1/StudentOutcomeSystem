@@ -1,0 +1,16 @@
+<script>
+(function () {
+    var theme = "light";
+    try {
+        var stored = localStorage.getItem("sos-theme");
+        if (stored === "dark" || stored === "light") {
+            theme = stored;
+        }
+    } catch (error) {}
+    document.documentElement.setAttribute("data-theme", theme);
+})();
+</script>
+<style>
+    html { background: #f8fafc; color-scheme: light; }
+    html[data-theme="dark"] { background: #0f172a; color-scheme: dark; }
+</style>

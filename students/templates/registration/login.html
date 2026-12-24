@@ -8,8 +8,10 @@
 
     <title>{% translate "Sign In" %} | {% translate "Student Outcome System" %}</title>
 
-    <link rel="stylesheet" href="{% static 'students/app.css' %}?v=role-cards">
-    <link rel="stylesheet" href="{% static 'students/login.css' %}?v=role-cards">
+    {% include 'students/includes/theme_boot.html' %}
+
+    <link rel="stylesheet" href="{% static 'students/app.css' %}?v=theme">
+    <link rel="stylesheet" href="{% static 'students/login.css' %}?v=theme">
 
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
@@ -74,7 +76,10 @@
 
     <main class="login-form-panel">
 
-        {% include 'students/includes/language_switcher.html' with extra_class='login-lang-switch' %}
+        <div class="login-top-controls">
+            {% include 'students/includes/theme_toggle.html' %}
+            {% include 'students/includes/language_switcher.html' with extra_class='login-lang-switch' %}
+        </div>
 
         <div class="login-form-wrapper">
 
@@ -253,6 +258,8 @@ roleInputs.forEach(function (input) {
 });
 syncLoginRole();
 </script>
+
+{% include 'students/includes/theme_script.html' %}
 
 </body>
 </html>
