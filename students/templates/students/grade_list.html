@@ -1,6 +1,5 @@
-
 {% extends 'students/base.html' %}
-{% load i18n %}
+{% load i18n l10n %}
 
 {% block title %}{% translate "Grade Management" %}{% endblock %}
 {% block breadcrumb %}{% translate "Assessments & Grades" %} / {% translate "Grade Management" %}{% endblock %}
@@ -10,7 +9,11 @@
 <div class="page-header">
     <div>
         <h1>{% translate "Grade Management" %}</h1>
-        <p>{% translate "Record and manage student assessment scores." %}</p>
+        {% if student_view %}
+            <p>{% translate "View your assessment scores grouped by enrolled course." %}</p>
+        {% else %}
+            <p>{% translate "Review student grades grouped by course." %}</p>
+        {% endif %}
     </div>
 
     <div class="header-actions">
@@ -24,7 +27,6 @@
 </div>
 
 {% if is_admin or is_instructor %}
-<!-- CSV IMPORT -->
 <div class="table-container csv-import-card">
     <div class="table-toolbar">
         <div>
@@ -63,143 +65,239 @@
 </div>
 {% endif %}
 
-<div class="table-container">
-    <div class="table-toolbar">
-        <div>
-            <h2>{% translate "All Grades" %}</h2>
-            <span class="table-count">
-                {% blocktranslate trimmed count counter=grades|length %}
-                {{ counter }} recorded grade
-                {% plural %}
-                {{ counter }} recorded grades
-                {% endblocktranslate %}
-            </span>
-        </div>
-
-        <div class="search-box">
-            <span class="material-symbols-outlined">search</span>
-            <input type="search" id="gradeSearch"
-                   placeholder="{% translate 'Search grades...' %}"
-                   aria-label="{% translate 'Search grades' %}">
-        </div>
+<div class="card filter-card">
+    <div class="card-header">
+        {% if can_filter_students %}
+            <h2>{% translate "Filter courses and students" %}</h2>
+        {% else %}
+            <h2>{% translate "Filter courses" %}</h2>
+        {% endif %}
     </div>
 
-    <div class="table-responsive">
-        <table class="data-table">
-            <thead>
-                <tr>
-                    <th>{% translate "Student" %}</th>
-                    <th>{% translate "Course" %}</th>
-                    <th>{% translate "Assessment" %}</th>
-                    <th>{% translate "Score" %}</th>
-                    <th>{% translate "Actions" %}</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                {% for grade in grades %}
-                <tr class="grade-row">
-                    <td>
-                        <strong>
-                            {{ grade.enrollment.student.first_name }}
-                            {{ grade.enrollment.student.last_name }}
-                        </strong>
-                        <div class="table-secondary-text">
-                            {{ grade.enrollment.student.student_number }}
-                        </div>
-                    </td>
-
-                    <td>
-                        <span class="badge badge-blue">
-                            {{ grade.enrollment.course.course_code }}
-                        </span>
-                    </td>
-
-                    <td>{{ grade.assessment.name }}</td>
-
-                    <td>
-                        <strong>{{ grade.score|floatformat:1 }}</strong>
-                        <span class="table-secondary-text">/ 100</span>
-                    </td>
-
-                    <td>
-                        <div class="table-actions">
-                            {% if is_admin or is_instructor %}
-                            <a href="{% url 'grade_edit' grade.pk %}"
-                               class="action-button"
-                               title="{% translate 'Edit' %}">
-                                <span class="material-symbols-outlined">edit</span>
-                            </a>
-
-                            <a href="{% url 'grade_delete' grade.pk %}"
-                               class="action-button danger"
-                               title="{% translate 'Delete' %}">
-                                <span class="material-symbols-outlined">delete</span>
-                            </a>
-                            {% endif %}
-                        </div>
-                    </td>
-                </tr>
-
-                {% empty %}
-                <tr>
-                    <td colspan="5" class="empty-state">
-                        <span class="material-symbols-outlined">grade</span>
-                        <p>{% translate "No grades found." %}</p>
-
-                        {% if is_admin or is_instructor %}
-                        <a href="{% url 'grade_create' %}"
-                           class="btn btn-primary btn-sm">
-                            {% translate "Add First Grade" %}
-                        </a>
-                        {% endif %}
-                    </td>
-                </tr>
+    {% if filter_courses %}
+    <form method="GET" class="filter-form">
+        <div class="form-group">
+            <label for="course">{% translate "Course" %}</label>
+            <select name="course" id="course" class="form-control"
+                    {% if can_filter_students %}onchange="this.form.student && (this.form.student.value=''); this.form.submit();"{% endif %}>
+                <option value="">{% translate "All courses" %}</option>
+                {% for course in filter_courses %}
+                    <option value="{{ course.id|unlocalize }}"
+                        {% if selected_course and selected_course.id == course.id %}selected{% endif %}>
+                        {{ course }}
+                    </option>
                 {% endfor %}
+            </select>
+        </div>
 
-                <tr id="noGradeResults" hidden>
-                    <td colspan="5" class="empty-state">
-                        {% translate "No matching grades found." %}
-                    </td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
+        {% if can_filter_students %}
+        <div class="form-group">
+            <label for="student">{% translate "Student" %}</label>
+            <select name="student" id="student" class="form-control">
+                <option value="">{% translate "All students" %}</option>
+                {% for filter_student in filter_students %}
+                    <option value="{{ filter_student.id|unlocalize }}"
+                        {% if selected_student and selected_student.id == filter_student.id %}selected{% endif %}>
+                        {{ filter_student.student_number }} - {{ filter_student }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        {% endif %}
 
-    <div class="table-footer" id="gradeCount">
-        {% blocktranslate trimmed count counter=grades|length %}
-        Showing {{ counter }} grade
-        {% plural %}
-        Showing {{ counter }} grades
-        {% endblocktranslate %}
-    </div>
+        <button type="submit" class="btn btn-primary">
+            <span class="material-symbols-outlined">filter_alt</span>
+            {% translate "Apply filters" %}
+        </button>
+
+        {% if selected_course or selected_student and can_filter_students %}
+        <a href="{% url 'grade_list' %}" class="btn btn-secondary">
+            {% translate "Clear filters" %}
+        </a>
+        {% endif %}
+    </form>
+    {% elif student_view %}
+        <p class="empty-copy">{% translate "You are not enrolled in any courses." %}</p>
+    {% else %}
+        <p class="empty-copy">{% translate "No courses found." %}</p>
+    {% endif %}
 </div>
 
-{% endblock %}
+{% for card in course_cards %}
+<details class="card course-grade-card" open>
+    <summary class="course-grade-summary">
+        <div class="course-grade-heading">
+            <span class="badge badge-blue">{{ card.course.course_code }}</span>
+            <div>
+                <h2>{{ card.course.course_name }}</h2>
+                <small>{{ card.course.semester }}</small>
+            </div>
+        </div>
+        <span class="material-symbols-outlined course-grade-toggle" aria-hidden="true">expand_more</span>
+    </summary>
 
-{% block extra_js %}
-{% blocktranslate asvar showing_filtered with visible="__VISIBLE__" total="__TOTAL__" %}Showing {{ visible }} of {{ total }} grades{% endblocktranslate %}
-<script>
-const gradeSearch = document.getElementById("gradeSearch");
-const gradeRows = document.querySelectorAll(".grade-row");
-const gradeEmpty = document.getElementById("noGradeResults");
-const gradeCount = document.getElementById("gradeCount");
-const showingTemplate = "{{ showing_filtered|escapejs }}";
+    <div class="course-grade-body">
+        {% if student_view %}
+            {% if card.has_assessments %}
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>{% translate "Assessment" %}</th>
+                            <th>{% translate "Weight" %}</th>
+                            <th>{% translate "Score" %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in card.assessment_rows %}
+                        <tr>
+                            <td><strong>{{ row.assessment.name }}</strong></td>
+                            <td>{{ row.weight }}%</td>
+                            <td>
+                                {% if row.score is not None %}
+                                    <strong>{{ row.score|floatformat:1 }}</strong>
+                                    <span class="table-secondary-text">/ 100</span>
+                                {% else %}
+                                    <span class="score-missing">{% translate "N/A" %}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+                <p class="empty-copy">{% translate "No assessments are configured for this course." %}</p>
+            {% endif %}
 
-gradeSearch.addEventListener("input", function () {
-    const query = this.value.toLowerCase().trim();
-    let visible = 0;
+            <div class="course-grade-average">
+                <span>{% translate "Weighted course average" %}</span>
+                {% if card.weighted_average is not None %}
+                    <strong>{{ card.weighted_average }}</strong>
+                    {% if card.weighted_average_provisional %}
+                        <span class="badge badge-amber">{% translate "Provisional" %}</span>
+                    {% endif %}
+                {% else %}
+                    <strong class="score-missing">{% translate "N/A" %}</strong>
+                {% endif %}
+            </div>
+        {% else %}
+            {% if card.has_assessments %}
+            <div class="table-responsive">
+                <table class="data-table course-grade-table">
+                    <thead>
+                        <tr>
+                            <th>{% translate "Student" %}</th>
+                            {% for assessment in card.assessments %}
+                                <th>
+                                    {{ assessment.name }}
+                                    <div class="table-secondary-text">{{ assessment.weight }}%</div>
+                                </th>
+                            {% endfor %}
+                            <th>{% translate "Weighted course average" %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in card.student_rows %}
+                        <tr>
+                            <td>
+                                <strong>{{ row.student.first_name }} {{ row.student.last_name }}</strong>
+                                <div class="table-secondary-text">{{ row.student.student_number }}</div>
+                            </td>
+                            {% for cell in row.cells %}
+                            <td>
+                                {% if cell.score is not None %}
+                                    <strong>{{ cell.score|floatformat:1 }}</strong>
+                                    {% if is_admin or is_instructor %}
+                                    <div class="table-actions grade-cell-actions">
+                                        <a href="{% url 'grade_edit' cell.grade.pk %}"
+                                           class="action-button"
+                                           title="{% translate 'Edit' %}">
+                                            <span class="material-symbols-outlined">edit</span>
+                                        </a>
+                                        <a href="{% url 'grade_delete' cell.grade.pk %}"
+                                           class="action-button danger"
+                                           title="{% translate 'Delete' %}">
+                                            <span class="material-symbols-outlined">delete</span>
+                                        </a>
+                                    </div>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="score-missing">{% translate "N/A" %}</span>
+                                {% endif %}
+                            </td>
+                            {% endfor %}
+                            <td>
+                                {% if row.weighted_average is not None %}
+                                    <strong>{{ row.weighted_average }}</strong>
+                                    {% if row.weighted_average_provisional %}
+                                        <div class="table-secondary-text">{% translate "Provisional" %}</div>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="score-missing">{% translate "N/A" %}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="{{ card.assessments|length|add:2 }}" class="empty-state">
+                                {% translate "No students are enrolled in this course." %}
+                            </td>
+                        </tr>
+                        {% endfor %}
 
-    gradeRows.forEach(row => {
-        const matches = row.textContent.toLowerCase().includes(query);
-        row.hidden = !matches;
-        if (matches) visible++;
-    });
+                        {% if card.enrollment_count %}
+                        <tr class="class-average-row">
+                            <td><strong>{% translate "Class average" %}</strong></td>
+                            {% for summary in card.class_assessment_averages %}
+                            <td>
+                                {% if summary.average is not None %}
+                                    <strong>{{ summary.average }}</strong>
+                                {% else %}
+                                    <span class="score-missing">{% translate "N/A" %}</span>
+                                {% endif %}
+                            </td>
+                            {% endfor %}
+                            <td>
+                                {% if card.class_course_average is not None %}
+                                    <strong>{{ card.class_course_average }}</strong>
+                                    {% if card.class_course_average_provisional %}
+                                        <div class="table-secondary-text">{% translate "Provisional" %}</div>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="score-missing">{% translate "N/A" %}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+                <p class="empty-copy">{% translate "No assessments are configured for this course." %}</p>
+            {% endif %}
+        {% endif %}
+    </div>
+</details>
+{% empty %}
+<div class="card">
+    <div class="empty-state">
+        <span class="material-symbols-outlined">grade</span>
+        {% if selected_course or selected_student %}
+            <p>{% translate "No matching course grades found." %}</p>
+        {% elif student_view %}
+            <p>{% translate "You are not enrolled in any courses." %}</p>
+        {% else %}
+            <p>{% translate "No grades found." %}</p>
+        {% endif %}
 
-    gradeEmpty.hidden = gradeRows.length === 0 || visible > 0;
-    gradeCount.textContent = showingTemplate
-        .replace("__VISIBLE__", visible)
-        .replace("__TOTAL__", gradeRows.length);
-});
-</script>
+        {% if is_admin or is_instructor %}
+        <a href="{% url 'grade_create' %}" class="btn btn-primary btn-sm">
+            {% translate "Add First Grade" %}
+        </a>
+        {% endif %}
+    </div>
+</div>
+{% endfor %}
+
 {% endblock %}

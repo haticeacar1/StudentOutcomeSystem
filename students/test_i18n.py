@@ -427,6 +427,18 @@ class TranslatedPagesTests(LanguageTestMixin, TestCase):
         self.assertContains(response, 'data-score-height="72.5"')
         self.assertNotContains(response, "Notlarım ve Sınıf Ortalaması")
 
+    def test_grouped_course_grades_page_is_translated(self):
+        self.set_language("tr")
+
+        response = self.client.get(reverse("grade_list"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Not Yönetimi")
+        self.assertContains(response, "Öğrenci notlarını derslere göre gruplanmış olarak inceleyin.")
+        self.assertContains(response, "Dersleri ve öğrencileri filtreleyin")
+        self.assertContains(response, "Ağırlıklı ders ortalaması")
+        self.assertContains(response, "Sınıf ortalaması")
+
 
 class TranslatedValidationTests(LanguageTestMixin, TestCase):
 

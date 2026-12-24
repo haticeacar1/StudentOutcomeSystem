@@ -854,3 +854,271 @@ def get_student_class_average_report(student, course):
             )
         ),
     }
+
+
+STANDARD_ASSESSMENT_ORDER = {
+    "midterm": 0,
+    "project": 1,
+    "final": 2,
+}
+
+
+def sort_course_assessments(assessments):
+    """
+    Order assessments as Midterm, Project, Final, then any additional
+    dynamically configured assessments by name and id.
+    """
+    return sorted(
+        assessments,
+        key=lambda assessment: (
+            STANDARD_ASSESSMENT_ORDER.get(
+                (assessment.name or "").strip().casefold(),
+                3
+            ),
+            (assessment.name or "").casefold(),
+            assessment.id,
+        )
+    )
+
+
+def _weighted_average_payload(assessments, scores_by_assessment_id):
+    average, measured_weight, measured_count = (
+        calculate_weighted_course_average(
+            assessments,
+            scores_by_assessment_id
+        )
+    )
+    weights_complete = _assessment_weights_complete(assessments)
+    return {
+        "average": average,
+        "unmeasured": average is None,
+        "provisional": (
+            average is not None
+            and (
+                measured_count < len(assessments)
+                or not weights_complete
+            )
+        ),
+        "measured_weight": measured_weight,
+        "measured_count": measured_count,
+    }
+
+
+def get_grouped_course_grade_cards(
+    courses,
+    *,
+    student=None,
+    student_view=False,
+):
+    """
+    Build course-card grade data with a bounded number of queries.
+
+    Student view returns only the selected student's scores.
+    Staff view returns one row per enrolled student, plus a class
+    average summary that reuses the existing class-average rules.
+    """
+    courses = list(courses)
+    course_ids = [course.id for course in courses]
+
+    if not course_ids:
+        return []
+
+    assessments_by_course = {course_id: [] for course_id in course_ids}
+    for assessment in Assessment.objects.filter(course_id__in=course_ids):
+        assessments_by_course[assessment.course_id].append(assessment)
+
+    for course_id, assessments in assessments_by_course.items():
+        assessments_by_course[course_id] = sort_course_assessments(
+            assessments
+        )
+
+    enrollment_queryset = Enrollment.objects.filter(
+        course_id__in=course_ids
+    ).select_related("student")
+
+    if student_view:
+        if student is None:
+            enrollment_queryset = enrollment_queryset.none()
+        else:
+            enrollment_queryset = enrollment_queryset.filter(student=student)
+
+    enrollments = list(
+        enrollment_queryset.order_by(
+            "student__last_name",
+            "student__first_name",
+            "student__student_number",
+        )
+    )
+    enrollments_by_course = {course_id: [] for course_id in course_ids}
+    enrollment_ids = []
+    for enrollment in enrollments:
+        enrollments_by_course[enrollment.course_id].append(enrollment)
+        enrollment_ids.append(enrollment.id)
+
+    grades_by_enrollment = {
+        enrollment_id: {}
+        for enrollment_id in enrollment_ids
+    }
+    if enrollment_ids:
+        for grade in Grade.objects.filter(
+            enrollment_id__in=enrollment_ids
+        ).select_related("assessment"):
+            grades_by_enrollment[grade.enrollment_id][
+                grade.assessment_id
+            ] = grade
+
+    cards = []
+    for course in courses:
+        assessments = assessments_by_course.get(course.id, [])
+        course_enrollments = enrollments_by_course.get(course.id, [])
+        visible_enrollments = course_enrollments
+
+        if student is not None:
+            visible_enrollments = [
+                enrollment
+                for enrollment in course_enrollments
+                if enrollment.student_id == student.id
+            ]
+
+        if student_view:
+            enrollment = (
+                visible_enrollments[0] if visible_enrollments else None
+            )
+            scores = {}
+            assessment_rows = []
+
+            if enrollment is not None:
+                for assessment in assessments:
+                    grade = grades_by_enrollment.get(
+                        enrollment.id, {}
+                    ).get(assessment.id)
+                    score = grade.score if grade is not None else None
+                    if score is not None:
+                        scores[assessment.id] = score
+                    assessment_rows.append({
+                        "assessment": assessment,
+                        "weight": assessment.weight,
+                        "score": score,
+                        "grade": grade,
+                    })
+            else:
+                for assessment in assessments:
+                    assessment_rows.append({
+                        "assessment": assessment,
+                        "weight": assessment.weight,
+                        "score": None,
+                        "grade": None,
+                    })
+
+            average_payload = _weighted_average_payload(
+                assessments,
+                scores
+            )
+            cards.append({
+                "course": course,
+                "assessments": assessments,
+                "assessment_rows": assessment_rows,
+                "weighted_average": average_payload["average"],
+                "weighted_average_unmeasured": average_payload["unmeasured"],
+                "weighted_average_provisional": average_payload["provisional"],
+                "has_assessments": bool(assessments),
+            })
+            continue
+
+        student_rows = []
+        student_course_averages = []
+        provisional_student_average_count = 0
+        weights_complete = _assessment_weights_complete(assessments)
+
+        for enrollment in course_enrollments:
+            scores = {}
+            for assessment in assessments:
+                grade = grades_by_enrollment.get(
+                    enrollment.id, {}
+                ).get(assessment.id)
+                if grade is not None:
+                    scores[assessment.id] = grade.score
+
+            average_payload = _weighted_average_payload(
+                assessments,
+                scores
+            )
+            if average_payload["average"] is not None:
+                student_course_averages.append(average_payload["average"])
+                if average_payload["provisional"]:
+                    provisional_student_average_count += 1
+
+        class_assessment_averages = []
+        for assessment in assessments:
+            class_scores = []
+            for enrollment in course_enrollments:
+                grade = grades_by_enrollment.get(
+                    enrollment.id, {}
+                ).get(assessment.id)
+                if grade is not None:
+                    class_scores.append(grade.score)
+            class_average, _contributing_count = _average_measured_scores(
+                class_scores
+            )
+            class_assessment_averages.append({
+                "assessment": assessment,
+                "average": class_average,
+            })
+
+        class_course_average, class_contributing_count = (
+            _average_measured_scores(student_course_averages)
+        )
+        class_course_average_provisional = (
+            class_course_average is not None
+            and (
+                class_contributing_count < len(course_enrollments)
+                or provisional_student_average_count > 0
+                or not weights_complete
+            )
+        )
+
+        for enrollment in visible_enrollments:
+            cells = []
+            scores = {}
+            for assessment in assessments:
+                grade = grades_by_enrollment.get(
+                    enrollment.id, {}
+                ).get(assessment.id)
+                score = grade.score if grade is not None else None
+                if score is not None:
+                    scores[assessment.id] = score
+                cells.append({
+                    "assessment": assessment,
+                    "score": score,
+                    "grade": grade,
+                })
+
+            average_payload = _weighted_average_payload(
+                assessments,
+                scores
+            )
+            student_rows.append({
+                "student": enrollment.student,
+                "enrollment": enrollment,
+                "cells": cells,
+                "weighted_average": average_payload["average"],
+                "weighted_average_unmeasured": average_payload["unmeasured"],
+                "weighted_average_provisional": average_payload["provisional"],
+            })
+
+        cards.append({
+            "course": course,
+            "assessments": assessments,
+            "student_rows": student_rows,
+            "class_assessment_averages": class_assessment_averages,
+            "class_course_average": class_course_average,
+            "class_course_average_unmeasured": class_course_average is None,
+            "class_course_average_provisional": (
+                class_course_average_provisional
+            ),
+            "enrollment_count": len(course_enrollments),
+            "has_assessments": bool(assessments),
+            "has_students": bool(student_rows),
+        })
+
+    return cards
