@@ -1,6 +1,6 @@
 # Student Outcome System
 
-Student Outcome System (SOS) is a Django web application for recording academic data and calculating Learning Outcome (LO) and Program Outcome (PO) achievement. It supports course and enrollment management, assessment and grade entry, weighted outcome mapping, role-based access, bilingual pages, CSV and PDF imports, and outcome reports.
+Student Outcome System (SOS) is a Django web application for recording academic data and calculating Learning Outcome (LO) and Program Outcome (PO) achievement. It supports course and enrollment management, assessment and grade entry, weighted outcome mapping, role-based login and access, instructor course isolation, grouped course grades, student versus class average comparison, bilingual pages, Light Mode and Dark Mode, CSV and PDF imports, and outcome reports.
 
 This repository is the **CSE 311 Software Engineering / CSE 321 Data Systems** team project for team **girlpower** at Acıbadem University.
 
@@ -16,33 +16,41 @@ This repository is the **CSE 311 Software Engineering / CSE 321 Data Systems** t
 8. [PostgreSQL Configuration](#8-postgresql-configuration)
 9. [Environment Variables and Security](#9-environment-variables-and-security)
 10. [Authentication, User Roles, Permissions, and Data Isolation](#10-authentication-user-roles-permissions-and-data-isolation)
-11. [Django Admin and User Management](#11-django-admin-and-user-management)
-12. [Assessment–LO–PO Calculation Methodology](#12-assessmentlopo-calculation-methodology)
-13. [Combined Student PO Profile](#13-combined-student-po-profile)
-14. [Student Dashboard with Combined PO Performance Chart](#14-student-dashboard-with-combined-po-performance-chart)
-15. [Department Performance Dashboard and Course Comparisons](#15-department-performance-dashboard-and-course-comparisons)
-16. [CSV Bulk Grade Import and Transaction Rollback](#16-csv-bulk-grade-import-and-transaction-rollback)
-17. [PDF Program Outcome Import](#17-pdf-program-outcome-import)
-18. [Turkish and English Language Support](#18-turkish-and-english-language-support)
-19. [PostgreSQL Materialized Views and Refresh Mechanisms](#19-postgresql-materialized-views-and-refresh-mechanisms)
-20. [Database Indexes and Performance Benchmarks](#20-database-indexes-and-performance-benchmarks)
-21. [Transactions and Isolation](#21-transactions-and-isolation)
-22. [Automated Testing](#22-automated-testing)
-23. [GitHub Actions CI/CD](#23-github-actions-cicd)
-24. [Project Structure](#24-project-structure)
-25. [Known Limitations and Future Improvements](#25-known-limitations-and-future-improvements)
+11. [Role-Based Login](#11-role-based-login)
+12. [Instructor Course Isolation](#12-instructor-course-isolation)
+13. [Expanded Demo Dataset](#13-expanded-demo-dataset)
+14. [Django Admin and User Management](#14-django-admin-and-user-management)
+15. [Assessment–LO–PO Calculation Methodology](#15-assessmentlopo-calculation-methodology)
+16. [Weighted Course Grades and Class Averages](#16-weighted-course-grades-and-class-averages)
+17. [Grouped Course Grades](#17-grouped-course-grades)
+18. [Student versus Class Average Comparison](#18-student-versus-class-average-comparison)
+19. [Combined Student PO Profile](#19-combined-student-po-profile)
+20. [Student Dashboard with Combined PO Performance Chart](#20-student-dashboard-with-combined-po-performance-chart)
+21. [Department Performance Dashboard and Course Comparisons](#21-department-performance-dashboard-and-course-comparisons)
+22. [CSV Bulk Grade Import and Transaction Rollback](#22-csv-bulk-grade-import-and-transaction-rollback)
+23. [PDF Program Outcome Import](#23-pdf-program-outcome-import)
+24. [Turkish and English Language Support](#24-turkish-and-english-language-support)
+25. [Application-Wide Dark Mode](#25-application-wide-dark-mode)
+26. [PostgreSQL Materialized Views and Refresh Mechanisms](#26-postgresql-materialized-views-and-refresh-mechanisms)
+27. [Database Indexes, Table Measurements, and Performance Benchmarks](#27-database-indexes-table-measurements-and-performance-benchmarks)
+28. [Transactions and Isolation](#28-transactions-and-isolation)
+29. [Automated Testing](#29-automated-testing)
+30. [GitHub Actions CI/CD](#30-github-actions-cicd)
+31. [Project Structure](#31-project-structure)
+32. [Known Limitations and Future Improvements](#32-known-limitations-and-future-improvements)
 
 ## 1. Project Overview and Objectives
 
-SOS stores students, courses, enrollments, assessments, grades, learning outcomes, and program outcomes in a relational database. Assessment–LO and LO–PO mappings carry numeric weights so that recorded grades can be converted into LO and PO achievement scores.
+SOS stores students, courses, enrollments, assessments, grades, learning outcomes, and program outcomes in a relational database. Assessment–LO and LO–PO mappings carry numeric weights so that recorded grades can be converted into LO and PO achievement scores. Separately, assessment percentage weights are used to calculate weighted course grades and class averages.
 
 The main objectives are:
 
 - Keep academic records in a structured relational schema with uniqueness and range constraints.
 - Calculate LO scores, course-level PO scores, combined student PO scores, and department-wide PO averages from measured grades and mapping weights.
-- Present those results on student, course, combined-profile, and department dashboards.
-- Restrict pages and records by role.
-- Provide English and Turkish interfaces.
+- Present weighted course grades, class averages, and student versus class comparisons without exposing other students' identities on student-facing pages.
+- Present outcome results on student, course, combined-profile, and department dashboards.
+- Restrict pages and records by role, including instructor access limited to assigned courses.
+- Provide English and Turkish interfaces and Light Mode and Dark Mode.
 - Use PostgreSQL for normal operation, with SQLite as a fallback when PostgreSQL is not configured.
 
 ## 2. Team Information
@@ -59,11 +67,15 @@ The main objectives are:
 
 ## 3. Complete Feature Overview
 
+- Role-based login with Student, Instructor, and Department Head profile cards, plus secondary Admin and Viewer access.
 - Session-based login and logout. Unauthenticated users are redirected to the login page.
-- Role-based authorization for Admin, Instructor, Student, Department Head, and Viewer.
+- Role-based authorization for Admin, Instructor, Student, Department Head, and Viewer, enforced in views as well as in the interface.
 - Create, list, edit, and delete workflows for students, courses, enrollments, outcomes, mappings, assessments, and grades, according to role.
+- Instructor course isolation so instructors see only assigned courses and the academic records that belong to those courses.
 - Role-scoped dashboard counts.
 - Student dashboard chart of the signed-in student's combined PO scores.
+- Grouped course grades with assessment weights, missing-grade labels, weighted course averages, and class average rows.
+- Student versus class average comparison with assessment scores, class averages, differences, status labels, and a grouped bar chart.
 - Student performance results for a selected enrollment, including LO scores, PO scores, and progress bars.
 - Course PO achievement report with contributing student counts and average scores.
 - Combined Student Program Outcome Profile across all enrolled courses.
@@ -73,9 +85,11 @@ The main objectives are:
 - Assessment weight validation so a course total cannot exceed 100%.
 - Transactional grade editing that keeps the previous score if validation fails.
 - English and Turkish language switcher.
+- Application-wide Light Mode and Dark Mode with a persistent theme preference.
 - PostgreSQL index `po_lo_lookup_idx` and materialized view `course_po_report_mv`.
 - Automated tests and GitHub Actions workflows.
 - Optional `generate_data` management command for sample academic records.
+- `seed_second_instructor_demo` management command for the two-instructor demonstration dataset.
 
 ## 4. Technology Stack
 
@@ -87,34 +101,52 @@ The main objectives are:
 | PostgreSQL driver | `psycopg[binary]` 3.3.10 |
 | Environment loading | `python-dotenv` 1.2.4 |
 | PDF text extraction | `pypdf` 6.21.4 |
-| Frontend | Django templates, HTML, CSS, and a small amount of JavaScript |
-| Charts | CSS progress bars driven by calculated scores |
-| Authentication | Django users, groups, sessions, and login-required middleware |
+| Frontend | Django templates, HTML, CSS custom properties, and a small amount of JavaScript |
+| Charts | CSS progress bars and grouped comparison bars driven by calculated scores |
+| Authentication | Django users, groups, sessions, login-required middleware, and role-validated login |
 | Localization | Django i18n with `locale/tr/LC_MESSAGES/django.po` and `django.mo` |
+| Theme preference | Browser `localStorage` key `sos-theme` |
 | CI/CD | GitHub Actions |
 
-Exact package versions are listed in `requirements.txt`. GitHub Actions uses Python 3.13, which is the recommended local version.
+Exact package versions are listed in `requirements.txt`. GitHub Actions uses Python 3.13, which is the recommended local version. The locally verified PostgreSQL test run documented in this README used the project virtual environment.
 
 ## 5. System Architecture
 
 The project is a single Django application:
 
 - `config/` contains settings, URL routing, and WSGI/ASGI entry points.
-- `students/` contains models, forms, views, permissions, calculation services, CSV import, PDF import, templates, signals, and tests.
-- `students/services.py` calculates LO scores, course PO scores, combined student PO scores, and department performance aggregates.
-- `students/permissions.py` checks Django groups and raises `PermissionDenied` for unauthorized views.
+- `students/` contains models, forms, views, permissions, calculation services, CSV import, PDF import, templates, signals, middleware, context processors, and tests.
+- `students/services.py` calculates LO scores, course PO scores, combined student PO scores, department performance aggregates, weighted course averages, grouped course grade cards, and student versus class average reports.
+- `students/permissions.py` checks Django groups and raises `PermissionDenied` for unauthorized views. It also identifies course-scoped instructors.
+- `students/forms.py` includes `RoleLoginForm`, which validates the selected login role after credentials succeed.
 - `students/csv_import.py` validates and saves bulk grades.
 - `students/pdf_import.py` extracts program outcomes from text-based PDF files.
 - `students/signals.py` refreshes the PostgreSQL materialized view after relevant model changes.
+- `students/middleware.py` activates the language stored by the language switcher and ignores the browser `Accept-Language` header.
+- `students/context_processors.py` exposes role flags used by templates.
 - `locale/` stores Turkish translations.
-- Templates extend `students/templates/students/base.html`, which provides the sidebar, language switcher, and shared layout.
+- Templates extend `students/templates/students/base.html`, which provides the sidebar, theme toggle, language switcher, and shared layout.
+- The login page uses `students/templates/registration/login.html`, `students/static/students/app.css`, and `students/static/students/login.css`.
 
 Request flow:
 
-1. Login-required middleware sends anonymous users to `/login/`.
-2. The view checks the user's role.
-3. Querysets are filtered for Student and Instructor accounts where the view implements data isolation.
-4. Outcome pages call the calculation services. On PostgreSQL, the course PO report and the department course comparison read `course_po_report_mv`.
+1. The theme boot script reads `localStorage` and sets `data-theme` on `<html>` before stylesheets load.
+2. Login-required middleware sends anonymous users to `/login/`.
+3. The login form authenticates the username and password, then checks that the selected role matches the account.
+4. After login, the view checks the user's role.
+5. Querysets are filtered for Student accounts and for course-scoped Instructor accounts.
+6. Outcome pages call the calculation services. On PostgreSQL, the course PO report and the department course comparison read `course_po_report_mv`.
+7. Grade pages call the weighted course-average helpers. Those helpers use `Assessment.weight`, not Assessment–LO mapping weights.
+
+Authentication request flow:
+
+1. The user opens `/login/` and selects Student, Instructor, or Department Head, or uses the secondary Admin or Viewer sign-in control.
+2. The form posts the username, password, selected role, and CSRF token.
+3. Django authenticates the credentials. Invalid credentials return a generic error and do not disclose role information.
+4. If credentials are valid but no role was selected, login is rejected.
+5. If credentials are valid but the account is not authorized for the selected role, login is rejected with a role-mismatch warning and no session is created.
+6. A matching role creates a Django session and redirects to the dashboard.
+7. Logout ends the session. The selected language cookie and theme preference remain in the browser.
 
 ## 6. Database Design and Entity Relationships
 
@@ -133,7 +165,7 @@ Request flow:
 Relationships:
 
 - A student may be linked to at most one Django user, and a user may be linked to at most one student.
-- A course may have many instructors through `Course.instructors`.
+- A course may have many instructors through `Course.instructors`. The relationship is stored in `students_course_instructors`.
 - A student enrolls in a course through `Enrollment`.
 - A course has many assessments, learning outcomes, and enrollments.
 - A grade belongs to one enrollment and one assessment of the same course.
@@ -149,6 +181,30 @@ Important constraints:
 - Unique student number, student email, course code, program outcome code, and course learning-outcome code.
 
 Admin can link a student record to a user account from the student form. Instructor assignment is stored on `Course.instructors` and is managed in Django admin. The course form in the application does not edit instructor assignments.
+
+### Current PostgreSQL demonstration dataset
+
+The counts below were queried from the local PostgreSQL database `student_outcome_db` after the six-course demonstration dataset was in place. They describe the current local demonstration records, not a live production database.
+
+| Entity | Table or relation | Verified count |
+| --- | --- | ---: |
+| Students | `students_student` | 20 |
+| Courses | `students_course` | 6 |
+| Demo instructor accounts | `demo_instructor`, `demo_instructor2` | 2 |
+| Course–Instructor links | `students_course_instructors` | 6 |
+| Enrollments | `students_enrollment` | 120 |
+| Assessments | `students_assessment` | 18 |
+| Grades | `students_grade` | 360 |
+| Learning Outcomes | `students_learningoutcome` | 24 |
+| Program Outcomes | `students_programoutcome` | 11 |
+| Assessment–LO mappings | `students_assessmentlearningoutcome` | 54 |
+| LO–PO mappings | `students_learningoutcomeprogramoutcome` | 48 |
+| User accounts | `auth_user` | 6 |
+| Materialized view rows | `course_po_report_mv` | 34 |
+
+The six user accounts are `demo_admin`, `demo_head`, `demo_instructor`, `demo_instructor2`, `demo_student`, and `testuser`. `demo_admin` is a superuser. The Instructor group currently contains three users: the two demonstration instructors and `testuser`. Each demonstration course has 20 enrollments, 3 assessments, and 4 learning outcomes.
+
+The earlier four-course demonstration dataset is no longer the current local dataset. Current course codes are stored with a space, for example `CSE 301` and `MAT 112`.
 
 ## 7. Installation and Setup Instructions
 
@@ -213,7 +269,7 @@ To let an Instructor see assigned-course data, add the instructor user to the co
 python manage.py runserver
 ```
 
-Open `http://127.0.0.1:8000/` and sign in.
+Open `http://127.0.0.1:8000/` and sign in. Select the role that matches the account.
 
 ### Optional sample data
 
@@ -230,6 +286,8 @@ python manage.py generate_data
 | `--enrollments-per-student` | 3 |
 
 The command creates or reuses records with identifiers such as `TEST000001` and `TST001`. It adds enrollments, Midterm/Project/Final assessments, Assessment–LO mappings, LO–PO mappings, and grades. It does not create user accounts or delete existing records. Run it only against a database where extra sample records are acceptable.
+
+The two-instructor demonstration dataset is described in [Section 13](#13-expanded-demo-dataset). That command is separate from `generate_data`.
 
 ## 8. PostgreSQL Configuration
 
@@ -271,39 +329,150 @@ See [POSTGRESQL_SETUP.md](POSTGRESQL_SETUP.md) for the PostgreSQL setup notes us
 | `DB_PASSWORD` | No | PostgreSQL password. May be empty when local PostgreSQL authentication does not require a password. Default is an empty string. |
 | `DB_HOST` | No | PostgreSQL host; default `localhost` |
 | `DB_PORT` | No | PostgreSQL port; default `5432` |
+| `DEMO_INSTRUCTOR2_PASSWORD` | Only when creating `demo_instructor2` | Local password used by `seed_second_instructor_demo` if that user does not already exist |
 
 Security notes:
 
-- Keep `DJANGO_SECRET_KEY` and database credentials out of source control.
+- Keep `DJANGO_SECRET_KEY`, database credentials, and demonstration passwords out of source control.
 - Use placeholder values in documentation and local examples.
 - `.env` and `.env.*` are ignored by Git.
+- Database backups are local operational files and should not be committed.
 - `DEBUG` defaults to off unless `DJANGO_DEBUG` is explicitly enabled.
 - Passwords are stored with Django's authentication system. This README does not document any account passwords.
+- Login role selection does not change the roles stored on the user account.
 
 ## 10. Authentication, User Roles, Permissions, and Data Isolation
 
-Authentication uses Django sessions. Login is at `/login/` and logout is at `/logout/`. After login, users are sent to the dashboard.
+Authentication uses Django sessions. Login is at `/login/` and logout is at `/logout/`. After login, users are sent to the dashboard. `LoginRequiredMiddleware` protects application pages. The language switcher remains available without authentication.
 
-Roles are Django groups created by migrations. Authorization is enforced in views, not only in the interface. A superuser is treated as Admin.
+Roles are Django groups created by migrations. Authorization is enforced in views, not only in the interface. A superuser is treated as Admin. Templates hide actions the current role cannot use, but a hidden button is not the authorization control. Direct URL access and manipulated form or query values are checked again in the view.
+
+The experimental Department Head management enhancement was cancelled and reverted. Department Head accounts do not create student accounts, instructor accounts, courses, or enrollments in the SOS pages.
 
 | Role | Access summary |
 | --- | --- |
-| Admin | Full academic management, including students, courses, enrollments, grades, mappings, PDF import, and reports. |
-| Department Head | Department-wide viewing and reports. Can manage program outcomes, PDF import, LO–PO mappings, and assessments. Cannot create or delete students, courses, or enrollments. |
-| Instructor | Assigned-course learning outcomes, grades, Assessment–LO mappings, CSV import, enrollments, and reports. Can create and edit learning outcomes and grades for assigned courses. Cannot manage assessments, students, courses, enrollments, program outcomes, or PDF import. |
-| Student | Own student record, enrolled courses, own enrollments, own grades, performance results, course PO reports, own combined PO profile, and own dashboard PO chart. |
-| Viewer | Read-only access to shared academic lists and reports. Cannot create or edit records, and cannot open the combined PO profile or the department dashboard. |
+| Admin | Full academic management, including students, courses, enrollments, grades, mappings, PDF import, grouped grades, class-average comparison, and reports. |
+| Department Head | Department-wide viewing and reports. Can manage program outcomes, PDF import, LO–PO mappings, and assessments. Can view grouped grades and class-average comparisons for every course. Cannot create or delete students, courses, or enrollments, and cannot create, edit, or delete grades. |
+| Instructor | Assigned-course learning outcomes, grades, Assessment–LO mappings, CSV import, enrollments, grouped grades, class-average comparison, and reports. Can create and edit learning outcomes and grades for assigned courses. Cannot manage assessments, students, courses, enrollments, program outcomes, LO–PO mappings, or PDF import. |
+| Student | Own student record, enrolled courses, own enrollments, own grouped grades, own class-average comparison, performance results, course PO reports, own combined PO profile, and own dashboard PO chart. |
+| Viewer | Read-only access to shared academic lists, grouped grades, and most reports. Cannot create or edit records, and cannot open the combined PO profile, the department dashboard, or the class-average comparison. |
+
+### Permission matrix
+
+| Action | Admin | Department Head | Instructor | Student | Viewer |
+| --- | --- | --- | --- | --- | --- |
+| View dashboard | Yes | Yes | Assigned-course totals | Own totals and PO chart | Department-wide totals |
+| List students, courses, enrollments, assessments, outcomes, mappings, grades | Yes | Yes | Assigned courses only | Own records only | Yes, read-only |
+| Create, edit, or delete students, courses, or enrollments | Yes | No | No | No | No |
+| Create, edit, or delete program outcomes, LO–PO mappings, or assessments | Yes | Yes | No | No | No |
+| Upload program outcomes from PDF | Yes | Yes | No | No | No |
+| Create, edit, or delete learning outcomes | Yes | No | Assigned courses | No | No |
+| Create, edit, or delete grades, or import grades from CSV | Yes | No | Assigned courses | No | No |
+| Create, edit, or delete Assessment–LO mappings | Yes | No | Assigned courses | No | No |
+| View grouped course grades | All courses | All courses | Assigned courses | Own enrolled courses | All courses, read-only |
+| Open student versus class average comparison | Any course and enrolled student | Any course and enrolled student | Assigned courses and enrolled students | Own enrolled courses only | No |
+| Open Combined PO Profile | Any student | Any student | No | Own profile only | No |
+| Open Department Performance Dashboard | Yes | Yes | No | No | No |
 
 Additional isolation rules:
 
 - Students see only their own student, enrollment, grade, course, and performance data.
-- Instructors who are not Admin or Department Head see assigned-course grades, assessments, learning outcomes, and course PO reports. Enrollment lists for instructors who are not Admin are limited to assigned courses.
-- Combined PO Profile is available to Student, Department Head, and Admin. Instructors and Viewers receive HTTP 403. A student who requests another student's profile through the URL or `student` query parameter also receives HTTP 403.
-- Department Head and Admin can open any student's combined profile and use the student selector.
+- A student who requests another student's grades, class-average comparison, or combined profile through the URL or query parameters receives HTTP 403.
+- Course-scoped instructors see assigned-course students, courses, enrollments, assessments, grades, learning outcomes, Assessment–LO mappings, LO–PO mappings, performance results, grouped grades, class-average comparisons, and course PO reports.
+- Instructors who open another instructor's course record by direct URL receive HTTP 403 or HTTP 404, depending on the view. Manipulated CSV assessment identifiers for another course are rejected.
+- Department Head and Admin retain access to all six demonstration courses.
+- Combined PO Profile is available to Student, Department Head, and Admin. Instructors and Viewers receive HTTP 403.
 - Department Performance Dashboard is available only to Admin and Department Head.
 - PDF program outcome upload is available only to Admin and Department Head. A Student request receives HTTP 403.
+- Viewer accounts can open grouped grades but cannot use grade create, edit, delete, or CSV import actions.
 
-## 11. Django Admin and User Management
+Frontend visibility follows the same role split. For example, Add Grade and CSV import controls appear only for Admin and Instructor accounts, while Program Outcome and assessment management controls appear only for Admin and Department Head accounts. Backend checks still reject unauthorized requests if those URLs are opened directly.
+
+## 11. Role-Based Login
+
+The login page at `/login/` uses three clickable profile cards: Student, Instructor, and Department Head. Admin and Viewer accounts use the secondary **Admin or Viewer sign in** control.
+
+Login behavior:
+
+- The selected card updates the login heading, for example **Student Login** or **Department Head Login**.
+- The form requires a role selection. Valid credentials without a selected role are rejected.
+- After credentials succeed, `RoleLoginForm` checks the selected role against the account's Django groups.
+- A Student account cannot sign in through the Instructor, Department Head, or Admin/Viewer choices, even when the username and password are correct.
+- The same mismatch check applies to the other roles.
+- A mismatch returns a clear warning: the account is not authorized for the selected login role.
+- Invalid credentials return a generic invalid-login message and do not disclose the account's role.
+- Successful login creates a Django session. Logout ends that session.
+- Login does not add, remove, or change role groups.
+- The login page, headings, role labels, and warning messages are available in English and Turkish.
+
+The login page also includes the theme toggle and the EN / TR language switcher.
+
+## 12. Instructor Course Isolation
+
+Instructor assignment is stored on the existing `Course.instructors` many-to-many relationship. An instructor who is not also Admin, Department Head, or Viewer is treated as a course-scoped instructor.
+
+Isolation rules:
+
+- Course-scoped instructors see only assigned courses in course lists, dashboards, assessments, grades, enrollments, learning outcomes, mappings, performance results, grouped grades, class-average comparison, and course PO reports.
+- Student lists for those instructors include only students enrolled in assigned courses.
+- Learning outcome, grade, Assessment–LO, and CSV actions check that the target course is assigned to the instructor.
+- Department Head and Admin accounts see every course, including courses assigned to different instructors.
+- Student accounts continue to see every course they are enrolled in, even when those courses belong to different instructors.
+
+Backend authorization is independent of the visible navigation. Opening another instructor's course, grade, mapping, or assessment URL directly is rejected. Changing a CSV assessment identifier to an unassigned course is also rejected.
+
+The demonstration scenario uses two instructors with disjoint course sets. See [Section 13](#13-expanded-demo-dataset).
+
+## 13. Expanded Demo Dataset
+
+The current local demonstration dataset contains six courses and two demonstration instructors. These records are illustrative project data. They are not official university curriculum records, official class lists, or official grade reports.
+
+| Instructor account | Assigned demonstration courses |
+| --- | --- |
+| `demo_instructor` | `CSE 301` Computer Architecture; `CSE 311` Software Engineering; `CSE 321` Data Systems; `CSE 331` Exploratory Data Analysis |
+| `demo_instructor2` | `CSE 102` Programming Practice; `MAT 112` Calculus II |
+
+Department Head and Admin accounts can access all six courses. `demo_instructor` cannot open `CSE 102` or `MAT 112`. `demo_instructor2` cannot open the original four courses.
+
+Each demonstration course currently has:
+
+- 20 enrolled demonstration students;
+- Midterm, Project, and Final assessments weighted 30%, 30%, and 40%;
+- 4 learning outcomes;
+- Assessment–LO and LO–PO mappings;
+- recorded grades for the enrolled students.
+
+The stored course codes include a space. Compact forms such as `CSE311` are accepted by the materialized-view benchmark script, which resolves them to the stored code.
+
+### Second-instructor seeding command
+
+```bash
+export DEMO_INSTRUCTOR2_PASSWORD='replace-with-a-local-demo-password'
+python manage.py seed_second_instructor_demo
+```
+
+The command:
+
+- creates `demo_instructor2` only when that user does not already exist, and only if `DEMO_INSTRUCTOR2_PASSWORD` is set;
+- refuses to continue if `demo_instructor2` already exists with a different role;
+- requires `demo_instructor` to exist and to remain assigned only to `CSE 301`, `CSE 311`, `CSE 321`, and `CSE 331`;
+- creates or reuses `CSE 102` and `MAT 112` without overwriting a conflicting existing course code;
+- assigns those two courses only to `demo_instructor2`;
+- enrolls the existing students and creates demonstration learning outcomes, mappings, assessments, and deterministic illustrative grades;
+- leaves existing academic records unchanged when matching demonstration rows already exist;
+- refreshes `course_po_report_mv` on PostgreSQL after a successful run.
+
+Safety checks and limitations:
+
+- The command stops if no students exist or if fewer than 11 program outcomes are present.
+- It stops if the original instructor assignments are not the expected four courses.
+- It stops if `CSE 102` or `MAT 112` is already assigned to another instructor.
+- It does not create the original four-course dataset, the original demonstration students, or the other demonstration user accounts.
+- It does not print or document the password. Set the environment variable locally and do not commit it.
+- Re-running the command is intended to be safe on the demonstration database, but it is not a general data-reset tool.
+- Generated scores are deterministic demonstration values, not official assessment results.
+
+## 14. Django Admin and User Management
 
 The application uses Django's built-in Admin Panel at `/admin/`. There is no custom user-management interface in the SOS pages.
 
@@ -319,11 +488,11 @@ Django admin is used to:
 
 The SOS student form can link an existing user to a student record. SOS role groups control application pages. Those application roles are separate from Django Admin staff status and model-level permissions.
 
-## 12. Assessment–LO–PO Calculation Methodology
+## 15. Assessment–LO–PO Calculation Methodology
 
 Scores are calculated in `students/services.py`. Missing grades are left out of both the numerator and the denominator. A recorded score of `0` is kept. If no measured contribution remains, the function returns `None`. Results are rounded to two decimal places.
 
-`Assessment.weight` is the course assessment percentage shown on the assessment list. LO calculation uses the Assessment–LO mapping weight, not that percentage.
+`Assessment.weight` is the course assessment percentage shown on the assessment list. LO calculation uses the Assessment–LO mapping weight, not that percentage. Weighted course grades, described in [Section 16](#16-weighted-course-grades-and-class-averages), use `Assessment.weight` and are a separate calculation from LO and PO scores.
 
 ### Learning Outcome score
 
@@ -361,7 +530,89 @@ For a selected course, the report lists mapped program outcomes, the number of s
 
 On PostgreSQL, the report reads precomputed rows from `course_po_report_mv`. On SQLite, it calculates the same averages in Python with `calculate_po_score()`.
 
-## 13. Combined Student PO Profile
+## 16. Weighted Course Grades and Class Averages
+
+Weighted course averages are calculated by `calculate_weighted_course_average()` in `students/services.py`. This calculation is independent of Assessment–LO–PO achievement scores.
+
+```text
+Weighted course average = Σ (assessment score × Assessment.weight) / Σ (Assessment.weight of measured assessments with weight > 0)
+```
+
+Rules:
+
+- Missing grades are excluded from both the numerator and the denominator.
+- A recorded score of `0` is included.
+- Assessments with a weight of `0` can still be displayed, but they do not contribute to the weighted average.
+- If no positively weighted measured assessment remains, the average is `None` and the page shows `N/A`.
+- If some assessments are ungraded, or the course assessment weights do not total 100% within the configured tolerance, the average is labeled provisional.
+- Results are rounded to two decimal places.
+
+Class assessment averages use recorded scores only. The class course average is the equal-weighted mean of enrolled students' weighted course averages. It is not the weighted average of the class assessment averages.
+
+These grade calculations answer a different question from LO and PO scores. A weighted course average summarizes assessment percentages. An LO or PO score summarizes mapping weights between assessments, learning outcomes, and program outcomes.
+
+## 17. Grouped Course Grades
+
+The grade page at `/students/grades/` groups records by course instead of showing one flat grade list. Each course is shown as an expandable card.
+
+Student view:
+
+- One card per enrolled course.
+- Assessments are ordered as Midterm, Project, Final, then any additional configured assessments by name and identifier.
+- Each row shows the assessment name, percentage weight, and the student's score.
+- Missing grades are shown as `N/A`. A recorded zero remains visible.
+- The card shows the student's weighted course average.
+
+Staff view, used by Admin, Department Head, Instructor, and Viewer:
+
+- One card per accessible course.
+- One row per enrolled student, with a column for each assessment.
+- Assessment weights appear under the column headings.
+- A class average row shows the class average for each assessment and the class course average.
+- Admin and Instructor accounts can open edit and delete actions from a recorded grade cell. Department Head and Viewer accounts see the scores without those actions.
+
+Filters:
+
+- Students can filter by enrolled course.
+- Staff roles can filter by course and by student.
+- A staff filter cannot select a student who is outside the chosen course.
+- A student cannot request another student's grades through the `student` query parameter.
+
+The grade page does not provide a separate assessment dropdown. Assessments appear as rows or columns inside each course card. The assessment list page has its own search box.
+
+Existing grade management permissions are unchanged. Admin and Instructor accounts can add, edit, and delete grades and can import grades from CSV. Instructors remain limited to assigned courses. Department Head, Student, and Viewer accounts can view grouped grades according to their isolation rules, but they cannot change grades.
+
+## 18. Student versus Class Average Comparison
+
+The comparison page is available at `/students/my-grades-vs-class-average/`. Students see **My Grades vs Class Average**. Admin, Instructor, and Department Head accounts see **Student vs Class Average**. Viewer accounts cannot open the page.
+
+The report compares one student and one course. It shows:
+
+- the student's assessment scores;
+- the class average of recorded scores for each assessment;
+- assessment weights;
+- the difference between the student score and the class average;
+- above-average, below-average, or equal status;
+- the student's weighted course average and the class course average;
+- a grouped bar chart of student scores against class averages;
+- a comparison table.
+
+Missing-grade handling:
+
+- Missing student grades and missing class averages are labeled separately from zero.
+- Class averages use recorded scores only.
+- Incomplete grades, incomplete class contribution, or assessment weights that do not total 100% are labeled provisional.
+- Empty bars in the chart indicate unmeasured results, not a score of zero.
+
+Access rules:
+
+- A student can compare only their own scores, and only for enrolled courses.
+- An instructor can select assigned courses and students enrolled in the selected course.
+- Department Head and Admin can select any course and any student enrolled in that course.
+- Direct URL changes cannot open an unenrolled course or another student's comparison for a Student account.
+- The report does not include other students' names or individual grades.
+
+## 19. Combined Student PO Profile
 
 The Combined Student Program Outcome Profile shows every configured Program Outcome for one student across all enrolled courses. The page is available at `/students/combined-po-profile/`.
 
@@ -388,7 +639,7 @@ The page shows the combined score, the number of contributing courses, and a pro
 
 Students see only their own profile. Department Head and Admin can select any student.
 
-## 14. Student Dashboard with Combined PO Performance Chart
+## 20. Student Dashboard with Combined PO Performance Chart
 
 Users with the Student role see a dashboard chart titled **My Program Outcome Performance**. The chart uses `get_combined_po_profile()` and shows the signed-in student's combined PO scores across enrolled courses.
 
@@ -402,7 +653,7 @@ Chart behavior:
 
 Other roles keep the original recorded-activity chart of database counts. Dashboard totals remain scoped to the signed-in role: department-wide for Admin, Department Head, and Viewer; assigned-course totals for Instructor; own records for Student.
 
-## 15. Department Performance Dashboard and Course Comparisons
+## 21. Department Performance Dashboard and Course Comparisons
 
 The Department Performance Dashboard is available at `/students/department-performance/` to Admin and Department Head accounts.
 
@@ -424,7 +675,7 @@ Aggregation rules:
 - The overall department average is the equal-weighted mean of the measured department-wide PO averages.
 - Course comparison uses the existing course PO report averages. On PostgreSQL those averages come from `course_po_report_mv`. On SQLite they are calculated in Python.
 
-## 16. CSV Bulk Grade Import and Transaction Rollback
+## 22. CSV Bulk Grade Import and Transaction Rollback
 
 Admin and Instructor accounts can upload grades at `/students/grades/upload/`. Instructors can select assessments only from assigned courses.
 
@@ -438,7 +689,7 @@ The importer also accepts a comma as the decimal separator in the score field. E
 
 If any row is invalid, no grades from that file are saved. If every row is valid, grades are created or updated in one database transaction. Uploading the same valid file again updates existing grades for that assessment. `sample_grades.csv` shows the expected columns.
 
-## 17. PDF Program Outcome Import
+## 23. PDF Program Outcome Import
 
 Admin and Department Head accounts can upload program outcomes at `/students/program-outcomes/upload/`. Students, Instructors, and Viewers cannot open this page.
 
@@ -469,13 +720,13 @@ On success, the page reports how many outcomes were added and how many already e
 
 Automated tests cover successful import, duplicate skipping, missing descriptions with rollback, Department Head access, and Student denial. PDF import was also manually verified for successful creation, duplicate handling, conflicting descriptions, rollback, and student access restrictions.
 
-## 18. Turkish and English Language Support
+## 24. Turkish and English Language Support
 
 English is the default language. Users can switch to Turkish with the EN / TR control on the login page and in the top bar.
 
 - The selected language is stored in a cookie, so it remains after login and logout.
 - The browser `Accept-Language` header is ignored.
-- Interface text, form labels, validation messages, CSV import errors, and PDF import messages are translated.
+- Interface text, form labels, validation messages, CSV import errors, PDF import messages, login role labels, and theme-toggle labels are translated.
 - User-entered records such as course names and outcome descriptions are displayed as stored.
 
 If translation files are edited, compile them with:
@@ -484,9 +735,47 @@ If translation files are edited, compile them with:
 python manage.py compilemessages
 ```
 
-## 19. PostgreSQL Materialized Views and Refresh Mechanisms
+## 25. Application-Wide Dark Mode
+
+SOS supports Light Mode and Dark Mode across the login page and the authenticated application.
+
+Theme behavior:
+
+- A sun/moon toggle sits beside the EN / TR language switcher.
+- The theme changes immediately, without reloading the page.
+- The selected theme is stored in browser `localStorage` under `sos-theme`.
+- The preference remains after navigation, page refresh, login, and logout.
+- First-time visitors see Light Mode.
+- `theme_boot.html` runs before the stylesheets and sets `data-theme` so the page does not flash the opposite theme while loading.
+
+Implementation:
+
+- `students/templates/students/includes/theme_boot.html` applies the stored theme.
+- `students/templates/students/includes/theme_toggle.html` renders the accessible toggle button.
+- `students/templates/students/includes/theme_script.html` switches the theme and updates the button label.
+- `students/static/students/app.css` defines shared CSS custom properties on `:root` and overrides them in `html[data-theme="dark"]`.
+- `students/static/students/login.css` styles the role cards with the same theme variables.
+
+Dark Mode uses a navy and slate palette consistent with the existing SOS branding:
+
+| Token | Dark Mode value |
+| --- | --- |
+| Main background | `#0f172a` |
+| Cards and panels | `#1e293b` |
+| Primary text | `#f1f5f9` |
+| Secondary text | `#94a3b8` |
+| Borders | `#334155` |
+| Primary accent | accessible blue tones |
+
+Light Mode keeps the original light surfaces, dark text, and navy sidebar. Theme variables are reused by dashboards, tables, forms, filters, charts, progress bars, alerts, confirmation pages, CSV upload, and PDF upload. Chart labels, placeholders, status badges, and validation messages use the same text and muted-text tokens so they remain readable in both themes.
+
+The toggle is a keyboard-focusable button with translated accessible labels. The layout remains usable on smaller screens, including the login cards and the top-bar controls. English and Turkish both include the theme labels.
+
+## 26. PostgreSQL Materialized Views and Refresh Mechanisms
 
 On PostgreSQL, migration `0005_course_po_materialized_view` creates `course_po_report_mv` and a unique index on `(course_id, program_outcome_id)`. The view stores, for each course and program outcome, the number of students with a score and the average PO score.
+
+The current demonstration dataset contains 34 materialized-view rows.
 
 The view computes weighted LO scores from grades and Assessment–LO weights, then weighted course PO scores from LO–PO weights.
 
@@ -501,9 +790,11 @@ Refresh behavior:
 REFRESH MATERIALIZED VIEW course_po_report_mv;
 ```
 
+`seed_second_instructor_demo` refreshes the view after it finishes.
+
 See [MATERIALIZED_VIEW.md](MATERIALIZED_VIEW.md) for the view design, refresh behavior, and documented local benchmark notes.
 
-## 20. Database Indexes and Performance Benchmarks
+## 27. Database Indexes, Table Measurements, and Performance Benchmarks
 
 ### Indexes
 
@@ -514,6 +805,27 @@ See [MATERIALIZED_VIEW.md](MATERIALIZED_VIEW.md) for the view design, refresh be
 
 The models also define unique constraints for course learning outcomes, enrollments, grades, and mappings.
 
+### Current PostgreSQL table measurements
+
+The measurements below were taken from local PostgreSQL database `student_outcome_db` on the current six-course demonstration dataset. Row counts are `COUNT(*)` results. Table size is `pg_relation_size`. Total relation size is `pg_total_relation_size` and includes indexes. These figures describe one local database at measurement time.
+
+| Table | Rows | Columns | Table size | Total relation size |
+| --- | ---: | ---: | ---: | ---: |
+| `students_student` | 20 | 6 | 8192 bytes | 106496 bytes |
+| `students_course` | 6 | 4 | 8192 bytes | 57344 bytes |
+| `students_course_instructors` | 6 | 3 | 8192 bytes | 73728 bytes |
+| `students_enrollment` | 120 | 3 | 8192 bytes | 73728 bytes |
+| `students_assessment` | 18 | 4 | 8192 bytes | 40960 bytes |
+| `students_grade` | 360 | 4 | 32768 bytes | 172032 bytes |
+| `students_learningoutcome` | 24 | 4 | 8192 bytes | 65536 bytes |
+| `students_programoutcome` | 11 | 3 | 8192 bytes | 49152 bytes |
+| `students_assessmentlearningoutcome` | 54 | 4 | 8192 bytes | 73728 bytes |
+| `students_learningoutcomeprogramoutcome` | 48 | 4 | 8192 bytes | 90112 bytes |
+| `course_po_report_mv` | 34 | 4 | 8192 bytes | 40960 bytes |
+| `auth_user` | 6 | 11 | 8192 bytes | 65536 bytes |
+
+`students_course` stores course fields only. Instructor assignment is stored in `students_course_instructors`. Most academic tables are still small enough to fit in one or a few PostgreSQL pages, so total relation size is dominated by indexes and relation overhead rather than row payload.
+
 ### Materialized view benchmark
 
 The results below were measured locally against PostgreSQL database `student_outcome_db` with `benchmark_materialized_view.py --course CSE311`. The script accepts `CSE311` and resolves it to the stored course code `CSE 311`.
@@ -521,6 +833,10 @@ The results below were measured locally against PostgreSQL database `student_out
 ```bash
 DB_ENGINE=postgresql DB_NAME=student_outcome_db DB_USER=your_postgresql_username python benchmark_materialized_view.py --course CSE311
 ```
+
+#### Previously verified four-course measurement
+
+These figures were recorded when the local demonstration dataset still used the earlier mapping volume. They are preserved with their original context.
 
 Dataset and measurement conditions:
 
@@ -538,7 +854,7 @@ Dataset and measurement conditions:
 | Speedup | — | 1216.10x |
 | Time reduction | — | 99.92% |
 
-Result consistency: the Python calculation and the materialized view returned identical rows for CSE 311. No rounding differences were observed in this run.
+Result consistency: the Python calculation and the materialized view returned identical rows for CSE 311. No rounding differences were observed in that run.
 
 ```text
 Old result: [(3, 20, 74.01), (4, 20, 70.34), (5, 20, 68.72), (6, 20, 74.01), (8, 20, 74.2), (9, 20, 74.2), (12, 20, 66.7)]
@@ -547,11 +863,32 @@ New result: [(3, 20, 74.01), (4, 20, 70.34), (5, 20, 68.72), (6, 20, 74.01), (8,
 
 Each tuple is `(program_outcome_id, student_count, average_score)`.
 
-Limitations of this measurement:
+#### Current six-course measurement
 
-- The figures describe one local run on the current 20-student CSE 311 dataset.
+The same CSE 311 benchmark was rerun after the demonstration dataset expanded to six courses. CSE 311 still has 20 enrolled students and the same seven mapped program outcomes.
+
+| Metric | Original Python method | Materialized view |
+| --- | ---: | ---: |
+| Average execution time | 243.2276 ms | 0.2046 ms |
+| SQL queries | 1402 | 2 |
+| Speedup | — | 1188.73x |
+| Time reduction | — | 99.92% |
+
+The Python calculation and the materialized view again returned identical CSE 311 rows:
+
+```text
+Old result: [(3, 20, 74.01), (4, 20, 70.34), (5, 20, 68.72), (6, 20, 74.01), (8, 20, 74.2), (9, 20, 74.2), (12, 20, 66.7)]
+New result: [(3, 20, 74.01), (4, 20, 70.34), (5, 20, 68.72), (6, 20, 74.01), (8, 20, 74.2), (9, 20, 74.2), (12, 20, 66.7)]
+```
+
+The small change in Python timing between the two local runs is ordinary measurement variation. It is not evidence of a new optimization.
+
+Limitations of these measurements:
+
+- The figures describe local runs on the 20-student CSE 311 demonstration course.
 - The Python method issues many per-enrollment queries, so its query count grows with enrollment and mapping volume.
-- Refresh time is not included.
+- Refresh time is not included. A full materialized-view refresh can add write overhead and temporarily block report reads.
+- PostgreSQL and Python rounding may differ by 0.01 in edge cases, even though these CSE 311 runs matched.
 - [MATERIALIZED_VIEW.md](MATERIALIZED_VIEW.md) still records an earlier historical benchmark on a one-student `TEST321` course. Those older figures are not the current measured results.
 
 ### PostgreSQL index benchmark
@@ -561,6 +898,8 @@ Limitations of this measurement:
 ```bash
 DB_ENGINE=postgresql DB_NAME=student_outcome_db DB_USER=your_postgresql_username python benchmark_postgresql_indexes.py
 ```
+
+#### Previously verified 32-mapping measurement
 
 Measured dataset:
 
@@ -614,11 +953,69 @@ Execution Time: 0.006 ms
 Round medians with index scans enabled: `0.0489, 0.0490, 0.0496, 0.0489, 0.0491` ms.
 Round medians with index scans disabled: `0.0482, 0.0482, 0.0484, 0.0479, 0.0485` ms.
 
-PostgreSQL did not use `po_lo_lookup_idx` when index scans were enabled. The current 32-row mapping table is too small to demonstrate a measurable improvement from the index. Planner settings were applied with `SET LOCAL` inside a transaction and were not changed permanently.
+PostgreSQL did not use `po_lo_lookup_idx` when index scans were enabled. The 32-row mapping table was too small to demonstrate a measurable improvement from the index. Planner settings were applied with `SET LOCAL` inside a transaction and were not changed permanently.
+
+#### Current 48-mapping measurement
+
+The index benchmark was rerun on the current demonstration dataset.
+
+Measured dataset:
+
+- Database: PostgreSQL `student_outcome_db`
+- Index: `po_lo_lookup_idx`
+- LO–PO mappings: 48
+- Table size: 8192 bytes
+- Selected program outcome: PO2 (`id=4`)
+- Matching mappings: 12
+- Measurements: 5 rounds × 200 executions after 20 warm-up runs
+
+| Planner mode | Scan type | `po_lo_lookup_idx` used | Median execution time |
+| --- | --- | --- | ---: |
+| Index scans enabled | Seq Scan | No | 0.0469 ms |
+| Index scans disabled | Seq Scan | No | 0.0475 ms |
+
+Percentage difference, disabled versus enabled: `1.23%`.
+
+Query plan with index scans enabled:
+
+```text
+Sort  (cost=1.02..1.03 rows=1 width=10) (actual time=0.038..0.039 rows=12 loops=1)
+  Sort Key: learning_outcome_id
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=4
+  ->  Seq Scan on students_learningoutcomeprogramoutcome  (cost=0.00..1.01 rows=1 width=10) (actual time=0.011..0.018 rows=12 loops=1)
+        Filter: (program_outcome_id = 4)
+        Rows Removed by Filter: 36
+        Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=5
+Planning Time: 0.083 ms
+Execution Time: 0.054 ms
+```
+
+Query plan with index scans disabled:
+
+```text
+Sort  (cost=1.02..1.03 rows=1 width=10) (actual time=0.003..0.004 rows=12 loops=1)
+  Sort Key: learning_outcome_id
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=1
+  ->  Seq Scan on students_learningoutcomeprogramoutcome  (cost=0.00..1.01 rows=1 width=10) (actual time=0.001..0.002 rows=12 loops=1)
+        Filter: (program_outcome_id = 4)
+        Rows Removed by Filter: 36
+        Buffers: shared hit=1
+Planning Time: 0.010 ms
+Execution Time: 0.006 ms
+```
+
+Round medians with index scans enabled: `0.1065, 0.0489, 0.0450, 0.0427, 0.0440` ms.
+Round medians with index scans disabled: `0.0444, 0.0450, 0.0444, 0.0815, 0.0901` ms.
+
+PostgreSQL still did not use `po_lo_lookup_idx` when index scans were enabled. The current 48-row mapping table remains too small to demonstrate a measurable improvement from the index. The index exists and is available to the planner, but these measurements do not show that PostgreSQL chose it.
 
 `benchmark_indexes.py` is a separate SQLite script that forces indexed and unindexed lookups. It is not part of the automated test suite.
 
-## 21. Transactions and Isolation
+## 28. Transactions and Isolation
 
 - PostgreSQL connections use `READ COMMITTED` isolation.
 - CSV grade import saves all valid rows in `transaction.atomic()`. Invalid files save nothing.
@@ -626,10 +1023,11 @@ PostgreSQL did not use `po_lo_lookup_idx` when index scans were enabled. The cur
 - Grade editing uses `transaction.atomic()` and `select_for_update()`. If validation fails, the previous score remains.
 - Materialized-view refresh is registered with `transaction.on_commit()`, so a rolled-back write does not refresh the view.
 - `generate_data` runs inside a single atomic transaction.
+- `seed_second_instructor_demo` creates or reuses the second-instructor demonstration records inside a single atomic transaction, then refreshes the materialized view.
 
 The project does not implement table partitioning, replication, or additional fault-tolerance mechanisms.
 
-## 22. Automated Testing
+## 29. Automated Testing
 
 Run the full suite with:
 
@@ -645,13 +1043,17 @@ DB_ENGINE=postgresql DB_NAME=student_outcome_db DB_USER=your_postgresql_username
 
 Django creates a separate test database. The PostgreSQL materialized-view tests run only when the test database is PostgreSQL.
 
-The latest locally verified PostgreSQL test run passed all 110 tests in 15.728 seconds.
+The latest locally verified PostgreSQL test run passed all 167 tests in 27.247 seconds.
 
 The suite covers:
 
 - authentication and role existence;
+- role-based login, role mismatch rejection, secondary Admin and Viewer login, and translated login pages;
 - role-based access and data isolation;
+- instructor course isolation, including direct URL access and CSV assessment checks;
 - LO and PO calculation;
+- weighted course averages, grouped course grades, missing grades, class average rows, and grade-page filters;
+- student versus class average calculation, charts, missing grades, provisional labels, and role access;
 - combined PO calculation, missing grades, zero scores, and combined-profile permissions;
 - student dashboard PO chart behavior;
 - department dashboard aggregation, permissions, and course comparison;
@@ -659,9 +1061,10 @@ The suite covers:
 - PDF import creation, duplicate handling, missing descriptions, and access control;
 - transactional grade editing;
 - English and Turkish page rendering;
+- Light Mode and Dark Mode markup, default theme, translated toggle labels, and dark palette variables;
 - PostgreSQL materialized-view report results.
 
-## 23. GitHub Actions CI/CD
+## 30. GitHub Actions CI/CD
 
 ### Continuous integration
 
@@ -690,9 +1093,9 @@ The job:
 5. Creates `deployment/student-outcome-system.zip` with `git archive`.
 6. Uploads that zip as the `student-outcome-system` artifact, retained for 7 days.
 
-The workflow packages the repository. It does not deploy the application to a live production server.
+The workflow packages the repository. It does not deploy the application to a live production server. A successful packaging run is not evidence that SOS is hosted online.
 
-## 24. Project Structure
+## 31. Project Structure
 
 ```text
 StudentOutcomeSystem/
@@ -708,13 +1111,27 @@ StudentOutcomeSystem/
 │   ├── django.po
 │   └── django.mo
 ├── students/
-│   ├── management/commands/generate_data.py
+│   ├── management/commands/
+│   │   ├── generate_data.py
+│   │   └── seed_second_instructor_demo.py
 │   ├── migrations/
-│   ├── static/students/app.css
+│   ├── static/students/
+│   │   ├── app.css
+│   │   └── login.css
 │   ├── templates/
+│   │   ├── registration/login.html
+│   │   └── students/
+│   │       ├── base.html
+│   │       └── includes/
+│   │           ├── language_switcher.html
+│   │           ├── theme_boot.html
+│   │           ├── theme_script.html
+│   │           └── theme_toggle.html
 │   ├── admin.py
+│   ├── context_processors.py
 │   ├── csv_import.py
 │   ├── forms.py
+│   ├── middleware.py
 │   ├── models.py
 │   ├── pdf_import.py
 │   ├── permissions.py
@@ -722,7 +1139,22 @@ StudentOutcomeSystem/
 │   ├── signals.py
 │   ├── urls.py
 │   ├── views.py
-│   └── test_*.py
+│   ├── tests.py
+│   ├── test_authentication.py
+│   ├── test_combined_po_profile.py
+│   ├── test_csv_import.py
+│   ├── test_department_performance.py
+│   ├── test_grade_transaction.py
+│   ├── test_grouped_course_grades.py
+│   ├── test_i18n.py
+│   ├── test_instructor_course_isolation.py
+│   ├── test_materialized_view.py
+│   ├── test_pdf_import.py
+│   ├── test_role_login.py
+│   ├── test_role_permissions.py
+│   ├── test_student_class_average.py
+│   ├── test_student_dashboard.py
+│   └── test_theme.py
 ├── benchmark_indexes.py
 ├── benchmark_materialized_view.py
 ├── benchmark_postgresql_indexes.py
@@ -733,9 +1165,9 @@ StudentOutcomeSystem/
 └── sample_grades.csv
 ```
 
-`db.sqlite3`, `.env`, and the local virtual environment are local files and are not required to be committed.
+`db.sqlite3`, `.env`, local database backups, and the local virtual environment are local files and are not required to be committed.
 
-## 25. Known Limitations and Future Improvements
+## 32. Known Limitations and Future Improvements
 
 Known limitations:
 
@@ -747,10 +1179,15 @@ Known limitations:
 - PDF import requires extractable text in the supported `PO` / `PÇ` format. OCR is not implemented.
 - Instructor assignment is managed in Django admin, not on the course form.
 - User accounts and role groups are managed in Django admin. SOS has no custom user-management pages.
+- The cancelled Department Head management enhancement is not part of the application. Department Head accounts cannot create student or instructor accounts, courses, or enrollments from SOS pages.
 - CD packages an artifact and does not deploy to a production server.
-- The current PostgreSQL index benchmark used 32 LO–PO mappings, and PostgreSQL did not use `po_lo_lookup_idx` on that dataset.
+- The current PostgreSQL index benchmark used 48 LO–PO mappings, and PostgreSQL did not use `po_lo_lookup_idx` on that dataset.
 - The current materialized-view benchmark measured CSE 311 with 20 enrolled students. Results can differ on other courses or larger datasets.
+- The demonstration dataset is small. Table-size and timing figures describe that local dataset only.
 - `MATERIALIZED_VIEW.md` still contains an earlier historical one-student benchmark and is not the current measured result set.
+- Demonstration courses, students, mappings, and grades are illustrative project data, not official university curriculum or official academic records.
+- `seed_second_instructor_demo` requires the original demonstration instructor, students, and program outcomes to already exist.
+- Theme preference is stored in the browser. Clearing site data returns the interface to Light Mode.
 - Partitioning, replication, and fault-tolerance mechanisms are not implemented.
 
 Possible future improvements, none of which are currently implemented:
