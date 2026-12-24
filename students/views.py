@@ -32,6 +32,7 @@ from .permissions import (
     has_role,
     role_required,
     is_assigned_instructor,
+    is_course_scoped_instructor,
 )
 
 from .services import (
@@ -115,6 +116,10 @@ def student_list(request):
     students = Student.objects.all()
     if has_role(request.user, STUDENT):
         students = students.filter(user=request.user)
+    elif is_course_scoped_instructor(request.user):
+        students = students.filter(
+            enrollment__course__instructors=request.user
+        ).distinct()
 
     return render(request, 'students/student_list.html', {
         'students': students
@@ -183,6 +188,8 @@ def course_list(request):
         courses = courses.filter(
             enrollment__student__user=request.user
         ).distinct()
+    elif is_course_scoped_instructor(request.user):
+        courses = courses.filter(instructors=request.user)
 
     return render(request, 'students/course_list.html', {
         'courses': courses
@@ -348,10 +355,11 @@ def program_outcome_delete(request, pk):
 def learning_outcome_list(request):
     outcomes = LearningOutcome.objects.select_related('course').all()
 
-    if (
-        has_role(request.user, INSTRUCTOR)
-        and not has_role(request.user, ADMIN, DEPARTMENT_HEAD)
-    ):
+    if has_role(request.user, STUDENT):
+        outcomes = outcomes.filter(
+            course__enrollment__student__user=request.user
+        ).distinct()
+    elif is_course_scoped_instructor(request.user):
         outcomes = outcomes.filter(course__instructors=request.user)
 
     return render(request, 'students/learning_outcome_list.html', {
@@ -444,10 +452,14 @@ def assessment_list(request):
         total_weight__isnull=False
     ).order_by('course_code')
 
-    if (
-        has_role(request.user, INSTRUCTOR)
-        and not has_role(request.user, ADMIN, DEPARTMENT_HEAD)
-    ):
+    if has_role(request.user, STUDENT):
+        assessments = assessments.filter(
+            course__enrollment__student__user=request.user
+        ).distinct()
+        course_totals = course_totals.filter(
+            enrollment__student__user=request.user
+        ).distinct()
+    elif is_course_scoped_instructor(request.user):
         assessments = assessments.filter(course__instructors=request.user)
         course_totals = course_totals.filter(instructors=request.user)
 
@@ -757,6 +769,16 @@ def grade_csv_upload(request):
             course__instructors=request.user
         )
 
+    if request.method == 'POST' and is_course_scoped_instructor(request.user):
+        assessment_id = request.POST.get('assessment')
+        if assessment_id:
+            assessment = Assessment.objects.filter(pk=assessment_id).first()
+            if (
+                assessment is not None
+                and not is_assigned_instructor(request.user, assessment.course)
+            ):
+                raise PermissionDenied
+
     if request.method == 'POST' and form.is_valid():
         saved_count, errors = import_grades_from_csv(
             form.cleaned_data['csv_file'],
@@ -797,10 +819,11 @@ def assessment_lo_list(request):
         'learning_outcome__course'
     ).all()
 
-    if (
-        has_role(request.user, INSTRUCTOR)
-        and not has_role(request.user, ADMIN, DEPARTMENT_HEAD)
-    ):
+    if has_role(request.user, STUDENT):
+        mappings = mappings.filter(
+            assessment__course__enrollment__student__user=request.user
+        ).distinct()
+    elif is_course_scoped_instructor(request.user):
         mappings = mappings.filter(
             assessment__course__instructors=request.user,
             learning_outcome__course__instructors=request.user
@@ -1075,6 +1098,15 @@ def lo_po_list(request):
         'program_outcome'
     )
 
+    if has_role(request.user, STUDENT):
+        mappings = mappings.filter(
+            learning_outcome__course__enrollment__student__user=request.user
+        ).distinct()
+    elif is_course_scoped_instructor(request.user):
+        mappings = mappings.filter(
+            learning_outcome__course__instructors=request.user
+        )
+
     return render(request, 'students/lo_po_list.html', {
         'mappings': mappings
     })
@@ -1241,10 +1273,11 @@ def course_po_report(request):
 
     courses = Course.objects.all().order_by('id')
 
-    if (
-        has_role(request.user, INSTRUCTOR)
-        and not has_role(request.user, ADMIN, DEPARTMENT_HEAD)
-    ):
+    if has_role(request.user, STUDENT):
+        courses = courses.filter(
+            enrollment__student__user=request.user
+        ).distinct()
+    elif is_course_scoped_instructor(request.user):
         courses = courses.filter(instructors=request.user)
 
     selected_course = None
