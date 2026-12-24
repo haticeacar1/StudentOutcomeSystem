@@ -191,6 +191,12 @@ venv/
 .env
 .env.*
 
+# Collected static files and local database dumps
+staticfiles/
+*.dump
+*.backup
+*.sql.gz
+
 # Python cache
 __pycache__/
 *.pyc
